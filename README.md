@@ -15,19 +15,21 @@ npm install
 npm run typecheck    # TypeScript strict check
 npm test             # Vitest unit tests
 npm run build        # Build unpacked Chrome extension into dist/
-npm run package      # Build & create release/tubepulse-v1.0.0.zip for CWS
+npm run build:edge   # Build unpacked Edge extension into dist-edge/
+npm run build:firefox # Build unpacked Firefox MV3 extension into dist-firefox/
+npm run package      # Build all targets & create Chrome/Edge/Firefox zips in release/
 npm run video        # Render 27s 1080p Nano Banana launch trailer
 npm run social-kit   # Generate social media graphics, PDF carousel & 9:16 Reel
 ```
 
-## Load Unpacked in Chrome
+## Load Unpacked Locally
 
-1. Run `npm install && npm run build`.
-2. Open `chrome://extensions/` and enable **Developer mode**.
-3. Click **Load unpacked** and select the `dist/` directory.
+- **Chrome**: `chrome://extensions/` -> Developer mode -> Load unpacked -> `dist/`
+- **Microsoft Edge**: `edge://extensions/` -> Developer mode -> Load unpacked -> `dist-edge/`
+- **Mozilla Firefox**: `about:debugging#/runtime/this-firefox` -> Load Temporary Add-on -> `dist-firefox/manifest.json`
 
 ## Store, Video & Social Assets
 
-- `release/tubepulse-v1.0.0.zip` — Chrome Web Store submission bundle
-- `store-assets/` — CWS PNGs (`icon-128`, `1280×800` screenshots, `440×280` & `1400×560` promo tiles), `STORE_LISTING.md`, `PRIVACY_POLICY.md`, `tubepulse-promo.mp4`
+- `release/` — `tubepulse-v1.0.0.zip` (Chrome), `tubepulse-edge-v1.0.0.zip` (Edge), `tubepulse-firefox-v1.0.0.zip` (Firefox), and `tubepulse-firefox-source-v1.0.0.zip` (AMO source review archive)
+- `store-assets/` — Store PNGs (`icon-128`, `1280×800` screenshots, `440×280` & `1400×560` promo tiles), `STORE_LISTING.md`, `EDGE_AND_FIREFOX_PUBLISHING.md`, `PRIVACY_POLICY.md`, `tubepulse-promo.mp4`
 - `social-kit/` — `1200×675` hero, `1080×1080` square card, 4-slide LinkedIn PDF carousel, `1080×1920` 9:16 Reel, and `POSTS.md`

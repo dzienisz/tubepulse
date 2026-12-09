@@ -8,6 +8,7 @@ import {
   getLocalDateKey
 } from '../../shared/analytics';
 import { t } from '../../shared/i18n';
+import { openCompanionPanelFromPopup } from '../../shared/browser-panel';
 import { saveSettings } from '../../shared/storage';
 import { GoalRing, MiniBarChart } from '../components/Charts';
 import { useTubePulseStorage } from '../hooks/useTubePulseStorage';
@@ -48,18 +49,8 @@ export const PopupApp: React.FC = () => {
     chrome.runtime.sendMessage({ type: 'OPEN_DASHBOARD' });
   };
 
-  const openSidePanel = async () => {
-    try {
-      const win = await chrome.windows.getLastFocused();
-      if (chrome.sidePanel?.open && win.id !== undefined) {
-        await chrome.sidePanel.open({ windowId: win.id });
-        window.close();
-        return;
-      }
-    } catch {
-      // Fallback to background
-    }
-    chrome.runtime.sendMessage({ type: 'OPEN_SIDEPANEL' });
+  const openSidePanel = () => {
+    void openCompanionPanelFromPopup();
   };
 
   return (

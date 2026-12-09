@@ -1,4 +1,6 @@
 node_modules/
 dist/
+dist-edge/
+dist-firefox/
 .DS_Store
 *.log

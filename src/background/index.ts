@@ -1,4 +1,5 @@
 import { applyHeartbeat } from '../shared/analytics';
+import { getFirefoxBrowser } from '../shared/browser-panel';
 import { loadStorage, saveStorage } from '../shared/storage';
 import type { RuntimeMessage, RydData, StorageSchema } from '../shared/types';
 
@@ -164,7 +165,22 @@ chrome.runtime.onMessage.addListener((message: RuntimeMessage, sender, sendRespo
         await chrome.sidePanel.open({ windowId: win.id });
         return true;
       }
-      return false;
+      const ffBrowser = getFirefoxBrowser();
+      if (ffBrowser?.sidebarAction?.open) {
+        try {
+          await ffBrowser.sidebarAction.open();
+          return true;
+        } catch {
+          // Firefox sidebarAction.open requires direct toolbar/popup user gesture; fall back to companion popup window
+        }
+      }
+      await chrome.windows.create({
+        url: chrome.runtime.getURL('sidepanel.html'),
+        type: 'popup',
+        width: 420,
+        height: 760
+      });
+      return true;
     };
     openFn()
       .then((ok) => sendResponse({ ok }))
