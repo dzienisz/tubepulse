@@ -164,7 +164,7 @@ What it does:
 - **Dashboard & Wrapped PNG Studio**: 16-week heatmap, 24h chronotype, Long-form vs Shorts split, Continue Watching `?t=Xs` resume links, JSON export/import, and a pure Canvas 2D 1080×1350 Wrapped PNG exporter.
 - **Chrome Side Panel**: Live & Today tabs docked beside YouTube, with a modular bridge slot for future opt-in video-synced chat rooms.
 
-Project page & 22s demo: https://dzienko.dev/tubepulse.html
+Project page & 27s demo: https://dzienko.dev/tubepulse.html
 Privacy policy: https://dzienko.dev/tubepulse-privacy.html
 
 Happy to answer any questions about MV3 Shadow DOM isolation, YouTube SPA navigation handling (`yt-page-data-updated` + MAIN-world bridge), or storage concurrency!
