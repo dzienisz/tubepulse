@@ -1,0 +1,2258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1920, height=1080, initial-scale=1.0" />
+<title>YouTube Overlay Opacity — Screen Studio Demo</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: #0a0d18;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  /* Subtle Screen-Studio mesh wallpaper */
+  .stage {
+    position: relative;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background:
+      radial-gradient(1100px 760px at 18% 15%, rgba(102, 126, 234, 0.36), transparent 65%),
+      radial-gradient(960px 700px at 84% 22%, rgba(118, 75, 162, 0.34), transparent 62%),
+      radial-gradient(980px 760px at 52% 90%, rgba(49, 86, 211, 0.28), transparent 65%),
+      linear-gradient(135deg, #0b0f1d 0%, #14192e 50%, #0d1222 100%);
+  }
+
+  .stage-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+    background-size: 28px 28px;
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  /* Camera container for Screen-Studio smooth pan/zoom */
+  #cameraWrap {
+    position: absolute;
+    inset: 0;
+    transform-origin: 960px 540px;
+    will-change: transform, opacity;
+  }
+
+  /* Sleek macOS Chrome Window */
+  .chrome-window {
+    position: absolute;
+    left: 120px;
+    top: 70px;
+    width: 1680px;
+    height: 940px;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow:
+      0 42px 110px rgba(0, 0, 0, 0.68),
+      0 12px 32px rgba(0, 0, 0, 0.42),
+      0 0 0 1px rgba(15, 23, 42, 0.25);
+  }
+
+  /* Chrome Tab Strip */
+  .chrome-tabs {
+    height: 44px;
+    background: #dfe3ea;
+    display: flex;
+    align-items: flex-end;
+    padding: 0 16px;
+    gap: 12px;
+  }
+
+  .traffic-lights {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    padding-right: 8px;
+  }
+
+  .tl {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+  }
+  .tl-red { background: #ff5f57; border: 0.5px solid #e0443e; }
+  .tl-yellow { background: #febc2e; border: 0.5px solid #d89e24; }
+  .tl-green { background: #28c840; border: 0.5px solid #1aab29; }
+
+  .chrome-tab {
+    height: 35px;
+    width: 310px;
+    background: #ffffff;
+    border-radius: 10px 10px 0 0;
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    gap: 9px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #1f2937;
+    box-shadow: 0 -1px 4px rgba(0, 0, 0, 0.04);
+  }
+
+  .chrome-tab-inactive {
+    height: 34px;
+    width: 210px;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    gap: 8px;
+    font-size: 12.5px;
+    color: #5f6368;
+  }
+
+  .yt-mini-icon {
+    width: 16px;
+    height: 12px;
+    background: #ff0033;
+    border-radius: 3px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+  }
+
+  /* Chrome Omnibox & Extension Toolbar */
+  .chrome-toolbar {
+    height: 44px;
+    background: #ffffff;
+    border-bottom: 1px solid #e5e7eb;
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    gap: 10px;
+  }
+
+  .nav-btns {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #5f6368;
+  }
+
+  .nav-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .omnibox {
+    flex: 1;
+    height: 30px;
+    background: #f1f3f4;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    gap: 8px;
+    font-size: 13px;
+    color: #202124;
+  }
+
+  .omnibox-muted {
+    color: #6b7280;
+  }
+
+  .ext-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-left: 4px;
+  }
+
+  .ext-btn {
+    position: relative;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ext-btn.active {
+    background: #e8efff;
+    box-shadow: inset 0 0 0 1.5px #3156d3;
+  }
+
+  .ext-btn-ring {
+    position: absolute;
+    inset: -4px;
+    border-radius: 11px;
+    border: 2px solid #3156d3;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .chrome-avatar {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 2px;
+  }
+
+  /* YouTube Page Viewport */
+  .yt-page {
+    height: 852px;
+    background: #f9f9f9;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .yt-masthead {
+    height: 50px;
+    background: #ffffff;
+    border-bottom: 1px solid #eceef2;
+    padding: 0 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .yt-logo-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 800;
+    font-size: 17px;
+    letter-spacing: -0.03em;
+    color: #0f0f0f;
+  }
+
+  .yt-search-bar {
+    width: 480px;
+    height: 32px;
+    border: 1px solid #d1d5db;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    background: #f8fafc;
+    font-size: 13px;
+    color: #4b5563;
+  }
+
+  .yt-watch-body {
+    flex: 1;
+    padding: 20px 28px 18px;
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
+  }
+
+  .yt-primary {
+    width: 1210px;
+    flex: 0 0 1210px;
+  }
+
+  /* Movie Player */
+  .movie-player {
+    position: relative;
+    width: 1210px;
+    height: 680px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #dbeafe;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.14);
+  }
+
+  .video-scene {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  .video-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* Player Overlay Layer (single or split wipe) */
+  .player-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .ytp-chrome-top {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 76px;
+    padding: 18px 24px 0;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+
+  .ytp-title-text {
+    font-size: 18px;
+    font-weight: 500;
+    color: #ffffff;
+    letter-spacing: -0.01em;
+  }
+
+  .ytp-chrome-bottom {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 0 18px 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+
+  /* Progress bar inside chrome-bottom */
+  .ytp-progress-wrap {
+    position: relative;
+    width: 100%;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+
+  .ytp-progress-track {
+    position: relative;
+    width: 100%;
+    height: 4px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.34);
+  }
+
+  .ytp-progress-load {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 68%;
+    border-radius: inherit;
+    background: rgba(255, 255, 255, 0.45);
+  }
+
+  .ytp-progress-play {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 42%;
+    border-radius: inherit;
+    background: #ff0033;
+  }
+
+  .ytp-scrubber {
+    position: absolute;
+    left: 42%;
+    top: 50%;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: #ff0033;
+  }
+
+  .ytp-controls-row {
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .ytp-left-controls,
+  .ytp-right-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .ytp-btn {
+    height: 36px;
+    min-width: 36px;
+    padding: 0 8px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+  }
+
+  .ytp-time {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: #ffffff;
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ytp-chapter {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: #ffffff;
+    margin-left: 6px;
+  }
+
+  /* Subtitles */
+  .ytp-caption-wrap {
+    position: absolute;
+    left: 50%;
+    bottom: 84px;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    text-align: center;
+  }
+
+  .ytp-caption-seg {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 20px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.92);
+    background: rgba(8, 8, 8, 0.14);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  }
+
+  /* Pinned controls indicator */
+  .ytp-pinned-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(49, 86, 211, 0.92);
+    border: 1px solid rgba(165, 180, 252, 0.6);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+    margin-left: 6px;
+    opacity: 0;
+  }
+
+  /* YouTube Watch Metadata Below Player */
+  .yt-meta {
+    padding-top: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .yt-meta-left h2 {
+    font-size: 20px;
+    font-weight: 700;
+    color: #0f0f0f;
+    letter-spacing: -0.015em;
+    margin-bottom: 8px;
+  }
+
+  .yt-channel-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .yt-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #2563eb, #38bdf8);
+    color: #fff;
+    font-weight: 700;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .yt-channel-name {
+    font-size: 14px;
+    font-weight: 650;
+    color: #0f0f0f;
+  }
+
+  .yt-channel-subs {
+    font-size: 12px;
+    color: #606060;
+  }
+
+  .yt-sub-btn {
+    margin-left: 10px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: #0f0f0f;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .yt-action-pills {
+    display: flex;
+    gap: 8px;
+  }
+
+  .yt-pill {
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: #eceef2;
+    font-size: 13px;
+    font-weight: 600;
+    color: #0f0f0f;
+  }
+
+  /* Right Sidebar */
+  .yt-sidebar {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .yt-upnext-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #0f0f0f;
+    margin-bottom: 2px;
+  }
+
+  .yt-rec-card {
+    display: flex;
+    gap: 10px;
+  }
+
+  .yt-rec-thumb {
+    width: 158px;
+    height: 90px;
+    border-radius: 8px;
+    flex: 0 0 auto;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .yt-rec-dur {
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+    padding: 2px 5px;
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.8);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .yt-rec-info h4 {
+    font-size: 13px;
+    font-weight: 600;
+    color: #0f0f0f;
+    line-height: 1.3;
+    margin-bottom: 4px;
+  }
+
+  .yt-rec-info p {
+    font-size: 11.5px;
+    color: #606060;
+    line-height: 1.35;
+  }
+
+  /* =========================================================
+     REAL EXTENSION POPUP REPLICA (matches popup.html & popup.css)
+     ========================================================= */
+  .ext-popup {
+    position: absolute;
+    right: 54px;
+    top: 90px;
+    width: 360px;
+    background: #f3f5f8;
+    color: #172033;
+    border-radius: 12px;
+    border: 1px solid #d1d7e3;
+    box-shadow:
+      0 24px 60px rgba(15, 23, 42, 0.34),
+      0 6px 18px rgba(15, 23, 42, 0.16);
+    padding: 15px 16px 14px;
+    z-index: 40;
+    transform-origin: top right;
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+
+  .pop-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .pop-eyebrow {
+    margin: 0 0 3px;
+    color: #3156d3;
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .pop-h1 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 750;
+    line-height: 1.2;
+    color: #172033;
+  }
+
+  .pop-switch {
+    position: relative;
+    width: 46px;
+    height: 26px;
+    border-radius: 999px;
+    border: 2px solid #3156d3;
+    background: #3156d3;
+    flex: 0 0 auto;
+  }
+
+  .pop-switch-knob {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #ffffff;
+    transform: translateX(20px);
+  }
+
+  .pop-option-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+    padding: 9px 12px;
+    border: 1px solid #d9dee8;
+    border-radius: 10px;
+    background: #ffffff;
+  }
+
+  .pop-option-row.primary {
+    margin-top: 0;
+    border-color: #aeb6c5;
+    background: #edf2ff;
+  }
+
+  .pop-option-copy {
+    display: grid;
+    gap: 2px;
+  }
+
+  .pop-option-copy strong {
+    font-size: 13px;
+    font-weight: 700;
+    color: #172033;
+  }
+
+  .pop-option-copy small {
+    font-size: 11px;
+    line-height: 1.15;
+    color: #5d6678;
+  }
+
+  .pop-checkbox {
+    width: 19px;
+    height: 19px;
+    border-radius: 4px;
+    border: 1.5px solid #9ca3af;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+  }
+
+  .pop-checkbox.checked {
+    border-color: #3156d3;
+    background: #3156d3;
+  }
+
+  .pop-profiles {
+    margin-top: 10px;
+    display: grid;
+    gap: 6px;
+  }
+
+  .pop-legend {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #172033;
+    margin-bottom: 2px;
+  }
+
+  .pop-profile-card {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 7px 12px;
+    border: 1px solid #d9dee8;
+    border-radius: 10px;
+    background: #ffffff;
+    gap: 10px;
+  }
+
+  .pop-profile-card.selected {
+    border-color: #3156d3;
+    background: #edf2ff;
+    box-shadow: inset 0 0 0 1px #3156d3;
+  }
+
+  .pop-radio {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 2px solid #9ca3af;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    background: #fff;
+  }
+
+  .pop-profile-card.selected .pop-radio {
+    border-color: #3156d3;
+  }
+
+  .pop-radio-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #3156d3;
+    opacity: 0;
+  }
+
+  .pop-profile-card.selected .pop-radio-dot {
+    opacity: 1;
+  }
+
+  .pop-customize {
+    margin-top: 8px;
+    border: 1px solid #d9dee8;
+    border-radius: 10px;
+    background: #ffffff;
+    padding: 7px 10px 10px;
+  }
+
+  .pop-summary {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #172033;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  .pop-slider-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: #5d6678;
+    margin-bottom: 8px;
+  }
+
+  .pop-slider-output {
+    color: #3156d3;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pop-slider-track {
+    position: relative;
+    height: 6px;
+    border-radius: 999px;
+    background: #dbe1ec;
+    margin: 6px 0 6px;
+  }
+
+  .pop-slider-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    border-radius: 999px;
+    background: #3156d3;
+    width: 15%;
+  }
+
+  .pop-slider-thumb {
+    position: absolute;
+    top: 50%;
+    left: 15%;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #3156d3;
+    border: 2.5px solid #ffffff;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+    transform: translate(-50%, -50%);
+  }
+
+  .pop-slider-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #5d6678;
+    margin-bottom: 6px;
+  }
+
+  .pop-footer {
+    margin-top: 8px;
+    display: grid;
+    gap: 3px;
+  }
+
+  .pop-shortcuts {
+    font-size: 11px;
+    color: #5d6678;
+  }
+
+  .pop-shortcuts kbd {
+    padding: 1px 4px;
+    border: 1px solid #aeb6c5;
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    background: #ffffff;
+    font-family: inherit;
+    font-size: 10px;
+    color: #172033;
+  }
+
+  .pop-link {
+    color: #3156d3;
+    font-weight: 650;
+    text-decoration: underline;
+  }
+
+  .pop-status {
+    font-size: 11px;
+    color: #5d6678;
+    margin-bottom: 3px;
+  }
+
+  .pop-footer-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .pop-btn {
+    min-height: 30px;
+    padding: 4px 8px;
+    border: 1px solid #aeb6c5;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #172033;
+    font-size: 11.5px;
+    font-weight: 650;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* =========================================================
+     SCENE 2: BEFORE / AFTER WIPE OVERLAYS
+     ========================================================= */
+  .wipe-divider {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: #ffffff;
+    box-shadow: 0 0 18px rgba(0, 0, 0, 0.55), 0 0 6px rgba(255, 255, 255, 0.9);
+    z-index: 25;
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .wipe-handle {
+    position: absolute;
+    top: 46%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #ffffff;
+    color: #0f172a;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: -1px;
+  }
+
+  .ba-badge {
+    position: absolute;
+    top: 64px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 750;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    z-index: 24;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
+    opacity: 0;
+  }
+
+  .ba-badge-before {
+    left: 24px;
+    background: rgba(255, 255, 255, 0.88);
+    color: #334155;
+    border: 1px solid rgba(148, 163, 184, 0.5);
+  }
+
+  .ba-badge-after {
+    right: 24px;
+    background: rgba(15, 23, 42, 0.92);
+    color: #ffffff;
+    border: 1.5px solid rgba(138, 164, 255, 0.7);
+  }
+
+  /* =========================================================
+     SCENE 3: REAL .ytoc-hud + SHORTCUT PILLS + SOCIAL PROOF
+     ========================================================= */
+  .ytoc-hud {
+    position: absolute;
+    top: 26px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 30;
+    padding: 9px 18px;
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.9);
+    color: #ffffff;
+    font: 650 17px/1.25 "Roboto", -apple-system, sans-serif;
+    border: 2px solid #ffd400;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    text-align: center;
+    opacity: 0;
+  }
+
+  .ytoc-hud small {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: #cbd5e1;
+    margin-top: 2px;
+  }
+
+  .social-proof-pill {
+    position: absolute;
+    top: 26px;
+    right: 24px;
+    z-index: 30;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    opacity: 0;
+  }
+
+  .star-gold {
+    color: #fbbf24;
+  }
+
+  .shortcut-stack {
+    position: absolute;
+    left: 28px;
+    top: 98px;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .shortcut-pill {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 11px 16px;
+    border-radius: 12px;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1.5px solid rgba(138, 164, 255, 0.42);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.42);
+    color: #ffffff;
+    opacity: 0;
+    transform-origin: left center;
+  }
+
+  .shortcut-pill.active-pill {
+    border-color: #8aa4ff;
+    box-shadow: 0 14px 34px rgba(49, 86, 211, 0.45), inset 0 0 0 1px rgba(138, 164, 255, 0.35);
+  }
+
+  .keycap-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: 0 0 auto;
+  }
+
+  .keycap {
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: linear-gradient(180deg, #2a3347 0%, #1c2333 100%);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-bottom-width: 2.5px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: 0.01em;
+  }
+
+  .keycap-plus {
+    font-size: 12px;
+    color: #94a3b8;
+    font-weight: 600;
+  }
+
+  .shortcut-desc {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .shortcut-desc strong {
+    font-size: 14px;
+    font-weight: 700;
+    color: #ffffff;
+  }
+
+  .shortcut-desc span {
+    font-size: 12px;
+    color: #93c5fd;
+    font-weight: 550;
+  }
+
+  /* =========================================================
+     CURSOR + CLICK RIPPLE
+     ========================================================= */
+  #cursorWrap {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 90;
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+
+  #clickRipple {
+    position: absolute;
+    left: -18px;
+    top: -18px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 2.5px solid #3156d3;
+    background: rgba(49, 86, 211, 0.18);
+    opacity: 0;
+    transform: scale(0.4);
+  }
+
+  /* =========================================================
+     SCENE 4: PUNCHY OUTRO SLAM (11.8s - 14.0s)
+     ========================================================= */
+  #outroScene {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 80;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .outro-glow {
+    position: absolute;
+    width: 720px;
+    height: 720px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(102, 126, 234, 0.34) 0%, rgba(118, 75, 162, 0.16) 45%, transparent 72%);
+    pointer-events: none;
+  }
+
+  .outro-icon-wrap {
+    width: 112px;
+    height: 112px;
+    border-radius: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 22px 54px rgba(102, 126, 234, 0.45);
+    margin-bottom: 28px;
+    position: relative;
+  }
+
+  .outro-title {
+    font-size: 74px;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    color: #ffffff;
+    text-align: center;
+    line-height: 1.05;
+    margin-bottom: 18px;
+    text-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+  }
+
+  .outro-features {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 34px;
+  }
+
+  .outro-chip {
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #e2e8f0;
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .outro-cta {
+    padding: 18px 38px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+    border: 1.5px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 18px 46px rgba(79, 70, 229, 0.5);
+    color: #ffffff;
+    font-size: 24px;
+    font-weight: 750;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+
+  .outro-cta-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.7);
+  }
+
+  .outro-sub {
+    font-size: 18px;
+    font-weight: 600;
+    color: #cbd5e1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="stage-grid"></div>
+
+  <div id="cameraWrap">
+    <div class="chrome-window" id="chromeWindow">
+      <!-- Chrome Tab Strip -->
+      <div class="chrome-tabs">
+        <div class="traffic-lights">
+          <span class="tl tl-red"></span>
+          <span class="tl tl-yellow"></span>
+          <span class="tl tl-green"></span>
+        </div>
+        <div class="chrome-tab">
+          <span class="yt-mini-icon">
+            <svg width="8" height="8" viewBox="0 0 10 10"><polygon points="2,1 9,5 2,9" fill="#fff"/></svg>
+          </span>
+          <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Powder Day in the Swiss Alps — YouTube</span>
+        </div>
+        <div class="chrome-tab-inactive">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+          <span>New Tab</span>
+        </div>
+      </div>
+
+      <!-- Chrome Omnibox + Extensions Toolbar -->
+      <div class="chrome-toolbar">
+        <div class="nav-btns">
+          <div class="nav-btn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </div>
+          <div class="nav-btn" style="opacity:0.45">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+          </div>
+          <div class="nav-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+          </div>
+        </div>
+
+        <div class="omnibox">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#5f6368" stroke-width="2.2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          <span><span class="omnibox-muted">https://www.</span>youtube.com/watch?v=9xAlpine4K</span>
+        </div>
+
+        <div class="ext-toolbar">
+          <!-- Our Extension Icon (exact icons/icon.svg) -->
+          <div class="ext-btn" id="extToolbarBtn">
+            <div class="ext-btn-ring" id="extBtnRing"></div>
+            <svg width="21" height="21" viewBox="0 0 128 128">
+              <defs>
+                <linearGradient id="ytocGradNav" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#667eea"/>
+                  <stop offset="100%" stop-color="#764ba2"/>
+                </linearGradient>
+              </defs>
+              <circle cx="64" cy="64" r="60" fill="url(#ytocGradNav)"/>
+              <path d="M 50 40 L 50 88 L 85 64 Z" fill="white" opacity="0.92"/>
+              <rect x="35" y="35" width="58" height="8" fill="white" opacity="0.35" rx="2"/>
+              <rect x="35" y="60" width="58" height="8" fill="white" opacity="0.65" rx="2"/>
+              <rect x="35" y="85" width="58" height="8" fill="white" opacity="1" rx="2"/>
+            </svg>
+          </div>
+          <!-- Puzzle piece -->
+          <div class="ext-btn" style="color:#5f6368;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 11H19V7c0-1.1-.9-2-2-2h-4V3.5a2.5 2.5 0 0 0-5 0V5H4c-1.1 0-1.99.9-1.99 2v3.8H3.5c1.49 0 2.7 1.21 2.7 2.7s-1.21 2.7-2.7 2.7H2V20c0 1.1.9 2 2 2h3.8v-1.5c0-1.49 1.21-2.7 2.7-2.7s2.7 1.21 2.7 2.7V22H17c1.1 0 2-.9 2-2v-4h1.5a2.5 2.5 0 0 0 0-5z"/></svg>
+          </div>
+          <div class="chrome-avatar">D</div>
+          <div class="ext-btn" style="color:#5f6368; width:24px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- YouTube Page Content -->
+      <div class="yt-page">
+        <div class="yt-masthead">
+          <div class="yt-logo-group">
+            <svg width="28" height="20" viewBox="0 0 28 20"><rect width="28" height="20" rx="5" fill="#FF0033"/><polygon points="11,5 20,10 11,15" fill="#fff"/></svg>
+            <span>YouTube</span>
+          </div>
+          <div class="yt-search-bar">
+            <span>alpine powder snowboarding 4k</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          </div>
+          <div style="display:flex; align-items:center; gap:12px;">
+            <span style="padding:5px 12px; border-radius:999px; background:#f1f5f9; font-size:12.5px; font-weight:600; color:#334155;">+ Create</span>
+            <div style="width:28px; height:28px; border-radius:50%; background:#3156d3; color:#fff; font-size:12px; font-weight:700; display:flex; align-items:center; justify-content:center;">D</div>
+          </div>
+        </div>
+
+        <div class="yt-watch-body">
+          <div class="yt-primary">
+            <!-- MOVIE PLAYER -->
+            <div class="movie-player" id="moviePlayer">
+              <!-- Bright Sunlit Snow & Clouds Video Scene -->
+              <div class="video-scene">
+                <svg class="video-svg" viewBox="0 0 1210 680" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#8ec5fc"/>
+                      <stop offset="48%" stop-color="#d7ecff"/>
+                      <stop offset="100%" stop-color="#f7fbff"/>
+                    </linearGradient>
+                    <radialGradient id="sunGlow" cx="76%" cy="22%" r="36%">
+                      <stop offset="0%" stop-color="#ffffff" stop-opacity="1"/>
+                      <stop offset="22%" stop-color="#fffce8" stop-opacity="0.92"/>
+                      <stop offset="55%" stop-color="#e0f2fe" stop-opacity="0.45"/>
+                      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+                    </radialGradient>
+                    <linearGradient id="snowRidge" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#ffffff"/>
+                      <stop offset="45%" stop-color="#f5f9ff"/>
+                      <stop offset="100%" stop-color="#eef5fc"/>
+                    </linearGradient>
+                    <linearGradient id="distantPeak" x1="0" y1="0" x2="0.6" y2="1">
+                      <stop offset="0%" stop-color="#eef6ff"/>
+                      <stop offset="100%" stop-color="#c9dff4"/>
+                    </linearGradient>
+                  </defs>
+
+                  <!-- Sky -->
+                  <rect width="1210" height="680" fill="url(#skyGrad)"/>
+                  <rect width="1210" height="680" fill="url(#sunGlow)"/>
+
+                  <!-- Sun core -->
+                  <circle id="sunDisc" cx="920" cy="148" r="46" fill="#ffffff" opacity="0.96"/>
+
+                  <!-- Bright high clouds -->
+                  <g id="cloudLayer" opacity="0.92">
+                    <ellipse cx="220" cy="175" rx="220" ry="52" fill="#ffffff"/>
+                    <ellipse cx="360" cy="160" rx="170" ry="48" fill="#ffffff"/>
+                    <ellipse cx="680" cy="210" rx="260" ry="56" fill="#ffffff" opacity="0.88"/>
+                    <ellipse cx="1060" cy="195" rx="210" ry="44" fill="#ffffff" opacity="0.85"/>
+                  </g>
+
+                  <!-- Distant snowy mountain peaks -->
+                  <polygon points="-40,410 190,235 420,395 620,210 890,385 1070,240 1260,395 1260,680 -40,680" fill="url(#distantPeak)"/>
+                  <!-- Shadowed facet on mid ridge for depth -->
+                  <polygon points="190,235 280,380 420,395" fill="#bfd7ef" opacity="0.55"/>
+                  <polygon points="620,210 730,365 890,385" fill="#bfd7ef" opacity="0.5"/>
+                  <polygon points="1070,240 1160,385 1260,395" fill="#bfd7ef" opacity="0.45"/>
+
+                  <!-- Foreground blinding bright sunlit snow & low cloud bank behind subtitles & controls! -->
+                  <path d="M-20,415 Q260,350 560,400 T1230,375 L1230,680 L-20,680 Z" fill="url(#snowRidge)"/>
+                  <path d="M-20,500 Q340,455 710,495 T1230,475 L1230,680 L-20,680 Z" fill="#ffffff" opacity="0.96"/>
+                  <!-- Soft bright cloud mist over bottom third -->
+                  <ellipse cx="280" cy="595" rx="340" ry="88" fill="#ffffff" opacity="0.82"/>
+                  <ellipse cx="780" cy="610" rx="410" ry="96" fill="#ffffff" opacity="0.88"/>
+                  <ellipse cx="1090" cy="585" rx="260" ry="82" fill="#ffffff" opacity="0.82"/>
+
+                  <!-- Subtle snowboarder silhouette far mid-slope so it unmistakably reads as a live snow video -->
+                  <g id="skierGroup" transform="translate(565, 388)">
+                    <ellipse cx="0" cy="18" rx="20" ry="4" fill="#cbd5e1" opacity="0.65"/>
+                    <path d="M-12,15 L14,17" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+                    <circle cx="0" cy="-2" r="4.5" fill="#0f172a"/>
+                    <path d="M-2,2 L2,15 M-6,6 L7,5" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+                  </g>
+
+                  <!-- Sunlit snow glints -->
+                  <g id="snowGlints" fill="#ffffff">
+                    <circle cx="290" cy="480" r="2.5" opacity="0.9"/>
+                    <circle cx="480" cy="520" r="3" opacity="0.85"/>
+                    <circle cx="715" cy="470" r="2.5" opacity="0.9"/>
+                    <circle cx="940" cy="535" r="3.5" opacity="0.95"/>
+                  </g>
+                </svg>
+              </div>
+
+              <!-- MAIN PLAYER OVERLAY (used in Scene 1, Scene 2 Right/After, Scene 3) -->
+              <div class="player-layer" id="afterLayer">
+                <div class="ytp-chrome-top" id="afterTopBar">
+                  <div class="ytp-title-text">Powder Day in the Swiss Alps — 4K HDR</div>
+                  <div id="afterTopRightBtns" style="display:flex; gap:10px; align-items:center;">
+                    <span class="ytp-btn" id="afterWatchLaterBtn">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 11h-4v-2h2V6h2z"/></svg>
+                    </span>
+                    <span class="ytp-btn" id="afterShareBtn">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M14 9V5l7 7-7 7v-4.1c-5 0-8.5 1.6-11 5.1 1-5 4-10 11-11z"/></svg>
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Subtitles -->
+                <div class="ytp-caption-wrap" id="afterCaptionWrap">
+                  <span class="ytp-caption-seg" id="afterCaptionSeg">Fresh powder along the sunlit alpine ridge</span>
+                </div>
+
+                <!-- Bottom Controls -->
+                <div class="ytp-chrome-bottom" id="afterBottomBar">
+                  <div class="ytp-progress-wrap">
+                    <div class="ytp-progress-track" id="afterProgressTrack">
+                      <div class="ytp-progress-load"></div>
+                      <div class="ytp-progress-play" id="afterProgressPlay"></div>
+                      <div class="ytp-scrubber" id="afterScrubber"></div>
+                    </div>
+                  </div>
+                  <div class="ytp-controls-row">
+                    <div class="ytp-left-controls">
+                      <span class="ytp-btn ctrl-pill">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                      </span>
+                      <span class="ytp-btn ctrl-pill">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+                      </span>
+                      <span class="ytp-btn ctrl-pill">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
+                      </span>
+                      <span class="ytp-time ctrl-pill" id="afterTime">01:42 / 12:08</span>
+                      <span class="ytp-chapter">• Glacier Ridge</span>
+                      <span class="ytp-pinned-chip" id="pinnedChip">
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3z"/></svg>
+                        Pinned visible
+                      </span>
+                    </div>
+                    <div class="ytp-right-controls">
+                      <span class="ytp-btn ctrl-pill">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M19 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm-8 7H9.5v-.5h-2v3h2V13H11v1a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1zm7 0h-1.5v-.5h-2v3h2V13H18v1a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1z"/></svg>
+                      </span>
+                      <span class="ytp-btn ctrl-pill">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94a7.49 7.49 0 0 0 0-1.88l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.28 7.28 0 0 0-1.63-.94l-.36-2.54a.48.48 0 0 0-.48-.42h-3.84a.48.48 0 0 0-.48.42l-.36 2.54a7.28 7.28 0 0 0-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.71 8.84a.5.5 0 0 0 .12.64l2.03 1.58a7.49 7.49 0 0 0 0 1.88L2.83 14.52a.5.5 0 0 0-.12.64l1.92 3.32a.5.5 0 0 0 .6.22l2.39-.96c.5.39 1.05.71 1.63.94l.36 2.54a.48.48 0 0 0 .48.42h3.84a.48.48 0 0 0 .48-.42l.36-2.54c.58-.23 1.13-.55 1.63-.94l2.39.96a.5.5 0 0 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.5A3.5 3.5 0 1 1 15.5 12 3.5 3.5 0 0 1 12 15.5z"/></svg>
+                      </span>
+                      <span class="ytp-btn ctrl-pill">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M19 6H5c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 10H5V8h14v8z"/></svg>
+                      </span>
+                      <span class="ytp-btn ctrl-pill">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- BEFORE LAYER (Scene 2 left side of wipe: raw default YouTube over bright snow) -->
+              <div class="player-layer" id="beforeLayer" style="display:none;">
+                <div class="ytp-chrome-top" style="background:linear-gradient(to bottom, rgba(0,0,0,0.06), transparent);">
+                  <div class="ytp-title-text" style="opacity:0.85; text-shadow:0 1px 2px rgba(0,0,0,0.2);">Powder Day in the Swiss Alps — 4K HDR</div>
+                  <div style="display:flex; gap:10px; opacity:0.8;">
+                    <span class="ytp-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 11h-4v-2h2V6h2z"/></svg></span>
+                    <span class="ytp-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M14 9V5l7 7-7 7v-4.1c-5 0-8.5 1.6-11 5.1 1-5 4-10 11-11z"/></svg></span>
+                  </div>
+                </div>
+
+                <div class="ytp-caption-wrap" style="bottom:94px;">
+                  <span class="ytp-caption-seg" style="font-size:24px; padding:8px 18px; font-weight:500; color:rgba(255,255,255,0.9); background:rgba(0,0,0,0.06); text-shadow:0 1px 2px rgba(0,0,0,0.18);">Fresh powder along the sunlit alpine ridge</span>
+                </div>
+
+                <div class="ytp-chrome-bottom" style="background:linear-gradient(to top, rgba(0,0,0,0.08), transparent);">
+                  <div class="ytp-progress-wrap">
+                    <div class="ytp-progress-track" style="height:3px; background:rgba(255,255,255,0.45);">
+                      <div class="ytp-progress-load" style="background:rgba(255,255,255,0.55);"></div>
+                      <div class="ytp-progress-play" id="beforeProgressPlay" style="background:rgba(255,0,51,0.55);"></div>
+                      <div class="ytp-scrubber" id="beforeScrubber" style="width:10px; height:10px; background:rgba(255,0,51,0.65);"></div>
+                    </div>
+                  </div>
+                  <div class="ytp-controls-row" style="opacity:0.82;">
+                    <div class="ytp-left-controls">
+                      <span class="ytp-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg></span>
+                      <span class="ytp-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg></span>
+                      <span class="ytp-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg></span>
+                      <span class="ytp-time" id="beforeTime" style="text-shadow:0 1px 2px rgba(0,0,0,0.2);">01:42 / 12:08</span>
+                      <span class="ytp-chapter" style="opacity:0.82;">• Glacier Ridge</span>
+                    </div>
+                    <div class="ytp-right-controls">
+                      <span class="ytp-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M19 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm-8 7H9.5v-.5h-2v3h2V13H11v1a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1zm7 0h-1.5v-.5h-2v3h2V13H18v1a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1z"/></svg></span>
+                      <span class="ytp-btn"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94a7.49 7.49 0 0 0 0-1.88l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.28 7.28 0 0 0-1.63-.94l-.36-2.54a.48.48 0 0 0-.48-.42h-3.84a.48.48 0 0 0-.48.42l-.36 2.54a7.28 7.28 0 0 0-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.71 8.84a.5.5 0 0 0 .12.64l2.03 1.58a7.49 7.49 0 0 0 0 1.88L2.83 14.52a.5.5 0 0 0-.12.64l1.92 3.32a.5.5 0 0 0 .6.22l2.39-.96c.5.39 1.05.71 1.63.94l.36 2.54a.48.48 0 0 0 .48.42h3.84a.48.48 0 0 0 .48-.42l.36-2.54c.58-.23 1.13-.55 1.63-.94l2.39.96a.5.5 0 0 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.5A3.5 3.5 0 1 1 15.5 12 3.5 3.5 0 0 1 12 15.5z"/></svg></span>
+                      <span class="ytp-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M19 6H5c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 10H5V8h14v8z"/></svg></span>
+                      <span class="ytp-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Scene 2 Wipe Divider & Badges -->
+              <div class="ba-badge ba-badge-before" id="badgeBefore">Before · Default YouTube</div>
+              <div class="ba-badge ba-badge-after" id="badgeAfter">After · Strong Contrast 90%</div>
+              <div class="wipe-divider" id="wipeDivider">
+                <div class="wipe-handle">◄ ►</div>
+              </div>
+
+              <!-- Scene 3 HUD Toast + Social Proof + Shortcut Pills -->
+              <div class="ytoc-hud" id="ytocHud">
+                <span id="hudTitle">Strong contrast</span>
+                <small id="hudDetail">90% backdrop opacity</small>
+              </div>
+
+              <div class="social-proof-pill" id="socialProofPill">
+                <span class="star-gold">★</span>
+                <span>4.8 · 420+ users</span>
+              </div>
+
+              <div class="shortcut-stack">
+                <div class="shortcut-pill" id="pillJ">
+                  <div class="keycap-row">
+                    <span class="keycap">Alt</span><span class="keycap-plus">+</span>
+                    <span class="keycap">Shift</span><span class="keycap-plus">+</span>
+                    <span class="keycap">J</span>
+                  </div>
+                  <div class="shortcut-desc">
+                    <strong>Cycle control style</strong>
+                    <span id="pillJSub">Clear 70% → Strong 90%</span>
+                  </div>
+                </div>
+
+                <div class="shortcut-pill" id="pillV">
+                  <div class="keycap-row">
+                    <span class="keycap">Alt</span><span class="keycap-plus">+</span>
+                    <span class="keycap">Shift</span><span class="keycap-plus">+</span>
+                    <span class="keycap">V</span>
+                  </div>
+                  <div class="shortcut-desc">
+                    <strong>Keep controls visible</strong>
+                    <span>Controls stay pinned on video</span>
+                  </div>
+                </div>
+
+                <div class="shortcut-pill" id="pillY">
+                  <div class="keycap-row">
+                    <span class="keycap">Alt</span><span class="keycap-plus">+</span>
+                    <span class="keycap">Shift</span><span class="keycap-plus">+</span>
+                    <span class="keycap">Y</span>
+                  </div>
+                  <div class="shortcut-desc">
+                    <strong>Instant toggle</strong>
+                    <span id="pillYSub">Enhancements ON / OFF</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- YouTube Video Title & Channel Row -->
+            <div class="yt-meta">
+              <div class="yt-meta-left">
+                <h2>Powder Day in the Swiss Alps — 4K HDR 60fps</h2>
+                <div class="yt-channel-row">
+                  <div class="yt-avatar">AP</div>
+                  <div>
+                    <div class="yt-channel-name">Alpine Pulse</div>
+                    <div class="yt-channel-subs">284K subscribers</div>
+                  </div>
+                  <div class="yt-sub-btn">Subscribe</div>
+                </div>
+              </div>
+              <div class="yt-action-pills">
+                <span class="yt-pill">👍 48K</span>
+                <span class="yt-pill">↗ Share</span>
+                <span class="yt-pill">⊡ Save</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Sidebar (Up next) -->
+          <div class="yt-sidebar">
+            <div class="yt-upnext-title">Up next</div>
+            <div class="yt-rec-card">
+              <div class="yt-rec-thumb" style="background:linear-gradient(135deg,#7dd3fc,#e0f2fe);">
+                <span class="yt-rec-dur">08:42</span>
+              </div>
+              <div class="yt-rec-info">
+                <h4>Zermatt Off-Piste Backcountry Run</h4>
+                <p>Alpine Pulse<br>410K views · 2 weeks ago</p>
+              </div>
+            </div>
+            <div class="yt-rec-card">
+              <div class="yt-rec-thumb" style="background:linear-gradient(135deg,#a5b4fc,#e0e7ff);">
+                <span class="yt-rec-dur">14:19</span>
+              </div>
+              <div class="yt-rec-info">
+                <h4>Glacier Sunrise — Ambient 4K</h4>
+                <p>Nordic Lens<br>195K views · 1 month ago</p>
+              </div>
+            </div>
+            <div class="yt-rec-card">
+              <div class="yt-rec-thumb" style="background:linear-gradient(135deg,#93c5fd,#f0f9ff);">
+                <span class="yt-rec-dur">11:05</span>
+              </div>
+              <div class="yt-rec-info">
+                <h4>Chamonix Ridge Line in 4K</h4>
+                <p>Summit Collective<br>820K views · 3 months ago</p>
+              </div>
+            </div>
+            <div class="yt-rec-card">
+              <div class="yt-rec-thumb" style="background:linear-gradient(135deg,#c4b5fd,#ede9fe);">
+                <span class="yt-rec-dur">06:51</span>
+              </div>
+              <div class="yt-rec-info">
+                <h4>Fresh Snow After the Storm</h4>
+                <p>Mountain Daily<br>92K views · 5 days ago</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =========================================================
+           REAL EXTENSION POPUP REPLICA (anchored below icon)
+           ========================================================= -->
+      <div class="ext-popup" id="extPopup" style="opacity:0; transform:scale(0.92);">
+        <div class="pop-header">
+          <div>
+            <p class="pop-eyebrow">YouTube controls</p>
+            <h1 class="pop-h1">See controls clearly</h1>
+          </div>
+          <div class="pop-switch">
+            <div class="pop-switch-knob"></div>
+          </div>
+        </div>
+
+        <div class="pop-option-row primary">
+          <div class="pop-option-copy">
+            <strong>Keep controls visible</strong>
+            <small>Stops controls from disappearing while you use them</small>
+          </div>
+          <div class="pop-checkbox" id="chkAlwaysShow"></div>
+        </div>
+
+        <div class="pop-profiles">
+          <div class="pop-legend">Choose a control style</div>
+          <div class="pop-profile-card selected" id="cardClear">
+            <div class="pop-radio"><div class="pop-radio-dot"></div></div>
+            <div class="pop-option-copy">
+              <strong>Clear controls</strong>
+              <small>Balanced visibility for everyday viewing (70%)</small>
+            </div>
+          </div>
+          <div class="pop-profile-card" id="cardStrong">
+            <div class="pop-radio"><div class="pop-radio-dot"></div></div>
+            <div class="pop-option-copy">
+              <strong>Strong contrast</strong>
+              <small>Darker controls and clearer buttons (90%)</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="pop-option-row">
+          <div class="pop-option-copy">
+            <strong>Easier-to-read subtitles</strong>
+            <small>Larger subtitles on a solid dark background</small>
+          </div>
+          <div class="pop-checkbox" id="chkCaptions">
+            <svg id="chkCaptionsTick" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="opacity:0"><path d="M3 8.5l3.5 3.5L13 4.5"/></svg>
+          </div>
+        </div>
+
+        <div class="pop-customize">
+          <div class="pop-summary">▾ More visibility options</div>
+          <div class="pop-slider-head">
+            <span>Control background strength</span>
+            <span class="pop-slider-output" id="opacityOutput">15%</span>
+          </div>
+          <div class="pop-slider-track" id="sliderTrack">
+            <div class="pop-slider-fill" id="sliderFill"></div>
+            <div class="pop-slider-thumb" id="sliderThumb"></div>
+          </div>
+          <div class="pop-slider-labels">
+            <span>Transparent</span>
+            <span>Solid</span>
+          </div>
+          <div class="pop-option-row" style="margin-top:4px; padding:7px 10px;">
+            <div class="pop-option-copy">
+              <strong>Bigger progress bar</strong>
+              <small>Thicker timeline and a larger, easier-to-grab handle</small>
+            </div>
+            <div class="pop-checkbox" id="chkBigBar">
+              <svg id="chkBigBarTick" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="opacity:0"><path d="M3 8.5l3.5 3.5L13 4.5"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="pop-footer">
+          <p class="pop-shortcuts"><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>Y</kbd> toggles enhancements · <span class="pop-link">Edit shortcuts</span></p>
+          <p class="pop-status" id="popStatus">Settings ready</p>
+          <div class="pop-footer-actions">
+            <div class="pop-btn">Use recommended settings</div>
+            <div class="pop-btn">Restore YouTube's look</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 4: OUTRO SLAM (11.8s - 14.0s) -->
+  <div id="outroScene">
+    <div class="outro-glow"></div>
+    <div class="outro-icon-wrap" id="outroIcon">
+      <svg width="112" height="112" viewBox="0 0 128 128">
+        <defs>
+          <linearGradient id="ytocGradOutro" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#667eea"/>
+            <stop offset="100%" stop-color="#764ba2"/>
+          </linearGradient>
+        </defs>
+        <circle cx="64" cy="64" r="60" fill="url(#ytocGradOutro)"/>
+        <path d="M 50 40 L 50 88 L 85 64 Z" fill="white" opacity="0.92"/>
+        <rect x="35" y="35" width="58" height="8" fill="white" opacity="0.35" rx="2"/>
+        <rect x="35" y="60" width="58" height="8" fill="white" opacity="0.65" rx="2"/>
+        <rect x="35" y="85" width="58" height="8" fill="white" opacity="1" rx="2"/>
+      </svg>
+    </div>
+    <h1 class="outro-title" id="outroTitle">YouTube Overlay Opacity</h1>
+    <div class="outro-features" id="outroFeatures">
+      <span class="outro-chip">Clear 70% &amp; Strong 90%</span>
+      <span class="outro-chip">Bigger Progress Bar</span>
+      <span class="outro-chip">Readable Subtitles</span>
+      <span class="outro-chip">Keyboard Shortcuts</span>
+    </div>
+    <div class="outro-cta" id="outroCta">
+      <span>Free Chrome Extension</span>
+      <span class="outro-cta-dot"></span>
+      <span>dzienko.dev/projects.html</span>
+    </div>
+    <div class="outro-sub" id="outroSub">
+      <span class="star-gold">★ 4.8</span>
+      <span>·</span>
+      <span>420+ users on Chrome Web Store</span>
+    </div>
+  </div>
+
+  <!-- macOS Cursor -->
+  <div id="cursorWrap">
+    <div id="clickRipple"></div>
+    <svg width="30" height="36" viewBox="0 0 28 34" style="filter:drop-shadow(0 3px 6px rgba(0,0,0,0.38));">
+      <path d="M3 2 L3 27 L9.5 21 L14.5 31 L18.5 29 L13.5 19 L22.5 19 Z" fill="#ffffff" stroke="#0f172a" stroke-width="2" stroke-linejoin="round"/>
+    </svg>
+  </div>
+</div>
+
+<script>
+  const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+  const lerp = (a, b, p) => a + (b - a) * p;
+  const invLerp = (a, b, v) => clamp01((v - a) / (b - a));
+  const easeOutCubic = (x) => 1 - Math.pow(1 - clamp01(x), 3);
+  const easeInOutCubic = (x) => {
+    const t = clamp01(x);
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  };
+  const easeOutBack = (x) => {
+    const t = clamp01(x);
+    const c1 = 1.70158;
+    const c3 = c1 + 1;
+    return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+  };
+
+  const POS_START = { x: 1180, y: 520 };
+  // Measured dynamically from DOM at identity scale so cursor tip hits targets pixel-accurately
+  let POS_EXT_ICON = { x: 1692, y: 136 };
+  let SLIDER_X0 = 1412;
+  let SLIDER_W = 308;
+  let SLIDER_Y = 550;
+  let POS_STRONG_CARD = { x: 1566, y: 364 };
+
+  const el = {
+    cameraWrap: document.getElementById('cameraWrap'),
+    extBtn: document.getElementById('extToolbarBtn'),
+    extBtnRing: document.getElementById('extBtnRing'),
+    extPopup: document.getElementById('extPopup'),
+    sliderTrack: document.getElementById('sliderTrack'),
+    sliderFill: document.getElementById('sliderFill'),
+    sliderThumb: document.getElementById('sliderThumb'),
+    opacityOutput: document.getElementById('opacityOutput'),
+    cardClear: document.getElementById('cardClear'),
+    cardStrong: document.getElementById('cardStrong'),
+    chkBigBar: document.getElementById('chkBigBar'),
+    chkBigBarTick: document.getElementById('chkBigBarTick'),
+    chkCaptions: document.getElementById('chkCaptions'),
+    chkCaptionsTick: document.getElementById('chkCaptionsTick'),
+    popStatus: document.getElementById('popStatus'),
+    afterLayer: document.getElementById('afterLayer'),
+    afterTopBar: document.getElementById('afterTopBar'),
+    afterTopRightBtns: document.getElementById('afterTopRightBtns'),
+    afterBottomBar: document.getElementById('afterBottomBar'),
+    afterProgressTrack: document.getElementById('afterProgressTrack'),
+    afterProgressPlay: document.getElementById('afterProgressPlay'),
+    afterScrubber: document.getElementById('afterScrubber'),
+    afterCaptionWrap: document.getElementById('afterCaptionWrap'),
+    afterCaptionSeg: document.getElementById('afterCaptionSeg'),
+    afterTime: document.getElementById('afterTime'),
+    beforeTime: document.getElementById('beforeTime'),
+    beforeProgressPlay: document.getElementById('beforeProgressPlay'),
+    beforeScrubber: document.getElementById('beforeScrubber'),
+    pinnedChip: document.getElementById('pinnedChip'),
+    beforeLayer: document.getElementById('beforeLayer'),
+    wipeDivider: document.getElementById('wipeDivider'),
+    badgeBefore: document.getElementById('badgeBefore'),
+    badgeAfter: document.getElementById('badgeAfter'),
+    ytocHud: document.getElementById('ytocHud'),
+    hudTitle: document.getElementById('hudTitle'),
+    hudDetail: document.getElementById('hudDetail'),
+    socialProofPill: document.getElementById('socialProofPill'),
+    pillJ: document.getElementById('pillJ'),
+    pillJSub: document.getElementById('pillJSub'),
+    pillV: document.getElementById('pillV'),
+    pillY: document.getElementById('pillY'),
+    pillYSub: document.getElementById('pillYSub'),
+    skierGroup: document.getElementById('skierGroup'),
+    cloudLayer: document.getElementById('cloudLayer'),
+    cursorWrap: document.getElementById('cursorWrap'),
+    clickRipple: document.getElementById('clickRipple'),
+    outroScene: document.getElementById('outroScene'),
+    outroIcon: document.getElementById('outroIcon'),
+    outroTitle: document.getElementById('outroTitle'),
+    outroFeatures: document.getElementById('outroFeatures'),
+    outroCta: document.getElementById('outroCta'),
+    outroSub: document.getElementById('outroSub'),
+    ctrlPills: Array.from(document.querySelectorAll('.ctrl-pill')),
+  };
+
+  function applyPlayerControls({
+    enabled,
+    opacity,
+    strongProfile,
+    bigBar,
+    readableCaptions,
+    pinned,
+  }) {
+    if (!enabled) {
+      el.afterTopBar.style.background = 'linear-gradient(to bottom, rgba(0,0,0,0.06), transparent)';
+      el.afterBottomBar.style.background = 'linear-gradient(to top, rgba(0,0,0,0.08), transparent)';
+      el.afterBottomBar.style.opacity = '0.82';
+      el.afterTopBar.style.opacity = '0.85';
+      el.afterProgressTrack.style.height = '3px';
+      el.afterProgressTrack.style.borderRadius = '3px';
+      el.afterProgressTrack.style.background = 'rgba(255,255,255,0.45)';
+      el.afterProgressPlay.style.background = 'rgba(255,0,51,0.55)';
+      el.afterScrubber.style.width = '10px';
+      el.afterScrubber.style.height = '10px';
+      el.afterScrubber.style.border = 'none';
+      el.afterScrubber.style.background = 'rgba(255,0,51,0.65)';
+      el.afterCaptionWrap.style.bottom = '84px';
+      el.afterCaptionSeg.style.fontSize = '19px';
+      el.afterCaptionSeg.style.padding = '4px 10px';
+      el.afterCaptionSeg.style.background = 'rgba(0,0,0,0.08)';
+      el.afterCaptionSeg.style.color = 'rgba(255,255,255,0.88)';
+      el.afterCaptionSeg.style.textShadow = '0 1px 2px rgba(0,0,0,0.22)';
+      el.ctrlPills.forEach((p) => { p.style.backgroundColor = 'transparent'; });
+      el.pinnedChip.style.opacity = '0';
+      return;
+    }
+
+    const btnFactor = strongProfile ? 0.55 : 0.3;
+    const btnAlpha = (opacity * btnFactor).toFixed(3);
+    el.afterTopBar.style.opacity = '1';
+    el.afterBottomBar.style.opacity = '1';
+    el.afterTopBar.style.background = `linear-gradient(to bottom, rgba(0, 0, 0, ${opacity.toFixed(3)}), rgba(0, 0, 0, ${(opacity * 0.25).toFixed(3)}))`;
+    el.afterBottomBar.style.background = `linear-gradient(to top, rgba(0, 0, 0, ${opacity.toFixed(3)}) 65%, rgba(0, 0, 0, ${(opacity * 0.6).toFixed(3)}) 100%)`;
+    el.ctrlPills.forEach((p) => {
+      p.style.backgroundColor = `rgba(0, 0, 0, ${btnAlpha})`;
+    });
+
+    if (bigBar) {
+      el.afterProgressTrack.style.height = '11px';
+      el.afterProgressTrack.style.borderRadius = '6px';
+      el.afterProgressTrack.style.background = 'rgba(255,255,255,0.34)';
+      el.afterProgressPlay.style.background = '#ff0033';
+      el.afterScrubber.style.width = '22px';
+      el.afterScrubber.style.height = '22px';
+      el.afterScrubber.style.border = '2.5px solid #ffffff';
+      el.afterScrubber.style.background = '#ff0033';
+    } else {
+      el.afterProgressTrack.style.height = '4px';
+      el.afterProgressTrack.style.borderRadius = '3px';
+      el.afterProgressTrack.style.background = 'rgba(255,255,255,0.38)';
+      el.afterProgressPlay.style.background = '#ff0033';
+      el.afterScrubber.style.width = '13px';
+      el.afterScrubber.style.height = '13px';
+      el.afterScrubber.style.border = 'none';
+      el.afterScrubber.style.background = '#ff0033';
+    }
+
+    if (readableCaptions) {
+      el.afterCaptionWrap.style.bottom = '94px';
+      el.afterCaptionSeg.style.fontSize = '24px';
+      el.afterCaptionSeg.style.padding = '8px 18px';
+      el.afterCaptionSeg.style.fontWeight = '650';
+      el.afterCaptionSeg.style.background = 'rgba(0, 0, 0, 0.92)';
+      el.afterCaptionSeg.style.color = '#ffffff';
+      el.afterCaptionSeg.style.textShadow = 'none';
+    } else {
+      el.afterCaptionWrap.style.bottom = '94px';
+      el.afterCaptionSeg.style.fontSize = '24px';
+      el.afterCaptionSeg.style.padding = '8px 18px';
+      el.afterCaptionSeg.style.fontWeight = '500';
+      el.afterCaptionSeg.style.background = 'rgba(0, 0, 0, 0.06)';
+      el.afterCaptionSeg.style.color = 'rgba(255,255,255,0.9)';
+      el.afterCaptionSeg.style.textShadow = '0 1px 2px rgba(0,0,0,0.18)';
+    }
+
+    el.pinnedChip.style.opacity = pinned ? '1' : '0';
+  }
+
+  function renderClickFeedback(t, clickTimestamps) {
+    let rippleOpacity = 0;
+    let rippleScale = 0.4;
+    let cursorScale = 1.0;
+
+    for (const ct of clickTimestamps) {
+      const dt = t - ct;
+      if (dt >= -0.04 && dt < 0.06) {
+        cursorScale = 0.86;
+      }
+      if (dt >= 0 && dt < 0.38) {
+        const p = dt / 0.38;
+        rippleOpacity = (1 - easeOutCubic(p)) * 0.85;
+        rippleScale = 0.4 + easeOutCubic(p) * 1.45;
+      }
+    }
+    el.clickRipple.style.opacity = rippleOpacity.toFixed(3);
+    el.clickRipple.style.transform = `scale(${rippleScale.toFixed(3)})`;
+    return cursorScale;
+  }
+
+  function renderShortcutPill(pillEl, t, appearTime, isActive) {
+    if (t < appearTime) {
+      pillEl.style.opacity = '0';
+      pillEl.style.transform = 'translateX(-22px) scale(0.92)';
+      pillEl.classList.remove('active-pill');
+      return;
+    }
+    const p = easeOutBack(invLerp(appearTime, appearTime + 0.28, t));
+    pillEl.style.opacity = clamp01(invLerp(appearTime, appearTime + 0.14, t)).toFixed(3);
+    pillEl.style.transform = `translateX(${lerp(-22, 0, p).toFixed(2)}px) scale(${lerp(0.92, 1.0, p).toFixed(3)})`;
+    if (isActive) {
+      pillEl.classList.add('active-pill');
+    } else {
+      pillEl.classList.remove('active-pill');
+    }
+  }
+
+  window.renderAt = function (t) {
+    // 1. Live snow video motion across 0..11.8s
+    const playPct = 42 + t * 0.9;
+    el.afterProgressPlay.style.width = `${playPct.toFixed(2)}%`;
+    el.afterScrubber.style.left = `${playPct.toFixed(2)}%`;
+    el.beforeProgressPlay.style.width = `${playPct.toFixed(2)}%`;
+    el.beforeScrubber.style.left = `${playPct.toFixed(2)}%`;
+
+    const sec = 102 + Math.floor(t);
+    const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+    const ss = String(sec % 60).padStart(2, '0');
+    const timeText = `${mm}:${ss} / 12:08`;
+    el.afterTime.textContent = timeText;
+    el.beforeTime.textContent = timeText;
+
+    el.skierGroup.setAttribute(
+      'transform',
+      `translate(${(565 + t * 14).toFixed(1)}, ${(388 + Math.sin(t * 2.5) * 3).toFixed(1)})`
+    );
+    el.cloudLayer.setAttribute('transform', `translate(${(t * 4.2).toFixed(1)}, 0)`);
+
+    // Reset scene-specific overlays by default
+    el.beforeLayer.style.display = 'none';
+    el.afterLayer.style.clipPath = 'none';
+    el.afterTopRightBtns.style.opacity = '1';
+    el.wipeDivider.style.opacity = '0';
+    el.badgeBefore.style.opacity = '0';
+    el.badgeAfter.style.opacity = '0';
+    el.ytocHud.style.opacity = '0';
+    el.socialProofPill.style.opacity = '0';
+    renderShortcutPill(el.pillJ, -1, 8.3, false);
+    renderShortcutPill(el.pillV, -1, 9.5, false);
+    renderShortcutPill(el.pillY, -1, 10.6, false);
+
+    // =========================================================
+    // SCENE 1: 0.0s - 4.4s (Chrome Tab + Real Extension Popup)
+    // =========================================================
+    if (t < 4.4) {
+      el.cameraWrap.style.opacity = '1';
+      el.outroScene.style.opacity = '0';
+
+      // Subtle Screen-Studio camera drift & zoom (keeps popup & player controls 100% framed)
+      let camScale = 1.0;
+      let camX = 0;
+      let camY = 0;
+      if (t >= 0.9 && t < 4.4) {
+        const zIn = easeInOutCubic(invLerp(0.9, 1.8, t));
+        camScale = lerp(1.0, 1.06, zIn);
+        camX = lerp(0, -18, zIn);
+        camY = lerp(0, -10, zIn);
+      }
+      el.cameraWrap.style.transform = `translate(${camX.toFixed(2)}px, ${camY.toFixed(2)}px) scale(${camScale.toFixed(4)})`;
+
+      // Toolbar icon highlight
+      const iconActive = t >= 0.88;
+      el.extBtn.classList.toggle('active', iconActive);
+      if (t >= 0.05 && t < 0.9) {
+        const pulse = 0.35 + 0.35 * Math.sin(t * 10);
+        el.extBtnRing.style.opacity = pulse.toFixed(2);
+      } else {
+        el.extBtnRing.style.opacity = '0';
+      }
+
+      // Popup visibility & spring open at t=0.9
+      if (t < 0.9) {
+        el.extPopup.style.opacity = '0';
+        el.extPopup.style.transform = 'scale(0.92)';
+      } else {
+        const popP = easeOutBack(invLerp(0.9, 1.16, t));
+        el.extPopup.style.opacity = clamp01(invLerp(0.9, 1.02, t)).toFixed(3);
+        el.extPopup.style.transform = `scale(${lerp(0.92, 1.0, popP).toFixed(4)})`;
+      }
+
+      // Opacity slider 15% -> 90% over t=1.6..3.2
+      const dragP = easeInOutCubic(invLerp(1.6, 3.2, t));
+      const pct = Math.round(lerp(15, 90, dragP));
+      el.sliderFill.style.width = `${pct}%`;
+      el.sliderThumb.style.left = `${pct}%`;
+      el.opacityOutput.textContent = `${pct}%`;
+
+      // Strong contrast & dark backdrop toggle at t=3.5
+      const strongOn = t >= 3.5;
+      el.cardClear.classList.toggle('selected', !strongOn);
+      el.cardStrong.classList.toggle('selected', strongOn);
+      el.chkBigBar.classList.toggle('checked', strongOn);
+      el.chkBigBarTick.style.opacity = strongOn ? '1' : '0';
+      el.chkCaptions.classList.toggle('checked', strongOn);
+      el.chkCaptionsTick.style.opacity = strongOn ? '1' : '0';
+
+      if (strongOn) {
+        el.popStatus.textContent = 'Strong contrast profile selected';
+      } else if (t >= 1.6) {
+        el.popStatus.textContent = 'Background strength saved';
+      } else {
+        el.popStatus.textContent = 'Settings ready';
+      }
+
+      // Live player transformation!
+      // At t<1.6, 15% barely visible; 1.6..3.2 live darkens backdrop; 3.5 snaps Strong Contrast + Big Bar + Subtitles
+      applyPlayerControls({
+        enabled: t >= 1.6 || pct > 15,
+        opacity: pct / 100,
+        strongProfile: strongOn,
+        bigBar: strongOn,
+        readableCaptions: strongOn,
+        pinned: false,
+      });
+      if (t < 1.6) {
+        // Low 15% baseline showing why default snow contrast fails
+        applyPlayerControls({
+          enabled: false,
+          opacity: 0.15,
+          strongProfile: false,
+          bigBar: false,
+          readableCaptions: false,
+          pinned: false,
+        });
+      }
+
+      // Cursor choreography (starts moving immediately by t=0.05!)
+      let cx = POS_START.x;
+      let cy = POS_START.y;
+      if (t < 0.88) {
+        const p = easeInOutCubic(invLerp(0.05, 0.85, t));
+        cx = lerp(POS_START.x, POS_EXT_ICON.x, p);
+        cy = lerp(POS_START.y, POS_EXT_ICON.y, p);
+      } else if (t < 1.6) {
+        const p = easeInOutCubic(invLerp(1.05, 1.58, t));
+        cx = lerp(POS_EXT_ICON.x, SLIDER_X0 + SLIDER_W * 0.15, p);
+        cy = lerp(POS_EXT_ICON.y, SLIDER_Y, p);
+      } else if (t < 3.2) {
+        cx = SLIDER_X0 + SLIDER_W * (pct / 100);
+        cy = SLIDER_Y;
+      } else {
+        const p = easeInOutCubic(invLerp(3.2, 3.48, t));
+        cx = lerp(SLIDER_X0 + SLIDER_W * 0.9, POS_STRONG_CARD.x, p);
+        cy = lerp(SLIDER_Y, POS_STRONG_CARD.y, p);
+      }
+
+      const cScale = renderClickFeedback(t, [0.9, 1.8, 3.5]);
+      // Note: cursor sits in stage space, so match cameraWrap transform at cursor coords!
+      const screenCx = 960 + (cx - 960) * camScale + camX;
+      const screenCy = 540 + (cy - 540) * camScale + camY;
+      el.cursorWrap.style.opacity = '1';
+      el.cursorWrap.style.transform = `translate(${screenCx.toFixed(2)}px, ${screenCy.toFixed(2)}px) scale(${cScale.toFixed(3)})`;
+    }
+
+    // =========================================================
+    // SCENE 2: 4.4s - 7.8s (Smooth Before / After Wipe)
+    // =========================================================
+    else if (t < 7.8) {
+      el.cameraWrap.style.opacity = '1';
+      el.outroScene.style.opacity = '0';
+      el.extPopup.style.opacity = '0';
+      el.extBtn.classList.remove('active');
+      el.extBtnRing.style.opacity = '0';
+      el.cursorWrap.style.opacity = '0';
+
+      // Keep full Chrome window cleanly framed with gentle Screen-Studio zoom (zero cropped edges)
+      const camIn = easeOutCubic(invLerp(4.4, 4.75, t));
+      const camScale = lerp(1.06, 1.08, camIn);
+      const camX = lerp(-18, 8, camIn);
+      const camY = lerp(-10, -2, camIn);
+      el.cameraWrap.style.transform = `translate(${camX.toFixed(2)}px, ${camY.toFixed(2)}px) scale(${camScale.toFixed(4)})`;
+
+      applyPlayerControls({
+        enabled: true,
+        opacity: 0.90,
+        strongProfile: true,
+        bigBar: true,
+        readableCaptions: true,
+        pinned: false,
+      });
+
+      // Wipe position (in % of 1210px player):
+      // 4.4->5.3: 82% -> 22%
+      // 5.3->6.0: 22% -> 50% (clean center split at keyframe t=6.0!)
+      // 6.0->6.5: hold ~50%
+      // 6.5->7.6: 50% -> 2% (full After reveal)
+      let wipePct = 50;
+      if (t < 5.3) {
+        wipePct = lerp(82, 22, easeInOutCubic(invLerp(4.45, 5.3, t)));
+      } else if (t < 6.0) {
+        wipePct = lerp(22, 50, easeInOutCubic(invLerp(5.3, 5.95, t)));
+      } else if (t < 6.4) {
+        wipePct = 50;
+      } else {
+        wipePct = lerp(50, 0, easeInOutCubic(invLerp(6.4, 7.55, t)));
+      }
+
+      el.beforeLayer.style.display = 'block';
+      el.beforeLayer.style.clipPath = `inset(0 ${(100 - wipePct).toFixed(2)}% 0 0)`;
+      el.afterLayer.style.clipPath = `inset(0 0 0 ${wipePct.toFixed(2)}%)`;
+      el.wipeDivider.style.opacity = wipePct > 0.5 ? '1' : '0';
+      el.wipeDivider.style.left = `${wipePct.toFixed(2)}%`;
+
+      const badgeAlpha = easeOutCubic(invLerp(4.45, 4.7, t));
+      el.badgeBefore.style.opacity = (wipePct > 14 ? badgeAlpha : 0).toFixed(3);
+      el.badgeAfter.style.opacity = (wipePct < 88 ? badgeAlpha : 0).toFixed(3);
+    }
+
+    // =========================================================
+    // SCENE 3: 7.8s - 11.8s (Keyboard Shortcuts + Social Proof)
+    // =========================================================
+    else if (t < 11.8) {
+      el.cameraWrap.style.opacity = '1';
+      el.outroScene.style.opacity = '0';
+      el.extPopup.style.opacity = '0';
+      el.cursorWrap.style.opacity = '0';
+
+      // Keep crisp full-window Screen-Studio framing and hide top-right player icons behind badge
+      const settle = easeOutCubic(invLerp(7.8, 8.15, t));
+      const camScale = lerp(1.08, 1.07, settle);
+      el.cameraWrap.style.transform = `translate(8px, -2px) scale(${camScale.toFixed(4)})`;
+      el.afterTopRightBtns.style.opacity = '0';
+
+      // Social proof pill
+      el.socialProofPill.style.opacity = easeOutCubic(invLerp(7.9, 8.2, t)).toFixed(3);
+
+      // Determine live state driven by keyboard shortcuts:
+      // t=8.3: Alt+Shift+J cycles Clear 70% -> Strong 90%
+      // t=9.5: Alt+Shift+V toggles Keep controls visible
+      // t=10.6: Alt+Shift+Y instant toggle OFF (10.75..11.12) then back ON (11.12+)
+      let opacity = 0.70;
+      let strongProfile = false;
+      let pinned = false;
+      let enabled = true;
+
+      if (t >= 8.3) {
+        const cycleP = easeInOutCubic(invLerp(8.3, 8.6, t));
+        opacity = lerp(0.70, 0.90, cycleP);
+        strongProfile = t >= 8.42;
+      }
+      if (t >= 9.5) {
+        pinned = true;
+      }
+      if (t >= 10.72 && t < 11.12) {
+        enabled = false;
+      }
+
+      applyPlayerControls({
+        enabled,
+        opacity,
+        strongProfile,
+        bigBar: true,
+        readableCaptions: true,
+        pinned,
+      });
+
+      // Shortcut pills
+      renderShortcutPill(el.pillJ, t, 8.3, t >= 8.3 && t < 9.5);
+      renderShortcutPill(el.pillV, t, 9.5, t >= 9.5 && t < 10.6);
+      renderShortcutPill(el.pillY, t, 10.6, t >= 10.6);
+
+      el.pillJSub.textContent = t >= 8.42 ? 'Strong contrast (90%) active' : 'Clear 70% → Strong 90%';
+      el.pillYSub.textContent = !enabled ? 'Original YouTube restored' : (t >= 11.12 ? 'Enhanced controls restored!' : 'Enhancements ON / OFF');
+
+      // Authentic .ytoc-hud toast synced to active shortcut
+      let hudAlpha = 0;
+      if (t >= 8.3 && t < 9.35) {
+        hudAlpha = Math.min(invLerp(8.3, 8.42, t), invLerp(9.35, 9.15, t));
+        el.hudTitle.textContent = 'Strong contrast';
+        el.hudDetail.textContent = '90% backdrop · Alt+Shift+J';
+      } else if (t >= 9.5 && t < 10.45) {
+        hudAlpha = Math.min(invLerp(9.5, 9.62, t), invLerp(10.45, 10.25, t));
+        el.hudTitle.textContent = 'Controls stay visible';
+        el.hudDetail.textContent = 'Alt+Shift+V';
+      } else if (t >= 10.6) {
+        hudAlpha = invLerp(10.6, 10.72, t);
+        el.hudTitle.textContent = enabled ? 'Controls enhanced' : 'Original YouTube controls';
+        el.hudDetail.textContent = 'Alt+Shift+Y';
+      }
+      el.ytocHud.style.opacity = clamp01(hudAlpha).toFixed(3);
+    }
+
+    // =========================================================
+    // SCENE 4: 11.8s - 14.0s (Crisp 2.2s Punchy Outro Slam)
+    // =========================================================
+    else {
+      el.cursorWrap.style.opacity = '0';
+      const fadeOutBg = 1 - easeOutCubic(invLerp(11.8, 12.02, t));
+      el.cameraWrap.style.opacity = fadeOutBg.toFixed(3);
+      el.cameraWrap.style.transform = `translate(8px, -2px) scale(${lerp(1.07, 0.96, 1 - fadeOutBg).toFixed(4)})`;
+
+      const inP = easeOutCubic(invLerp(11.8, 12.1, t));
+      el.outroScene.style.opacity = inP.toFixed(3);
+
+      const iconP = easeOutBack(invLerp(11.82, 12.16, t));
+      el.outroIcon.style.transform = `scale(${lerp(0.68, 1.0, iconP).toFixed(4)})`;
+
+      const titleP = easeOutBack(invLerp(11.88, 12.22, t));
+      el.outroTitle.style.opacity = clamp01(invLerp(11.88, 12.08, t)).toFixed(3);
+      el.outroTitle.style.transform = `translateY(${lerp(28, 0, titleP).toFixed(2)}px) scale(${lerp(0.94, 1.0, titleP).toFixed(4)})`;
+
+      const featP = easeOutCubic(invLerp(11.96, 12.28, t));
+      el.outroFeatures.style.opacity = featP.toFixed(3);
+      el.outroFeatures.style.transform = `translateY(${lerp(18, 0, featP).toFixed(2)}px)`;
+
+      const ctaP = easeOutBack(invLerp(12.04, 12.38, t));
+      el.outroCta.style.opacity = clamp01(invLerp(12.04, 12.22, t)).toFixed(3);
+      el.outroCta.style.transform = `scale(${lerp(0.88, 1.0, ctaP).toFixed(4)})`;
+
+      const subP = easeOutCubic(invLerp(12.14, 12.44, t));
+      el.outroSub.style.opacity = subP.toFixed(3);
+    }
+  };
+
+  // Measure exact target positions at identity scale before deterministic rendering
+  (function measureTargets() {
+    el.cameraWrap.style.transform = 'none';
+    el.extPopup.style.transform = 'scale(1)';
+    const extRect = el.extBtn.getBoundingClientRect();
+    POS_EXT_ICON = { x: extRect.left + extRect.width / 2, y: extRect.top + extRect.height / 2 };
+    const trackRect = el.sliderTrack.getBoundingClientRect();
+    SLIDER_X0 = trackRect.left;
+    SLIDER_W = trackRect.width;
+    SLIDER_Y = trackRect.top + trackRect.height / 2;
+    const strongRect = el.cardStrong.getBoundingClientRect();
+    POS_STRONG_CARD = { x: strongRect.left + strongRect.width * 0.6, y: strongRect.top + strongRect.height / 2 };
+  })();
+
+  // Default initial paint at t=0
+  window.renderAt(0);
+</script>
+</body>
+</html>

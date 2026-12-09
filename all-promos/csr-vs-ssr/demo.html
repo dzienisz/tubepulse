@@ -1,0 +1,2242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=1920, height=1080, initial-scale=1" />
+<title>CSR vs SSR Detector — Product Demo</title>
+<style>
+  :root {
+    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+    --mono: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+
+    /* Extension design tokens (from src/ui/theme.css) */
+    --bg: #ffffff;
+    --bg-sunken: #f6f7f9;
+    --bg-raised: #ffffff;
+    --bg-hover: #eef0f3;
+    --text: #16181d;
+    --text-muted: #61666f;
+    --text-faint: #8b9098;
+    --border: #e3e6ea;
+    --border-strong: #c9cdd4;
+    --accent: #2563eb;
+    --ssr: #067a52;
+    --ssr-soft: #e2f5ed;
+    --ssr-badge: #059669;
+    --csr-indigo: #4f46e5;
+    --csr-indigo-soft: #eef2ff;
+    --csr-red: #c32d3c;
+    --csr-red-soft: #fdeaec;
+    --hybrid: #9a6200;
+    --hybrid-soft: #fdf1de;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: #070b14;
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  /* ------------------------------------------------ Screen-Studio Mesh Wallpaper */
+  #wallpaper {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(960px 640px at 18% 18%, rgba(16, 185, 129, 0.24), transparent 65%),
+      radial-gradient(920px 680px at 84% 22%, rgba(79, 70, 229, 0.30), transparent 64%),
+      radial-gradient(880px 620px at 56% 88%, rgba(14, 165, 233, 0.20), transparent 65%),
+      linear-gradient(135deg, #090d18 0%, #0f172a 52%, #0a1020 100%);
+  }
+
+  #wallpaper-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, #000 35%, transparent 100%);
+  }
+
+  /* ------------------------------------------------ Camera Stage */
+  #camera-stage {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    transform-origin: 0 0;
+    will-change: transform, opacity;
+  }
+
+  /* ------------------------------------------------ macOS Chrome Window */
+  #browser {
+    position: absolute;
+    left: 160px;
+    top: 76px;
+    width: 1600px;
+    height: 928px;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow:
+      0 42px 110px rgba(2, 6, 23, 0.72),
+      0 14px 36px rgba(2, 6, 23, 0.45),
+      inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Chrome Tab Strip */
+  .chrome-tabs {
+    height: 44px;
+    background: #dee1e6;
+    display: flex;
+    align-items: flex-end;
+    padding: 0 14px;
+    gap: 10px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  }
+
+  .traffic-lights {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 6px 0 4px;
+  }
+
+  .tl {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.18);
+  }
+  .tl.red { background: #ff5f57; }
+  .tl.yellow { background: #febc2e; }
+  .tl.green { background: #28c840; }
+
+  .tab-item {
+    height: 35px;
+    min-width: 248px;
+    max-width: 280px;
+    background: #ffffff;
+    border-radius: 10px 10px 0 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 14px;
+    font-size: 12.5px;
+    font-weight: 550;
+    color: #1f2328;
+    box-shadow: 0 -1px 4px rgba(0, 0, 0, 0.06);
+  }
+
+  .tab-item.inactive {
+    background: transparent;
+    box-shadow: none;
+    color: #5f6368;
+    min-width: 190px;
+  }
+
+  .tab-favicon {
+    width: 15px;
+    height: 15px;
+    border-radius: 4px;
+    display: grid;
+    place-items: center;
+    font-size: 10px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  .tab-title {
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tab-close {
+    font-size: 12px;
+    color: #6b7280;
+    opacity: 0.7;
+  }
+
+  /* Chrome Omnibox Toolbar */
+  .chrome-toolbar {
+    height: 48px;
+    background: #ffffff;
+    border-bottom: 1px solid #e5e7eb;
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    gap: 10px;
+    position: relative;
+    z-index: 20;
+  }
+
+  .nav-btns {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: #5f6368;
+  }
+
+  .nav-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+  }
+
+  .nav-btn svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+  }
+
+  .omnibox {
+    flex: 1;
+    height: 32px;
+    background: #f1f3f4;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    gap: 9px;
+    border: 2px solid transparent;
+    font-size: 13.5px;
+    color: #202124;
+  }
+
+  .omnibox.focused {
+    background: #ffffff;
+    border-color: #4f46e5;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.16);
+  }
+
+  .omnibox-lock {
+    width: 14px;
+    height: 14px;
+    color: #5f6368;
+    flex-shrink: 0;
+  }
+
+  .omnibox-url {
+    font-family: var(--sans);
+    font-size: 13.5px;
+    font-weight: 500;
+    letter-spacing: -0.005em;
+  }
+
+  .omnibox-scheme {
+    color: #6b7280;
+  }
+
+  .omnibox-host {
+    color: #111827;
+    font-weight: 600;
+  }
+
+  .omnibox-caret {
+    display: inline-block;
+    width: 2px;
+    height: 16px;
+    background: #4f46e5;
+    margin-left: 1px;
+    vertical-align: -3px;
+  }
+
+  /* Extension Toolbar Area */
+  .ext-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-left: 6px;
+  }
+
+  .ext-btn {
+    position: relative;
+    width: 34px;
+    height: 32px;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    background: transparent;
+  }
+
+  .ext-btn.active {
+    background: #eef2ff;
+    box-shadow: inset 0 0 0 1px rgba(79, 70, 229, 0.28);
+  }
+
+  .ext-btn img {
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+    display: block;
+  }
+
+  .ext-badge {
+    position: absolute;
+    right: -3px;
+    bottom: 0px;
+    min-width: 24px;
+    height: 14px;
+    padding: 0 3.5px;
+    border-radius: 4px;
+    background: #059669;
+    color: #ffffff;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    line-height: 14px;
+    text-align: center;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35), 0 0 0 1.5px #ffffff;
+    transform-origin: center;
+  }
+
+  .ext-badge.csr {
+    background: #4f46e5;
+  }
+
+  .ext-pulse-ring {
+    position: absolute;
+    inset: -5px;
+    border-radius: 12px;
+    border: 2.5px solid #059669;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .chrome-divider {
+    width: 1px;
+    height: 18px;
+    background: #d1d5db;
+    margin: 0 2px;
+  }
+
+  .chrome-menu-dots {
+    width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    color: #5f6368;
+  }
+
+  /* ------------------------------------------------ Browser Content Area */
+  .browser-body {
+    position: relative;
+    flex: 1;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    background: #0d1117;
+  }
+
+  .page-viewport {
+    position: relative;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  /* Page 1: GitHub SSR */
+  #page-github {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(900px 520px at 32% 18%, rgba(46, 160, 67, 0.16), transparent 62%),
+                radial-gradient(800px 520px at 78% 12%, rgba(56, 139, 253, 0.18), transparent 60%),
+                #0d1117;
+    color: #f0f6fc;
+    padding: 24px 44px;
+  }
+
+  .gh-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 22px;
+    border-bottom: 1px solid rgba(240, 246, 252, 0.1);
+  }
+
+  .gh-nav-left {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    font-size: 13.5px;
+    color: #c9d1d9;
+    font-weight: 500;
+  }
+
+  .gh-logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    color: #ffffff;
+    font-size: 15px;
+  }
+
+  .gh-nav-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .gh-btn {
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    border: 1px solid rgba(240, 246, 252, 0.2);
+    color: #f0f6fc;
+  }
+
+  .gh-hero {
+    margin-top: 34px;
+    max-width: 920px;
+  }
+
+  .gh-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(56, 139, 253, 0.14);
+    border: 1px solid rgba(56, 139, 253, 0.35);
+    color: #79c0ff;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+
+  .gh-h1 {
+    font-size: 48px;
+    line-height: 1.08;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: #ffffff;
+    max-width: 780px;
+  }
+
+  .gh-sub {
+    margin-top: 14px;
+    font-size: 18px;
+    line-height: 1.45;
+    color: #8b949e;
+    max-width: 680px;
+  }
+
+  .gh-cta-row {
+    margin-top: 22px;
+    display: flex;
+    gap: 12px;
+  }
+
+  .gh-cta-primary {
+    padding: 10px 18px;
+    border-radius: 8px;
+    background: #238636;
+    color: #ffffff;
+    font-weight: 650;
+    font-size: 14px;
+  }
+
+  .gh-cta-secondary {
+    padding: 10px 18px;
+    border-radius: 8px;
+    border: 1px solid rgba(240, 246, 252, 0.25);
+    color: #f0f6fc;
+    font-weight: 600;
+    font-size: 14px;
+  }
+
+  /* Page 2: Excalidraw CSR */
+  #page-excalidraw {
+    position: absolute;
+    inset: 0;
+    background-color: #ffffff;
+    background-image: radial-gradient(#d1d5db 1px, transparent 1px);
+    background-size: 22px 22px;
+    color: #1e1e1e;
+  }
+
+  .ex-toolbar {
+    position: absolute;
+    top: 18px;
+    left: 480px;
+    transform: translateX(-50%);
+    height: 44px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    gap: 6px;
+  }
+
+  .ex-tool {
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    display: grid;
+    place-items: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: #374151;
+  }
+
+  .ex-tool.active {
+    background: #e0e7ff;
+    color: #4338ca;
+  }
+
+  .ex-brand {
+    position: absolute;
+    top: 22px;
+    left: 26px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #312e81;
+    background: rgba(255, 255, 255, 0.9);
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+  }
+
+  .ex-canvas-svg {
+    position: absolute;
+    left: 36px;
+    top: 82px;
+    width: 920px;
+    height: 320px;
+  }
+
+  /* Highlighted Initial HTML Inspector Card (left side of viewport, never overlapping popup) */
+  .html-callout {
+    position: absolute;
+    left: 44px;
+    bottom: 38px;
+    width: 920px;
+    border-radius: 12px;
+    background: rgba(15, 23, 42, 0.94);
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45);
+    padding: 14px 18px;
+    color: #e2e8f0;
+    backdrop-filter: blur(10px);
+    z-index: 15;
+  }
+
+  .html-callout.csr-mode {
+    border-color: rgba(99, 102, 241, 0.55);
+  }
+
+  .html-callout-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 9px;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .html-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .html-pill.ssr {
+    background: rgba(16, 185, 129, 0.18);
+    color: #34d399;
+    border: 1px solid rgba(52, 211, 153, 0.35);
+  }
+
+  .html-pill.csr {
+    background: rgba(99, 102, 241, 0.22);
+    color: #a5b4fc;
+    border: 1px solid rgba(165, 180, 252, 0.35);
+  }
+
+  .html-code {
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.55;
+    background: rgba(2, 6, 23, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    padding: 10px 14px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .tok-tag { color: #7dd3fc; }
+  .tok-attr { color: #c4b5fd; }
+  .tok-str { color: #86efac; }
+  .tok-txt { color: #f8fafc; font-weight: 600; }
+  .tok-hi-ssr {
+    background: rgba(16, 185, 129, 0.22);
+    border: 1px solid rgba(52, 211, 153, 0.45);
+    border-radius: 4px;
+    padding: 1px 5px;
+    color: #ecfdf5;
+  }
+  .tok-hi-csr {
+    background: rgba(99, 102, 241, 0.28);
+    border: 1px solid rgba(165, 180, 252, 0.5);
+    border-radius: 4px;
+    padding: 1px 5px;
+    color: #eef2ff;
+  }
+
+  /* ------------------------------------------------ Real Extension Popup */
+  #ext-popup {
+    position: absolute;
+    top: 98px;
+    right: 26px;
+    width: 404px;
+    background: var(--bg);
+    color: var(--text);
+    border-radius: 12px;
+    border: 1px solid rgba(16, 18, 22, 0.14);
+    box-shadow:
+      0 26px 64px rgba(2, 6, 23, 0.48),
+      0 6px 18px rgba(2, 6, 23, 0.22);
+    padding: 12px 14px 10px;
+    z-index: 35;
+    transform-origin: 90% 0%;
+  }
+
+  .pop-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .pop-header h1 {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 14px;
+    font-weight: 660;
+    letter-spacing: -0.01em;
+  }
+
+  .pop-header img {
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+  }
+
+  .pop-actions {
+    display: flex;
+    gap: 4px;
+    color: var(--text-muted);
+  }
+
+  .pop-icon-btn {
+    width: 26px;
+    height: 26px;
+    display: grid;
+    place-items: center;
+    border-radius: 6px;
+  }
+
+  .pop-icon-btn svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+  }
+
+  /* Verdict Card (from theme.css) */
+  .verdict {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    padding: 13px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+
+  .verdict[data-kind="ssr"] {
+    background: var(--ssr-soft);
+    border-color: rgba(6, 122, 82, 0.26);
+  }
+
+  .verdict[data-kind="csr"] {
+    background: var(--csr-indigo-soft);
+    border-color: rgba(79, 70, 229, 0.28);
+  }
+
+  .verdict-main {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .verdict-body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .verdict-kind {
+    font-size: 10.5px;
+    font-weight: 750;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .verdict[data-kind="ssr"] .verdict-kind { color: var(--ssr); }
+  .verdict[data-kind="csr"] .verdict-kind { color: var(--csr-indigo); }
+
+  .verdict-label {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-top: 2px;
+    color: var(--text);
+    line-height: 1.2;
+  }
+
+  .verdict-origin {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin-top: 5px;
+    line-height: 1.38;
+  }
+
+  .dial-wrap {
+    flex: 0 0 58px;
+    text-align: center;
+  }
+
+  .dial {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    position: relative;
+    display: grid;
+    place-items: center;
+    margin: 0 auto;
+  }
+
+  .dial::after {
+    content: "";
+    position: absolute;
+    inset: 4.5px;
+    border-radius: 50%;
+    background: #ffffff;
+  }
+
+  .dial-value {
+    position: relative;
+    z-index: 1;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .dial-caption {
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    margin-top: 3px;
+  }
+
+  .split-track {
+    display: flex;
+    height: 8px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: #e5e7eb;
+  }
+
+  .split-server { background: #067a52; }
+  .split-client { background: #4f46e5; }
+
+  .split-legend {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 5px;
+  }
+
+  .split-legend b {
+    color: var(--text);
+    font-weight: 650;
+  }
+
+  .pop-tabs {
+    display: flex;
+    gap: 2px;
+    border-bottom: 1px solid var(--border);
+    margin: 11px 0 9px;
+  }
+
+  .pop-tab {
+    font-size: 11.5px;
+    font-weight: 560;
+    padding: 6px 8px;
+    color: var(--text-muted);
+    border-bottom: 2px solid transparent;
+  }
+
+  .pop-tab.active {
+    color: var(--text);
+    border-bottom-color: var(--accent);
+    font-weight: 640;
+  }
+
+  .pop-card {
+    background: var(--bg-raised);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+  }
+
+  .pop-card + .pop-card {
+    margin-top: 8px;
+  }
+
+  .pop-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+  }
+
+  .pop-stat {
+    background: var(--bg-sunken);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 8px;
+  }
+
+  .pop-stat-label {
+    font-size: 9.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-faint);
+  }
+
+  .pop-stat-value {
+    font-size: 13.5px;
+    font-weight: 680;
+    font-variant-numeric: tabular-nums;
+    margin-top: 1px;
+  }
+
+  .card-title {
+    font-size: 10.5px;
+    font-weight: 680;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-faint);
+    margin-bottom: 7px;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .chip {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: #eef0f3;
+    color: var(--text);
+  }
+
+  .chip.ssr {
+    background: var(--ssr-soft);
+    color: var(--ssr);
+    border-color: rgba(6, 122, 82, 0.28);
+  }
+
+  .chip.csr {
+    background: var(--csr-indigo-soft);
+    color: var(--csr-indigo);
+    border-color: rgba(79, 70, 229, 0.28);
+  }
+
+  .pop-export-row {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .pop-btn {
+    flex: 1;
+    text-align: center;
+    padding: 5px 4px;
+    font-size: 11.5px;
+    font-weight: 560;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg-raised);
+    color: var(--text);
+  }
+
+  .pop-btn.wide { flex: 1.5; }
+
+  .pop-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 9px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    font-size: 10.5px;
+    color: var(--text-faint);
+  }
+
+  /* ------------------------------------------------ Chrome DevTools Panel */
+  #devtools-dock {
+    position: relative;
+    height: 560px;
+    background: #ffffff;
+    border-top: 2px solid #cbd5e1;
+    display: flex;
+    flex-direction: column;
+    z-index: 25;
+    box-shadow: 0 -10px 30px rgba(2, 6, 23, 0.16);
+  }
+
+  .dt-topbar {
+    height: 36px;
+    background: #f3f4f6;
+    border-bottom: 1px solid #d1d5db;
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    gap: 4px;
+  }
+
+  .dt-tab {
+    height: 36px;
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 550;
+    color: #4b5563;
+    border-bottom: 2px solid transparent;
+  }
+
+  .dt-tab.active {
+    color: #1d4ed8;
+    border-bottom-color: #2563eb;
+    background: #ffffff;
+    font-weight: 650;
+  }
+
+  .dt-right-meta {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 11.5px;
+    color: #4b5563;
+  }
+
+  .dt-store-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #111827;
+    color: #f8fafc;
+    font-size: 11.5px;
+    font-weight: 650;
+  }
+
+  .dt-store-star {
+    color: #fbbf24;
+  }
+
+  .dt-panel-body {
+    flex: 1;
+    padding: 12px 18px 14px;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .dt-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 9px;
+    margin-bottom: 11px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .dt-panel-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    font-weight: 680;
+    color: var(--text);
+  }
+
+  .dt-panel-title img {
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+  }
+
+  .dt-url {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--text-faint);
+    font-weight: 500;
+  }
+
+  .dt-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .dt-check {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-right: 4px;
+  }
+
+  .dt-btn {
+    padding: 4px 10px;
+    font-size: 11.5px;
+    font-weight: 580;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #ffffff;
+    color: var(--text);
+  }
+
+  .dt-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr 1fr;
+    gap: 14px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .dt-col {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-width: 0;
+  }
+
+  .dt-col-title {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-faint);
+  }
+
+  .signal-row {
+    display: flex;
+    gap: 9px;
+    padding: 7px 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .signal-row:first-of-type {
+    border-top: none;
+    padding-top: 2px;
+  }
+
+  .signal-mark {
+    width: 3px;
+    border-radius: 999px;
+    flex-shrink: 0;
+    background: var(--ssr);
+  }
+
+  .signal-mark.csr { background: var(--csr-indigo); }
+
+  .signal-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .signal-label {
+    font-size: 12px;
+    font-weight: 640;
+    color: var(--text);
+  }
+
+  .signal-weight {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-faint);
+    white-space: nowrap;
+  }
+
+  .signal-detail {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin-top: 1px;
+  }
+
+  .kv-grid {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    gap: 5px 10px;
+    font-size: 11.5px;
+  }
+
+  .kv-k { color: var(--text-muted); }
+  .kv-v { font-family: var(--mono); color: var(--text); font-weight: 550; }
+
+  /* Checked-Sites History rows */
+  .history-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .history-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 10px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+  }
+
+  .history-row + .history-row {
+    margin-top: 5px;
+  }
+
+  .history-row.selected {
+    background: #eef2ff;
+    border-color: rgba(79, 70, 229, 0.28);
+  }
+
+  .history-site {
+    font-size: 12.5px;
+    font-weight: 660;
+    color: var(--text);
+  }
+
+  .history-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 1px;
+  }
+
+  .history-badge {
+    font-size: 10.5px;
+    font-weight: 780;
+    padding: 3px 9px;
+    border-radius: 6px;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+  }
+
+  .history-badge.ssr {
+    background: var(--ssr-soft);
+    color: var(--ssr);
+    border: 1px solid rgba(6, 122, 82, 0.28);
+  }
+
+  .history-badge.csr {
+    background: var(--csr-indigo-soft);
+    color: var(--csr-indigo);
+    border: 1px solid rgba(79, 70, 229, 0.3);
+  }
+
+  .proof-card {
+    margin-top: auto;
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+    color: #f8fafc;
+    border-radius: 10px;
+    padding: 11px 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border: 1px solid rgba(165, 180, 252, 0.25);
+  }
+
+  .proof-title {
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+
+  .proof-sub {
+    font-size: 11px;
+    color: #cbd5e1;
+    margin-top: 1px;
+  }
+
+  .proof-stars {
+    font-size: 13px;
+    font-weight: 750;
+    color: #fbbf24;
+    background: rgba(251, 191, 36, 0.14);
+    border: 1px solid rgba(251, 191, 36, 0.35);
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  /* ------------------------------------------------ Raycast-style Shortcut Pill */
+  #shortcut-pill {
+    position: absolute;
+    left: 50%;
+    top: 52px;
+    transform: translate(-50%, 0) scale(0.85);
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 22px;
+    border-radius: 16px;
+    background: rgba(15, 23, 42, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    color: #ffffff;
+    z-index: 60;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .kbd-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .kbd-key {
+    min-width: 38px;
+    height: 38px;
+    padding: 0 11px;
+    border-radius: 9px;
+    background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: 0 3px 0 #090d16;
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+    font-weight: 750;
+    color: #f8fafc;
+  }
+
+  .shortcut-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #cbd5e1;
+  }
+
+  /* ------------------------------------------------ Cursor & Click Ripple */
+  #cursor {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 30px;
+    height: 30px;
+    z-index: 80;
+    pointer-events: none;
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+    transform-origin: 4px 4px;
+  }
+
+  #click-ripple {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 2.5px solid #38bdf8;
+    background: rgba(56, 189, 248, 0.16);
+    transform: translate(-50%, -50%) scale(0.2);
+    opacity: 0;
+    z-index: 75;
+    pointer-events: none;
+  }
+
+  /* ------------------------------------------------ Scene 4: Outro Slam */
+  #outro-layer {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    z-index: 90;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .outro-card {
+    width: 1080px;
+    padding: 64px 72px;
+    border-radius: 28px;
+    background: rgba(15, 23, 42, 0.86);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow:
+      0 40px 120px rgba(2, 6, 23, 0.78),
+      inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    backdrop-filter: blur(20px);
+  }
+
+  .outro-icon-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .outro-icon {
+    width: 96px;
+    height: 96px;
+    border-radius: 22px;
+    box-shadow: 0 18px 44px rgba(16, 185, 129, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.18);
+  }
+
+  .outro-badges {
+    display: flex;
+    gap: 10px;
+  }
+
+  .outro-pill {
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+  }
+
+  .outro-pill.ssr {
+    background: rgba(16, 185, 129, 0.18);
+    color: #34d399;
+    border: 1px solid rgba(52, 211, 153, 0.4);
+  }
+
+  .outro-pill.csr {
+    background: rgba(99, 102, 241, 0.22);
+    color: #a5b4fc;
+    border: 1px solid rgba(165, 180, 252, 0.45);
+  }
+
+  .outro-pill.mix {
+    background: rgba(245, 158, 11, 0.18);
+    color: #fcd34d;
+    border: 1px solid rgba(252, 211, 77, 0.4);
+  }
+
+  .outro-title {
+    font-size: 72px;
+    font-weight: 840;
+    letter-spacing: -0.035em;
+    line-height: 1.04;
+    background: linear-gradient(135deg, #ffffff 0%, #e2e8f0 60%, #93c5fd 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .outro-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 32px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #059669 0%, #4f46e5 100%);
+    color: #ffffff;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    box-shadow: 0 14px 36px rgba(79, 70, 229, 0.4);
+  }
+
+  .outro-proof {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 19px;
+    font-weight: 600;
+    color: #cbd5e1;
+  }
+
+  .outro-proof .star {
+    color: #fbbf24;
+  }
+</style>
+</head>
+<body>
+  <div id="wallpaper"></div>
+  <div id="wallpaper-grid"></div>
+
+  <div id="camera-stage">
+    <div id="browser">
+      <!-- Tab Strip -->
+      <div class="chrome-tabs">
+        <div class="traffic-lights">
+          <div class="tl red"></div>
+          <div class="tl yellow"></div>
+          <div class="tl green"></div>
+        </div>
+        <div class="tab-item" id="tab-active">
+          <div class="tab-favicon" id="tab-favicon" style="background:#161b22;color:#fff;">G</div>
+          <span class="tab-title" id="tab-title">GitHub · Build and ship software</span>
+          <span class="tab-close">✕</span>
+        </div>
+        <div class="tab-item inactive">
+          <div class="tab-favicon" style="background:#000;color:#fff;">N</div>
+          <span class="tab-title">Next.js by Vercel</span>
+        </div>
+      </div>
+
+      <!-- Chrome Toolbar + Omnibox + Extension Icon -->
+      <div class="chrome-toolbar">
+        <div class="nav-btns">
+          <div class="nav-btn"><svg viewBox="0 0 24 24"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg></div>
+          <div class="nav-btn" style="opacity:.4"><svg viewBox="0 0 24 24"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></div>
+          <div class="nav-btn"><svg viewBox="0 0 24 24"><path d="M17.65 6.35A8 8 0 1 0 19.73 14h-2.08A6 6 0 1 1 12 6a5.94 5.94 0 0 1 4.22 1.78L13 11h7V4z"/></svg></div>
+        </div>
+
+        <div class="omnibox" id="omnibox">
+          <svg class="omnibox-lock" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2m-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2m3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1s3.1 1.39 3.1 3.1z"/>
+          </svg>
+          <span class="omnibox-url" id="omnibox-url">
+            <span class="omnibox-scheme">https://</span><span class="omnibox-host">github.com</span>
+          </span>
+        </div>
+
+        <div class="ext-actions">
+          <div class="ext-btn" id="ext-btn">
+            <img id="ext-toolbar-icon" alt="CSR vs SSR Detector" />
+            <div class="ext-badge" id="ext-badge">SSR</div>
+            <div class="ext-pulse-ring" id="ext-pulse-ring"></div>
+          </div>
+          <div class="chrome-divider"></div>
+          <div class="chrome-menu-dots">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Browser Viewport + Optional Docked DevTools -->
+      <div class="browser-body">
+        <div class="page-viewport" id="page-viewport">
+          <!-- Page 1: GitHub SSR -->
+          <div id="page-github">
+            <div class="gh-nav">
+              <div class="gh-nav-left">
+                <div class="gh-logo">
+                  <svg width="24" height="24" viewBox="0 0 16 16" fill="#ffffff">
+                    <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/>
+                  </svg>
+                  GitHub
+                </div>
+                <span>Product</span><span>Solutions</span><span>Open Source</span><span>Pricing</span>
+              </div>
+              <div class="gh-nav-right">
+                <span class="gh-btn">Sign in</span>
+                <span class="gh-btn" style="background:rgba(255,255,255,0.08)">Sign up</span>
+              </div>
+            </div>
+
+            <div class="gh-hero">
+              <div class="gh-pill">● Server Document Ready · 42 ms TTFB</div>
+              <h1 class="gh-h1">Build and ship software on a single, collaborative platform</h1>
+              <p class="gh-sub">Join the world’s most widely adopted AI-powered developer platform where millions of teams build, test, and ship code.</p>
+              <div class="gh-cta-row">
+                <span class="gh-cta-primary">Start free with GitHub</span>
+                <span class="gh-cta-secondary">Try Copilot</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Page 2: Excalidraw CSR -->
+          <div id="page-excalidraw" style="opacity:0">
+            <div class="ex-brand">
+              <span style="width:18px;height:18px;border-radius:4px;background:#4f46e5;color:#fff;display:grid;place-items:center;font-size:11px;">E</span>
+              Excalidraw
+            </div>
+            <div class="ex-toolbar">
+              <div class="ex-tool">🔒</div>
+              <div class="ex-tool">✋</div>
+              <div class="ex-tool active">▭</div>
+              <div class="ex-tool">◇</div>
+              <div class="ex-tool">○</div>
+              <div class="ex-tool">→</div>
+              <div class="ex-tool">✎</div>
+              <div class="ex-tool">A</div>
+            </div>
+            <svg class="ex-canvas-svg" viewBox="0 0 920 320" fill="none">
+              <!-- Hand-drawn style architecture boxes -->
+              <rect x="14" y="64" width="232" height="122" rx="14" fill="#eef2ff" stroke="#4f46e5" stroke-width="2.6"/>
+              <text x="130" y="114" text-anchor="middle" fill="#1e1b4b" font-size="17.5" font-weight="700">Empty HTML Shell</text>
+              <text x="130" y="144" text-anchor="middle" fill="#4338ca" font-size="13" font-family="SF Mono, monospace">&lt;div id="root"&gt;&lt;/div&gt;</text>
+
+              <path d="M 260 125 C 292 120, 314 128, 342 125" stroke="#4f46e5" stroke-width="2.6" stroke-linecap="round"/>
+              <polygon points="348,125 335,118 337,132" fill="#4f46e5"/>
+
+              <rect x="358" y="64" width="242" height="122" rx="14" fill="#fdf2f8" stroke="#db2777" stroke-width="2.6"/>
+              <text x="479" y="114" text-anchor="middle" fill="#831843" font-size="17.5" font-weight="700">JS Hydration</text>
+              <text x="479" y="144" text-anchor="middle" fill="#9d174d" font-size="13" font-family="SF Mono, monospace">+4,692 chars mounted</text>
+
+              <path d="M 614 125 C 646 122, 668 128, 696 125" stroke="#4f46e5" stroke-width="2.6" stroke-linecap="round"/>
+              <polygon points="702,125 689,118 691,132" fill="#4f46e5"/>
+
+              <rect x="712" y="64" width="194" height="122" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.6"/>
+              <text x="809" y="114" text-anchor="middle" fill="#064e3b" font-size="17.5" font-weight="700">Canvas UI</text>
+              <text x="809" y="144" text-anchor="middle" fill="#047857" font-size="13" font-family="SF Mono, monospace">React 18 SPA</text>
+            </svg>
+          </div>
+
+          <!-- Highlighted Initial HTML Inspector Card -->
+          <div class="html-callout" id="html-callout">
+            <div class="html-callout-head">
+              <span style="color:#94a3b8;">Initial Server HTML Snapshot</span>
+              <span class="html-pill ssr" id="html-pill">● 94% Text in Initial HTML</span>
+            </div>
+            <div class="html-code" id="html-code">
+              <span class="tok-tag">&lt;main&gt;&lt;h1&gt;</span><span class="tok-hi-ssr">Build and ship software on a single, collaborative platform...</span><span class="tok-tag">&lt;/h1&gt;&lt;/main&gt;</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chrome DevTools Docked Panel (Slides up in Scene 3) -->
+        <div id="devtools-dock" style="height:0px; display:none;">
+          <div class="dt-topbar">
+            <div class="dt-tab">Elements</div>
+            <div class="dt-tab">Console</div>
+            <div class="dt-tab">Sources</div>
+            <div class="dt-tab">Network</div>
+            <div class="dt-tab active">
+              <img id="dt-tab-icon" width="14" height="14" style="border-radius:3px" alt="" />
+              Rendering
+            </div>
+            <div class="dt-right-meta">
+              <span style="font-family:var(--mono);font-size:11px;color:#6b7280;">⌘⇧Y</span>
+              <div class="dt-store-pill">
+                <span>1,900+ devs</span>
+                <span>·</span>
+                <span class="dt-store-star">★ 4.7</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="dt-panel-body">
+            <div class="dt-panel-header">
+              <div class="dt-panel-title">
+                <img id="dt-head-icon" alt="" />
+                <span>CSR vs SSR Detector</span>
+                <span class="dt-url">https://excalidraw.com</span>
+              </div>
+              <div class="dt-actions">
+                <span class="dt-check">☑ Re-run on navigation</span>
+                <span class="dt-btn">Analyze again</span>
+                <span class="dt-btn">Copy summary</span>
+                <span class="dt-btn">Markdown</span>
+                <span class="dt-btn">JSON</span>
+              </div>
+            </div>
+
+            <div class="dt-grid">
+              <!-- Col 1: Verdict + Diagnostics -->
+              <div class="dt-col">
+                <div class="verdict" data-kind="csr">
+                  <div class="verdict-main">
+                    <div class="verdict-body">
+                      <div class="verdict-kind">CSR · Client-Side Rendered</div>
+                      <div class="verdict-label">Client-Side Rendered (CSR)</div>
+                      <div class="verdict-origin"><strong>Built in the browser</strong> — Assembled via JS hydration.</div>
+                    </div>
+                    <div class="dial-wrap">
+                      <div class="dial" style="background:conic-gradient(#4f46e5 100%, #d1d5db 0)">
+                        <span class="dial-value" style="color:#4f46e5">High</span>
+                      </div>
+                      <div class="dial-caption">confidence</div>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="split-track">
+                      <div class="split-server" style="width:4%"></div>
+                      <div class="split-client" style="width:96%"></div>
+                    </div>
+                    <div class="split-legend">
+                      <span><b>4%</b> from server</span>
+                      <span><b>96%</b> added by JavaScript</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="pop-card">
+                  <div class="pop-stats">
+                    <div class="pop-stat"><div class="pop-stat-label">SSR score</div><div class="pop-stat-value">4</div></div>
+                    <div class="pop-stat"><div class="pop-stat-label">CSR score</div><div class="pop-stat-value" style="color:#4f46e5">91</div></div>
+                    <div class="pop-stat"><div class="pop-stat-label">SSR share</div><div class="pop-stat-value">4%</div></div>
+                    <div class="pop-stat"><div class="pop-stat-label">In HTML</div><div class="pop-stat-value">128</div></div>
+                    <div class="pop-stat"><div class="pop-stat-label">On screen</div><div class="pop-stat-value">4,820</div></div>
+                    <div class="pop-stat"><div class="pop-stat-label">TTFB</div><div class="pop-stat-value">19 ms</div></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Col 2: Evidence & Delivery -->
+              <div class="dt-col">
+                <div class="dt-col-title">Evidence</div>
+                <div class="pop-card">
+                  <div class="card-title">Scored evidence</div>
+                  <div class="signal-row">
+                    <div class="signal-mark csr"></div>
+                    <div style="flex:1">
+                      <div class="signal-head">
+                        <span class="signal-label">Empty root mount node</span>
+                        <span class="signal-weight">CSR +45</span>
+                      </div>
+                      <div class="signal-detail">&lt;div id="root"&gt;&lt;/div&gt; had 0 text nodes before JS.</div>
+                    </div>
+                  </div>
+                  <div class="signal-row">
+                    <div class="signal-mark csr"></div>
+                    <div style="flex:1">
+                      <div class="signal-head">
+                        <span class="signal-label">Client-side DOM hydration</span>
+                        <span class="signal-weight">CSR +35</span>
+                      </div>
+                      <div class="signal-detail">+4,692 visible chars injected after script execution.</div>
+                    </div>
+                  </div>
+                  <div class="signal-row">
+                    <div class="signal-mark csr"></div>
+                    <div style="flex:1">
+                      <div class="signal-head">
+                        <span class="signal-label">React 18 SPA bundle</span>
+                        <span class="signal-weight">CSR +11</span>
+                      </div>
+                      <div class="signal-detail">Detected client bundle + Vite module entry.</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="pop-card">
+                  <div class="card-title">Delivery</div>
+                  <div class="kv-grid">
+                    <div class="kv-k">CDN / host</div><div class="kv-v">Cloudflare Edge</div>
+                    <div class="kv-k">Cache state</div><div class="kv-v">HIT · br compression</div>
+                    <div class="kv-k">DOM ready</div><div class="kv-v">142 ms · FCP 310 ms</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Col 3: Checked-Sites History + Social Proof -->
+              <div class="dt-col">
+                <div class="dt-col-title">Checked-Sites History</div>
+                <div class="pop-card">
+                  <div class="history-list">
+                    <div class="history-row selected" id="hist-excalidraw">
+                      <div>
+                        <div class="history-site">excalidraw.com</div>
+                        <div class="history-sub">Client-Side Rendered · 4% SSR · React</div>
+                      </div>
+                      <span class="history-badge csr">CSR</span>
+                    </div>
+                    <div class="history-row" id="hist-nextjs">
+                      <div>
+                        <div class="history-site">nextjs.org</div>
+                        <div class="history-sub">Server-Side Rendered · 91% SSR · Next.js</div>
+                      </div>
+                      <span class="history-badge ssr">SSR</span>
+                    </div>
+                    <div class="history-row" id="hist-github">
+                      <div>
+                        <div class="history-site">github.com</div>
+                        <div class="history-sub">Server-Side Rendered · 94% SSR · Rails</div>
+                      </div>
+                      <span class="history-badge ssr">SSR</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="proof-card">
+                  <div>
+                    <div class="proof-title">Trusted by 1,900+ devs</div>
+                    <div class="proof-sub">Zero tracking · Open Source · MV3</div>
+                  </div>
+                  <div class="proof-stars">★ 4.7</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Real Extension Popup (Replicates popup.html + theme.css) -->
+      <div id="ext-popup" style="opacity:0; transform:scale(0.9)">
+        <div class="pop-header">
+          <h1>
+            <img id="pop-icon" alt="" />
+            <span>CSR vs SSR Detector</span>
+          </h1>
+          <div class="pop-actions">
+            <div class="pop-icon-btn">
+              <svg viewBox="0 0 24 24"><path d="M17.65 6.35A8 8 0 1 0 19.73 14h-2.08A6 6 0 1 1 12 6a5.94 5.94 0 0 1 4.22 1.78L13 11h7V4z"/></svg>
+            </div>
+            <div class="pop-icon-btn">
+              <svg viewBox="0 0 24 24"><path d="M19.14 12.94a7.1 7.1 0 0 0 0-1.88l2.03-1.58a.48.48 0 0 0 .12-.61l-1.92-3.32a.48.48 0 0 0-.59-.22l-2.39.96a7 7 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.47.47 0 0 0-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.48.48 0 0 0-.59.22L2.74 8.87a.48.48 0 0 0 .12.61l2.03 1.58a7.1 7.1 0 0 0 0 1.88l-2.03 1.58a.48.48 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.48.48 0 0 0-.12-.61zM12 15.6A3.6 3.6 0 1 1 15.6 12 3.6 3.6 0 0 1 12 15.6"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="verdict" id="pop-verdict" data-kind="ssr">
+          <div class="verdict-main">
+            <div class="verdict-body">
+              <div class="verdict-kind" id="pop-kind">SSR · Server-Side Rendered</div>
+              <div class="verdict-label" id="pop-label">Server-Side Rendered (SSR)</div>
+              <div class="verdict-origin" id="pop-origin"><strong>Generated on the server</strong> — Full HTML delivered before JS runs.</div>
+            </div>
+            <div class="dial-wrap">
+              <div class="dial" id="pop-dial" style="background:conic-gradient(#067a52 100%, #d1d5db 0)">
+                <span class="dial-value" id="pop-dial-val" style="color:#067a52">High</span>
+              </div>
+              <div class="dial-caption">confidence</div>
+            </div>
+          </div>
+          <div>
+            <div class="split-track">
+              <div class="split-server" id="pop-split-s" style="width:94%"></div>
+              <div class="split-client" id="pop-split-c" style="width:6%"></div>
+            </div>
+            <div class="split-legend">
+              <span id="pop-legend-s"><b>94%</b> from server</span>
+              <span id="pop-legend-c"><b>6%</b> added by JavaScript</span>
+            </div>
+          </div>
+        </div>
+
+        <nav class="pop-tabs">
+          <div class="pop-tab active">Overview</div>
+          <div class="pop-tab">Evidence <span style="color:var(--text-faint)">7</span></div>
+          <div class="pop-tab">Delivery</div>
+          <div class="pop-tab">Regions</div>
+          <div class="pop-tab">History</div>
+        </nav>
+
+        <div class="pop-card">
+          <div class="pop-stats" id="pop-stats">
+            <div class="pop-stat"><div class="pop-stat-label">SSR score</div><div class="pop-stat-value">92</div></div>
+            <div class="pop-stat"><div class="pop-stat-label">CSR score</div><div class="pop-stat-value">6</div></div>
+            <div class="pop-stat"><div class="pop-stat-label">SSR share</div><div class="pop-stat-value" style="color:#067a52">94%</div></div>
+            <div class="pop-stat"><div class="pop-stat-label">In HTML</div><div class="pop-stat-value">18,420</div></div>
+            <div class="pop-stat"><div class="pop-stat-label">On screen</div><div class="pop-stat-value">19,580</div></div>
+            <div class="pop-stat"><div class="pop-stat-label">TTFB</div><div class="pop-stat-value">42 ms</div></div>
+          </div>
+        </div>
+
+        <div class="pop-card">
+          <div class="card-title">Detected stack</div>
+          <div class="chips" id="pop-chips">
+            <span class="chip ssr">Rails SSR</span>
+            <span class="chip ssr">Turbo</span>
+            <span class="chip">Fastly CDN</span>
+          </div>
+        </div>
+
+        <div class="pop-export-row">
+          <div class="pop-btn wide">Copy summary</div>
+          <div class="pop-btn">JSON</div>
+          <div class="pop-btn">Markdown</div>
+          <div class="pop-btn">CSV</div>
+        </div>
+
+        <div class="pop-footer">
+          <span>Give feedback · 1 min</span>
+          <span>v4.6.1 · GitHub</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Click Ripple & Crisp macOS Pointer -->
+    <div id="click-ripple"></div>
+    <svg id="cursor" viewBox="0 0 28 28">
+      <path d="M4.5 2.5L22.5 14.5L14.2 16.2L18.2 24.4L15.1 25.9L11.1 17.7L5.2 22.8L4.5 2.5Z"
+            fill="#ffffff" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+  </div>
+
+  <!-- Keyboard Shortcut Pill (Scene 3) -->
+  <div id="shortcut-pill">
+    <div class="kbd-row">
+      <div class="kbd-key">⌘</div>
+      <div class="kbd-key">⇧</div>
+      <div class="kbd-key">Y</div>
+    </div>
+    <span class="shortcut-label">Open Rendering Diagnostics</span>
+  </div>
+
+  <!-- Outro Slam Layer (Scene 4) -->
+  <div id="outro-layer">
+    <div class="outro-card" id="outro-card">
+      <div class="outro-icon-wrap">
+        <img class="outro-icon" id="outro-icon" alt="" />
+        <div class="outro-badges">
+          <span class="outro-pill ssr">SSR</span>
+          <span class="outro-pill csr">CSR</span>
+          <span class="outro-pill mix">MIX</span>
+        </div>
+      </div>
+      <div class="outro-title">CSR vs SSR Detector</div>
+      <div class="outro-cta">Free Chrome Extension · dzienko.dev/projects.html</div>
+      <div class="outro-proof">
+        <span>1,900+ devs</span>
+        <span>·</span>
+        <span class="star">★ 4.7</span>
+        <span>·</span>
+        <span>Chrome Web Store</span>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  const ICON_DATA_URI = "data:image/png;base64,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";
+  document.getElementById("ext-toolbar-icon").src = ICON_DATA_URI;
+  document.getElementById("pop-icon").src = ICON_DATA_URI;
+  document.getElementById("dt-tab-icon").src = ICON_DATA_URI;
+  document.getElementById("dt-head-icon").src = ICON_DATA_URI;
+  document.getElementById("outro-icon").src = ICON_DATA_URI;
+
+  const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+  const lerp = (a, b, t) => a + (b - a) * clamp01(t);
+  const easeOutCubic = (t) => 1 - Math.pow(1 - clamp01(t), 3);
+  const easeInOutCubic = (t) => {
+    const x = clamp01(t);
+    return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  };
+  const easeOutBack = (t) => {
+    const x = clamp01(t);
+    const c1 = 1.70158;
+    const c3 = c1 + 1;
+    return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+  };
+
+  function seg(t, t0, t1, easeFn = easeInOutCubic) {
+    return easeFn((t - t0) / (t1 - t0));
+  }
+
+  const stage = document.getElementById("camera-stage");
+  const omnibox = document.getElementById("omnibox");
+  const omniboxUrl = document.getElementById("omnibox-url");
+  const tabTitle = document.getElementById("tab-title");
+  const tabFavicon = document.getElementById("tab-favicon");
+  const extBtn = document.getElementById("ext-btn");
+  const extBadge = document.getElementById("ext-badge");
+  const extPulse = document.getElementById("ext-pulse-ring");
+  const extPopup = document.getElementById("ext-popup");
+  const pageGithub = document.getElementById("page-github");
+  const pageExcalidraw = document.getElementById("page-excalidraw");
+  const htmlCallout = document.getElementById("html-callout");
+  const htmlPill = document.getElementById("html-pill");
+  const htmlCode = document.getElementById("html-code");
+
+  const popVerdict = document.getElementById("pop-verdict");
+  const popKind = document.getElementById("pop-kind");
+  const popLabel = document.getElementById("pop-label");
+  const popOrigin = document.getElementById("pop-origin");
+  const popDial = document.getElementById("pop-dial");
+  const popDialVal = document.getElementById("pop-dial-val");
+  const popSplitS = document.getElementById("pop-split-s");
+  const popSplitC = document.getElementById("pop-split-c");
+  const popLegendS = document.getElementById("pop-legend-s");
+  const popLegendC = document.getElementById("pop-legend-c");
+  const popStats = document.getElementById("pop-stats");
+  const popChips = document.getElementById("pop-chips");
+
+  const dtDock = document.getElementById("devtools-dock");
+  const shortcutPill = document.getElementById("shortcut-pill");
+  const cursor = document.getElementById("cursor");
+  const ripple = document.getElementById("click-ripple");
+  const outroLayer = document.getElementById("outro-layer");
+  const outroCard = document.getElementById("outro-card");
+
+  const SSR_STATS_HTML = `
+    <div class="pop-stat"><div class="pop-stat-label">SSR score</div><div class="pop-stat-value">92</div></div>
+    <div class="pop-stat"><div class="pop-stat-label">CSR score</div><div class="pop-stat-value">6</div></div>
+    <div class="pop-stat"><div class="pop-stat-label">SSR share</div><div class="pop-stat-value" style="color:#067a52">94%</div></div>
+    <div class="pop-stat"><div class="pop-stat-label">In HTML</div><div class="pop-stat-value">18,420</div></div>
+    <div class="pop-stat"><div class="pop-stat-label">On screen</div><div class="pop-stat-value">19,580</div></div>
+    <div class="pop-stat"><div class="pop-stat-label">TTFB</div><div class="pop-stat-value">42 ms</div></div>`;
+
+  const CSR_STATS_HTML = `
+    <div class="pop-stat"><div class="pop-stat-label">SSR score</div><div class="pop-stat-value">4</div></div>
+    <div class="pop-stat"><div class="pop-stat-label">CSR score</div><div class="pop-stat-value" style="color:#4f46e5">91</div></div>
+    <div class="pop-stat"><div class="pop-stat-label">SSR share</div><div class="pop-stat-value" style="color:#4f46e5">4%</div></div>
+    <div class="pop-stat"><div class="pop-stat-label">In HTML</div><div class="pop-stat-value">128</div></div>
+    <div class="pop-stat"><div class="pop-stat-label">On screen</div><div class="pop-stat-value">4,820</div></div>
+    <div class="pop-stat"><div class="pop-stat-label">TTFB</div><div class="pop-stat-value">19 ms</div></div>`;
+
+  const SSR_CHIPS_HTML = `
+    <span class="chip ssr">Rails SSR</span>
+    <span class="chip ssr">Turbo</span>
+    <span class="chip">Fastly CDN</span>`;
+
+  const CSR_CHIPS_HTML = `
+    <span class="chip csr">React 18 SPA</span>
+    <span class="chip csr">Vite Hydration</span>
+    <span class="chip">Cloudflare CDN</span>`;
+
+  let lastPopupMode = "";
+
+  function setPopupMode(mode) {
+    if (lastPopupMode === mode) return;
+    lastPopupMode = mode;
+    if (mode === "ssr") {
+      popVerdict.dataset.kind = "ssr";
+      popKind.textContent = "SSR · Server-Side Rendered";
+      popLabel.textContent = "Server-Side Rendered (SSR)";
+      popOrigin.innerHTML = "<strong>Generated on the server</strong> — Full HTML delivered before JS runs.";
+      popDial.style.background = "conic-gradient(#067a52 100%, #d1d5db 0)";
+      popDialVal.style.color = "#067a52";
+      popDialVal.textContent = "High";
+      popSplitS.style.width = "94%";
+      popSplitC.style.width = "6%";
+      popLegendS.innerHTML = "<b>94%</b> from server";
+      popLegendC.innerHTML = "<b>6%</b> added by JavaScript";
+      popStats.innerHTML = SSR_STATS_HTML;
+      popChips.innerHTML = SSR_CHIPS_HTML;
+    } else {
+      popVerdict.dataset.kind = "csr";
+      popKind.textContent = "CSR · Client-Side Rendered";
+      popLabel.textContent = "Client-Side Rendered (CSR)";
+      popOrigin.innerHTML = "<strong>Built in the browser</strong> — Assembled via JS hydration.";
+      popDial.style.background = "conic-gradient(#4f46e5 100%, #d1d5db 0)";
+      popDialVal.style.color = "#4f46e5";
+      popDialVal.textContent = "High";
+      popSplitS.style.width = "4%";
+      popSplitC.style.width = "96%";
+      popLegendS.innerHTML = "<b>4%</b> from server";
+      popLegendC.innerHTML = "<b>96%</b> added by JavaScript";
+      popStats.innerHTML = CSR_STATS_HTML;
+      popChips.innerHTML = CSR_CHIPS_HTML;
+    }
+  }
+
+  function applyCamera(scale, focusX, focusY, screenX, screenY) {
+    const tx = screenX - focusX * scale;
+    const ty = screenY - focusY * scale;
+    stage.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+  }
+
+  function renderClickRipple(t, clickT, x, y, color = "#38bdf8") {
+    const dt = t - clickT;
+    if (dt >= 0 && dt <= 0.42) {
+      const p = clamp01(dt / 0.42);
+      const s = lerp(0.25, 1.55, easeOutCubic(p));
+      ripple.style.left = `${x}px`;
+      ripple.style.top = `${y}px`;
+      ripple.style.borderColor = color;
+      ripple.style.opacity = String((1 - p) * 0.9);
+      ripple.style.transform = `translate(-50%, -50%) scale(${s.toFixed(3)})`;
+      return true;
+    }
+    return false;
+  }
+
+  window.renderAt = function renderAt(t) {
+    // Key stage coordinates:
+    // Browser window: left 160, top 76, width 1600, height 928
+    // Omnibox center: x = 890, y = 145
+    // Extension toolbar icon center: x = 1692, y = 145
+    // History row in DevTools center: x = 1420, y = 665
+
+    // Reset defaults
+    let camScale = 1.04;
+    let camFocusX = 960;
+    let camFocusY = 540;
+    let camScreenX = 960;
+    let camScreenY = 540;
+
+    let stageOpacity = 1;
+    let outroOpacity = 0;
+    let outroScale = 0.94;
+
+    // ---------------------------------------- 1. Page & Badge state
+    const isExcalidraw = t >= 4.45;
+    if (!isExcalidraw) {
+      pageGithub.style.opacity = "1";
+      pageExcalidraw.style.opacity = "0";
+      tabTitle.textContent = "GitHub · Build and ship software";
+      tabFavicon.style.background = "#161b22";
+      tabFavicon.style.color = "#ffffff";
+      tabFavicon.textContent = "G";
+      htmlCallout.classList.remove("csr-mode");
+      htmlPill.className = "html-pill ssr";
+      htmlPill.textContent = "● 94% Text in Initial HTML";
+      htmlCode.innerHTML =
+        `<span class="tok-tag">&lt;main&gt;&lt;h1&gt;</span>` +
+        `<span class="tok-hi-ssr">Build and ship software on a single, collaborative platform...</span>` +
+        `<span class="tok-tag">&lt;/h1&gt;&lt;/main&gt;</span>`;
+    } else {
+      pageGithub.style.opacity = "0";
+      pageExcalidraw.style.opacity = "1";
+      tabTitle.textContent = "Excalidraw | Collaborative whiteboard";
+      tabFavicon.style.background = "#4f46e5";
+      tabFavicon.style.color = "#ffffff";
+      tabFavicon.textContent = "E";
+      htmlCallout.classList.add("csr-mode");
+      htmlPill.className = "html-pill csr";
+      htmlPill.textContent = "● 4% Initial HTML + JS Hydration";
+      htmlCode.innerHTML =
+        `<span class="tok-hi-csr">&lt;div id="root"&gt;&lt;/div&gt;</span> ` +
+        `<span class="tok-tag">&lt;script</span> <span class="tok-attr">type=</span><span class="tok-str">"module"</span> <span class="tok-attr">src=</span><span class="tok-str">"/assets/index.js"</span><span class="tok-tag">&gt;&lt;/script&gt;</span>` +
+        ` <span style="color:#a5b4fc;font-weight:600">→ +4,692 chars hydrated</span>`;
+    }
+
+    // Omnibox URL + typing transition between 4.20 and 4.50
+    if (t < 4.15) {
+      omnibox.classList.remove("focused");
+      omniboxUrl.innerHTML = `<span class="omnibox-scheme">https://</span><span class="omnibox-host">github.com</span>`;
+    } else if (t < 4.48) {
+      omnibox.classList.add("focused");
+      const target = "excalidraw.com";
+      const chars = Math.max(1, Math.round(seg(t, 4.20, 4.46, (x) => clamp01(x)) * target.length));
+      omniboxUrl.innerHTML = `<span class="omnibox-host">${target.slice(0, chars)}</span><span class="omnibox-caret"></span>`;
+    } else {
+      omnibox.classList.remove("focused");
+      omniboxUrl.innerHTML = `<span class="omnibox-scheme">https://</span><span class="omnibox-host">excalidraw.com</span>`;
+    }
+
+    // Toolbar badge flash & flip
+    if (t < 4.55) {
+      extBadge.className = "ext-badge";
+      extBadge.textContent = "SSR";
+      // Flash green SSR badge starting by 0.2s - 0.55s
+      const badgePop = t < 0.15 ? 0.5 : t < 0.45 ? lerp(0.5, 1.24, seg(t, 0.15, 0.32, easeOutBack)) : lerp(1.24, 1.0, seg(t, 0.32, 0.55));
+      extBadge.style.transform = `scale(${badgePop.toFixed(3)})`;
+      if (t >= 0.20 && t <= 0.75) {
+        const rp = seg(t, 0.20, 0.75, easeOutCubic);
+        extPulse.style.borderColor = "#059669";
+        extPulse.style.opacity = String((1 - rp) * 0.95);
+        extPulse.style.transform = `scale(${lerp(0.85, 1.45, rp).toFixed(3)})`;
+      } else {
+        extPulse.style.opacity = "0";
+      }
+    } else {
+      extBadge.className = "ext-badge csr";
+      extBadge.textContent = "CSR";
+      const flipPop = t < 4.78 ? lerp(0.5, 1.26, seg(t, 4.55, 4.72, easeOutBack)) : lerp(1.26, 1.0, seg(t, 4.72, 4.92));
+      extBadge.style.transform = `scale(${flipPop.toFixed(3)})`;
+      if (t >= 4.55 && t <= 5.05) {
+        const rp = seg(t, 4.55, 5.05, easeOutCubic);
+        extPulse.style.borderColor = "#4f46e5";
+        extPulse.style.opacity = String((1 - rp) * 0.95);
+        extPulse.style.transform = `scale(${lerp(0.85, 1.45, rp).toFixed(3)})`;
+      } else {
+        extPulse.style.opacity = "0";
+      }
+    }
+
+    // ---------------------------------------- 2. Popup visibility & live mode
+    if (t < 1.12 || t >= 7.38) {
+      extPopup.style.opacity = "0";
+      extPopup.style.transform = "scale(0.9)";
+      extBtn.classList.remove("active");
+    } else {
+      extBtn.classList.add("active");
+      setPopupMode(t < 4.58 ? "ssr" : "csr");
+      let popOpen = 1;
+      if (t < 1.38) {
+        popOpen = seg(t, 1.12, 1.38, easeOutBack);
+      } else if (t > 7.18) {
+        popOpen = 1 - seg(t, 7.18, 7.38);
+      }
+      // Subtle live-update pulse at 4.58s when switching SSR -> CSR
+      let updateBump = 1.0;
+      if (t >= 4.58 && t <= 4.92) {
+        const u = seg(t, 4.58, 4.92, easeOutCubic);
+        updateBump = 1 + Math.sin(u * Math.PI) * 0.035;
+      }
+      extPopup.style.opacity = clamp01(popOpen).toFixed(3);
+      extPopup.style.transform = `scale(${(lerp(0.88, 1.0, popOpen) * updateBump).toFixed(4)})`;
+    }
+
+    // ---------------------------------------- 3. DevTools Dock & Shortcut Pill (7.4 - 11.8s)
+    if (t >= 7.72 && t <= 8.75) {
+      let sp = 1;
+      if (t < 7.98) sp = seg(t, 7.72, 7.98, easeOutBack);
+      else if (t > 8.50) sp = 1 - seg(t, 8.50, 8.75);
+      shortcutPill.style.opacity = clamp01(sp).toFixed(3);
+      shortcutPill.style.transform = `translate(-50%, 0) scale(${lerp(0.84, 1.0, sp).toFixed(3)})`;
+    } else {
+      shortcutPill.style.opacity = "0";
+    }
+
+    if (t >= 7.95 && t < 11.8) {
+      const dtOpen = seg(t, 7.95, 8.55, easeOutCubic);
+      const h = Math.round(562 * dtOpen);
+      dtDock.style.display = "flex";
+      dtDock.style.height = `${h}px`;
+      htmlCallout.style.opacity = String(clamp01(1 - seg(t, 7.95, 8.2)));
+    } else {
+      dtDock.style.display = "none";
+      dtDock.style.height = "0px";
+      htmlCallout.style.opacity = t >= 7.65 ? String(clamp01(1 - seg(t, 7.65, 7.95))) : "1";
+    }
+
+    // ---------------------------------------- 4. Camera Choreography & Cursor
+    let curX = 1220;
+    let curY = 480;
+    let curScale = 1.0;
+    let curOpacity = 1.0;
+
+    if (t < 3.8) {
+      // Scene 1: 0.0 - 3.8s (github.com SSR)
+      // Zoom smoothly toward toolbar for the click (t=0.25..1.1), then settle to frame popup + hero + HTML callout
+      if (t < 1.15) {
+        const zIn = seg(t, 0.25, 1.10, easeInOutCubic);
+        camScale = lerp(1.03, 1.22, zIn);
+        camFocusX = lerp(960, 1280, zIn);
+        camFocusY = lerp(540, 290, zIn);
+      } else {
+        const zSettle = seg(t, 1.15, 1.55, easeInOutCubic);
+        camScale = lerp(1.22, 1.11, zSettle);
+        camFocusX = lerp(1280, 985, zSettle);
+        camFocusY = lerp(290, 528, zSettle);
+      }
+      camScreenX = 960;
+      camScreenY = 540;
+
+      // Cursor glides to toolbar icon (1692, 144) and clicks at t=1.1, then parks cleanly beside popup top-right
+      if (t <= 1.22) {
+        const moveP = seg(t, 0.15, 1.05, easeInOutCubic);
+        curX = lerp(1180, 1692, moveP);
+        curY = lerp(520, 144, moveP);
+        if (t >= 1.06) {
+          const cp = (t - 1.06) / 0.16;
+          curScale = 1 - Math.sin(cp * Math.PI) * 0.22;
+        }
+      } else {
+        const parkP = seg(t, 1.22, 1.55, easeOutCubic);
+        curX = lerp(1692, 1712, parkP);
+        curY = lerp(144, 158, parkP);
+      }
+    } else if (t < 7.4) {
+      // Scene 2: 3.8 - 7.4s (Address bar jump -> excalidraw.com CSR)
+      if (t < 4.55) {
+        // Quick pan to omnibox
+        const p = seg(t, 3.8, 4.2, easeInOutCubic);
+        camScale = lerp(1.11, 1.16, p);
+        camFocusX = lerp(985, 1080, p);
+        camFocusY = lerp(528, 320, p);
+        curX = lerp(1712, 860, seg(t, 3.8, 4.18, easeInOutCubic));
+        curY = lerp(158, 144, seg(t, 3.8, 4.18, easeInOutCubic));
+        if (t >= 4.15 && t <= 4.30) {
+          curScale = 1 - Math.sin(((t - 4.15) / 0.15) * Math.PI) * 0.22;
+        }
+      } else {
+        // Settle cleanly to frame Excalidraw 3-box diagram, CSR badge, HTML callout, and live popup
+        const p = seg(t, 4.55, 5.05, easeInOutCubic);
+        camScale = lerp(1.16, 1.11, p);
+        camFocusX = lerp(1080, 985, p);
+        camFocusY = lerp(320, 528, p);
+        curX = lerp(860, 1135, seg(t, 4.55, 5.10, easeInOutCubic));
+        curY = lerp(144, 575, seg(t, 4.55, 5.10, easeInOutCubic));
+      }
+    } else if (t < 11.8) {
+      // Scene 3: 7.4 - 11.8s (Cmd+Shift+Y -> DevTools Diagnostics + History)
+      const p1 = seg(t, 7.4, 8.65, easeInOutCubic);
+      camScale = lerp(1.11, 1.10, p1);
+      camFocusX = lerp(985, 960, p1);
+      camFocusY = lerp(528, 548, p1);
+
+      // Cursor glides to History row right area in DevTools and clicks at t=8.8
+      const m = seg(t, 7.9, 8.75, easeInOutCubic);
+      curX = lerp(1135, 1570, m);
+      curY = lerp(575, 595, m);
+      if (t >= 8.75 && t <= 8.92) {
+        curScale = 1 - Math.sin(((t - 8.75) / 0.17) * Math.PI) * 0.22;
+      }
+    } else {
+      // Scene 4: 11.8 - 14.0s (Outro Slam)
+      const pOut = seg(t, 11.8, 12.18, easeOutCubic);
+      const pSlam = seg(t, 11.82, 12.22, easeOutBack);
+      stageOpacity = 1 - pOut;
+      camScale = lerp(1.10, 0.92, pOut);
+      camFocusX = 960;
+      camFocusY = 548;
+      outroOpacity = clamp01(seg(t, 11.82, 12.12, easeOutCubic));
+      outroScale = lerp(0.86, 1.0, pSlam);
+      curOpacity = 0;
+    }
+
+    // Subtle organic breathing drift on camera when settled (keeps frame alive, deterministic)
+    if (t < 11.8) {
+      camFocusX += Math.sin(t * 1.1) * 3;
+      camFocusY += Math.cos(t * 0.9) * 2;
+    }
+
+    applyCamera(camScale, camFocusX, camFocusY, camScreenX, camScreenY);
+    stage.style.opacity = stageOpacity.toFixed(3);
+
+    cursor.style.opacity = curOpacity.toFixed(3);
+    cursor.style.transform = `translate3d(${curX.toFixed(2)}px, ${curY.toFixed(2)}px, 0) scale(${curScale.toFixed(3)})`;
+
+    // Click ripples matching --clicks 1.1,4.2,8.8
+    const r1 = renderClickRipple(t, 1.1, 1692, 144, "#10b981");
+    const r2 = !r1 && renderClickRipple(t, 4.2, 860, 144, "#6366f1");
+    const r3 = !r1 && !r2 && renderClickRipple(t, 8.8, 1570, 595, "#4f46e5");
+    if (!r1 && !r2 && !r3) ripple.style.opacity = "0";
+
+    outroLayer.style.opacity = outroOpacity.toFixed(3);
+    outroCard.style.transform = `scale(${outroScale.toFixed(4)})`;
+  };
+
+  window.renderAt(0);
+})();
+</script>
+</body>
+</html>

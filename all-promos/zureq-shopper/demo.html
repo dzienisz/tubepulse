@@ -1,0 +1,1808 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ZUREQ Shopper — Screen Studio Demo</title>
+<style>
+  :root {
+    --ink: #151719;
+    --ink-hover: #292d31;
+    --paper: #fcfcfc;
+    --panel: #f5f6f6;
+    --deep: #e9edef;
+    --muted: #62676c;
+    --line: #e6e8e9;
+    --accent: #47d6ee;
+    --accent-deep: #17a0bc;
+    --accent-text: #08758b;
+    --lime: #c8f169;
+    --lime-ink: #151719;
+    --green: #19804a;
+    --danger: #e40014;
+    --mono: ui-monospace, "SF Mono", Menlo, Monaco, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: #090c10;
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  /* Screen-Studio subtle mesh wallpaper */
+  .wallpaper {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(960px 680px at 18% 22%, rgba(71, 214, 238, 0.16), transparent 62%),
+      radial-gradient(880px 640px at 84% 78%, rgba(200, 241, 105, 0.12), transparent 60%),
+      radial-gradient(760px 560px at 78% 18%, rgba(23, 160, 188, 0.18), transparent 60%),
+      radial-gradient(900px 600px at 32% 88%, rgba(29, 78, 216, 0.14), transparent 65%),
+      linear-gradient(145deg, #0b0f16 0%, #101722 48%, #0a0e14 100%);
+  }
+
+  .wallpaper-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse 85% 85% at 50% 50%, #000 40%, transparent 100%);
+  }
+
+  /* Camera stage */
+  .stage {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform-origin: 960px 540px;
+    will-change: transform, opacity;
+  }
+
+  /* Sleek macOS Chrome Window */
+  .chrome-window {
+    width: 1580px;
+    height: 900px;
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow:
+      0 42px 110px rgba(0, 0, 0, 0.68),
+      0 12px 32px rgba(0, 0, 0, 0.45),
+      0 0 0 1px rgba(255, 255, 255, 0.18);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Chrome Tab Strip */
+  .chrome-tabbar {
+    height: 44px;
+    background: #dee1e6;
+    display: flex;
+    align-items: flex-end;
+    padding: 0 14px;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .traffic-lights {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 6px 0 4px;
+  }
+  .tl { width: 12px; height: 12px; border-radius: 50%; }
+  .tl-r { background: #ff5f57; border: 0.5px solid #e0443e; }
+  .tl-y { background: #febc2e; border: 0.5px solid #d89e24; }
+  .tl-g { background: #28c840; border: 0.5px solid #1aab29; }
+
+  .chrome-tab {
+    height: 36px;
+    background: #ffffff;
+    border-radius: 10px 10px 0 0;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 265px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: #202124;
+    box-shadow: 0 -1px 4px rgba(0,0,0,0.04);
+  }
+  .chrome-tab-inactive {
+    height: 34px;
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    color: #5f6368;
+  }
+  .tab-favicon {
+    width: 15px;
+    height: 15px;
+    border-radius: 4px;
+    background: #ff5a00;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 800;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  /* Chrome Omnibox Toolbar */
+  .chrome-toolbar {
+    height: 46px;
+    background: #ffffff;
+    border-bottom: 1px solid #e4e7ec;
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .nav-btns {
+    display: flex;
+    gap: 6px;
+    color: #5f6368;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .nav-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: #5f6368;
+  }
+  .omnibox {
+    flex: 1;
+    height: 32px;
+    background: #f1f3f4;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    gap: 8px;
+    font-size: 13px;
+    color: #202124;
+  }
+  .omnibox-lock {
+    font-size: 11px;
+    color: #5f6368;
+  }
+  .omnibox-url { color: #5f6368; }
+  .omnibox-url strong { color: #202124; font-weight: 500; }
+
+  .ext-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .ext-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    position: relative;
+  }
+  .ext-btn.active {
+    background: #e7f7fb;
+    box-shadow: inset 0 0 0 1.5px #47d6ee;
+  }
+  .ext-btn-dot {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #19804a;
+    border: 1.5px solid #fff;
+  }
+
+  /* Browser Viewport Split: Marketplace + Chrome Side Panel */
+  .chrome-body {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+    background: #f6f7f9;
+    position: relative;
+  }
+
+  /* Marketplace Page (Left) */
+  .marketplace-page {
+    flex: 1;
+    min-width: 0;
+    background: #f6f7f9;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+  .mp-header {
+    height: 58px;
+    background: #ffffff;
+    border-bottom: 1px solid #e7eaef;
+    display: flex;
+    align-items: center;
+    padding: 0 28px;
+    gap: 22px;
+  }
+  .mp-logo {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    color: #ff5a00;
+  }
+  .mp-search {
+    flex: 1;
+    max-width: 460px;
+    height: 36px;
+    border: 1.5px solid #d5dbe3;
+    border-radius: 8px;
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    color: #6b7280;
+    background: #fafbfc;
+  }
+  .mp-search-btn {
+    background: #ff5a00;
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 5px;
+  }
+  .mp-nav-links {
+    margin-left: auto;
+    display: flex;
+    gap: 18px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #4b5563;
+  }
+
+  .mp-content {
+    padding: 24px 28px;
+    display: grid;
+    grid-template-columns: 1.02fr 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+  .mp-gallery {
+    background: #ffffff;
+    border: 1px solid #e5e8ed;
+    border-radius: 14px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+  .mp-hero-box {
+    width: 100%;
+    height: 320px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #11151d 0%, #1c2432 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .mp-hero-glow {
+    position: absolute;
+    width: 300px;
+    height: 300px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(71, 214, 238, 0.25), transparent 70%);
+  }
+  .mp-thumbs {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+  }
+  .mp-thumb {
+    flex: 1;
+    height: 54px;
+    border-radius: 8px;
+    border: 1.5px solid #e5e8ed;
+    background: #f8fafc;
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: #64748b;
+  }
+  .mp-thumb.active {
+    border-color: #ff5a00;
+    color: #111827;
+    background: #fff7f3;
+  }
+
+  .mp-info {
+    background: #ffffff;
+    border: 1px solid #e5e8ed;
+    border-radius: 14px;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .mp-crumb {
+    font-size: 11.5px;
+    color: #6b7280;
+    font-weight: 500;
+  }
+  .mp-title {
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.24;
+    letter-spacing: -0.025em;
+    color: #111827;
+    margin: 0;
+  }
+  .mp-rating {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    color: #4b5563;
+  }
+  .mp-stars { color: #f59e0b; font-weight: 700; letter-spacing: 1px; }
+  .mp-price-box {
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .mp-price {
+    font-family: var(--mono);
+    font-size: 30px;
+    font-weight: 700;
+    color: #111827;
+    letter-spacing: -0.03em;
+  }
+  .mp-vat { font-size: 11.5px; color: #6b7280; }
+  .mp-buy-btn {
+    height: 44px;
+    border-radius: 10px;
+    background: #ff5a00;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+  }
+  .mp-specs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding-top: 6px;
+    border-top: 1px solid #f1f5f9;
+    font-size: 12px;
+    color: #4b5563;
+  }
+  .mp-spec strong { color: #111827; display: block; font-size: 11px; color: #6b7280; }
+
+  /* Inline content.js floating widget on marketplace page */
+  .mp-floating-widget {
+    position: absolute;
+    right: 22px;
+    bottom: 22px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    background: #ffffff;
+    border: 1px solid #d7dee8;
+    border-radius: 11px;
+    box-shadow: 0 10px 28px rgba(20, 32, 51, 0.16);
+    font-size: 12px;
+    font-weight: 700;
+    color: #18212b;
+  }
+  .mp-floating-chip {
+    background: #c8f169;
+    color: #151719;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 800;
+  }
+
+  /* Chrome Side Panel Container (Right) */
+  .sidepanel-host {
+    width: 0px;
+    flex-shrink: 0;
+    background: #f1f3f4;
+    border-left: 1px solid #dadce0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    will-change: width;
+  }
+  .chrome-sp-chrome {
+    height: 36px;
+    background: #f8f9fa;
+    border-bottom: 1px solid #e4e7eb;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #3c4043;
+    flex-shrink: 0;
+  }
+  .chrome-sp-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .chrome-sp-controls {
+    display: flex;
+    gap: 10px;
+    color: #5f6368;
+    font-size: 13px;
+  }
+
+  /* Actual ZUREQ Shopper Side Panel Replica */
+  .zureq-app {
+    width: 430px;
+    flex: 1;
+    background: var(--paper);
+    color: var(--ink);
+    display: flex;
+    flex-direction: column;
+    font-size: 13px;
+    overflow: hidden;
+  }
+  .app-header {
+    padding: 13px 16px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .brand-lockup {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    line-height: 1;
+  }
+  .brand-name {
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+  }
+  .brand-product {
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 400;
+  }
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .usage-badge {
+    min-height: 30px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 0 9px;
+    background: var(--panel);
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .usage-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .icon-button {
+    border: 0;
+    background: var(--panel);
+    border-radius: 9px;
+    width: 30px;
+    height: 30px;
+    font-size: 15px;
+    color: var(--ink);
+    display: grid;
+    place-items: center;
+  }
+
+  .tabs {
+    display: flex;
+    border-bottom: 1px solid var(--line);
+    padding: 0 8px;
+    flex-shrink: 0;
+  }
+  .tab {
+    flex: 1 1 0;
+    color: var(--muted);
+    padding: 9px 6px;
+    border-bottom: 2px solid transparent;
+    font-weight: 700;
+    font-size: 12.5px;
+    text-align: center;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+  .tab.active {
+    color: var(--ink);
+    border-bottom-color: var(--ink);
+  }
+  .tab-alert-pill {
+    background: var(--lime);
+    color: var(--ink);
+    font-size: 9.5px;
+    font-weight: 800;
+    padding: 1px 5px;
+    border-radius: 99px;
+    line-height: 1.3;
+  }
+
+  .sp-main {
+    padding: 12px 15px 14px;
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Shared ZUREQ components */
+  .source-banner {
+    border-radius: 10px;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    font-size: 11.5px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .auto-compare-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--ink);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 7px;
+    border-radius: 6px;
+    letter-spacing: 0.02em;
+  }
+  .auto-compare-tag .pulse-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--lime);
+  }
+
+  .card {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 10px;
+    margin: 7px 0;
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr);
+    gap: 10px;
+    background: #fff;
+    transition: none;
+  }
+  .card.featured-match {
+    border: 1.5px solid #17a0bc;
+    background: linear-gradient(180deg, #ffffff 0%, #f5fdff 100%);
+    box-shadow: 0 8px 24px rgba(23, 160, 188, 0.12);
+    padding: 12px;
+    grid-template-columns: 58px minmax(0, 1fr);
+  }
+  .product-image {
+    width: 52px;
+    height: 52px;
+    border-radius: 9px;
+    background: var(--panel);
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--line);
+    flex-shrink: 0;
+  }
+  .card.featured-match .product-image {
+    width: 58px;
+    height: 58px;
+  }
+  .product-copy { min-width: 0; }
+  .card h3 {
+    margin: 0 0 2px;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .shop-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .country-badge {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--deep);
+    color: var(--ink);
+    letter-spacing: 0.03em;
+  }
+  .price-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 4px;
+  }
+  .price {
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .card.featured-match .price {
+    font-size: 18px;
+  }
+  .cheaper {
+    color: var(--ink);
+    background: var(--lime);
+    border-radius: 5px;
+    padding: 2px 7px;
+    font-size: 10.5px;
+    font-weight: 800;
+  }
+  .stock-ok {
+    color: var(--green);
+    font-size: 10.5px;
+    font-weight: 700;
+  }
+  .card-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 6px;
+    margin-top: 2px;
+  }
+  .card-btn {
+    flex: 1 1 0;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    border-radius: 7px;
+    padding: 5px 6px;
+    font-weight: 700;
+    font-size: 11px;
+    text-align: center;
+  }
+  .card-btn.primary-dark {
+    background: var(--ink);
+    color: #fff;
+    border-color: var(--ink);
+  }
+  .card-btn.watched {
+    background: var(--lime);
+    border-color: #9ec93a;
+    color: var(--ink);
+  }
+
+  /* Compare Delta Bar */
+  .compare-delta-box {
+    margin: 10px 0;
+    padding: 11px 12px;
+    border-radius: 12px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .delta-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11.5px;
+    align-items: center;
+  }
+  .delta-bar-track {
+    height: 7px;
+    border-radius: 99px;
+    background: var(--deep);
+    overflow: hidden;
+    position: relative;
+  }
+  .delta-bar-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--accent-deep), var(--lime));
+  }
+
+  /* Search Panel */
+  .search-box {
+    display: flex;
+    align-items: center;
+    position: relative;
+    height: 38px;
+    border: 1.5px solid var(--line);
+    border-radius: 9px;
+    background: #fff;
+    padding: 0 10px;
+  }
+  .search-box.focused {
+    border-color: var(--accent-deep);
+    box-shadow: 0 0 0 3px rgba(23, 160, 188, 0.16);
+  }
+  .search-text {
+    font-size: 13px;
+    color: var(--ink);
+    font-weight: 500;
+    flex: 1;
+    white-space: nowrap;
+  }
+  .search-placeholder { color: #9aa1a8; font-weight: 400; }
+  .caret {
+    display: inline-block;
+    width: 1.5px;
+    height: 16px;
+    background: var(--accent-deep);
+    vertical-align: -3px;
+    margin-left: 1px;
+  }
+  .search-icon {
+    font-size: 17px;
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  .form-grid-mini {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 66px;
+    gap: 7px;
+    margin-top: 8px;
+  }
+  .mini-field {
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: 5px 8px;
+    background: #fff;
+    font-size: 11px;
+    color: var(--ink);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .mini-label {
+    font-size: 9.5px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 3px;
+    display: block;
+  }
+
+  .network-strip {
+    margin: 9px 0 6px;
+    padding: 6px 9px;
+    border-radius: 8px;
+    background: #f0f9fb;
+    border: 1px solid #ccebf2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--accent-text);
+  }
+  .market-badges {
+    display: flex;
+    gap: 4px;
+  }
+  .market-pill {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: #fff;
+    border: 1px solid #bfe5ee;
+    color: var(--ink);
+  }
+
+  /* Watch Notice Banner */
+  .watch-notice {
+    border-radius: 10px;
+    padding: 8px 11px;
+    margin-bottom: 8px;
+    background: #f2fce0;
+    border: 1px solid #b5e34d;
+    color: #151719;
+    font-size: 11.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* List Panel */
+  .eyebrow {
+    color: var(--muted);
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    margin: 0 0 2px;
+  }
+  .list-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .list-header-row h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+  .list-summary-group {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 11px 12px;
+    margin: 9px 0;
+    background: #fff;
+  }
+  .list-group-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+  }
+  .list-group-head h3 {
+    margin: 0;
+    font-size: 13.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .summary-total {
+    font-family: var(--mono);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .list-ul {
+    margin: 6px 0 10px;
+    padding-left: 16px;
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .list-ul strong { color: var(--ink); font-weight: 600; }
+  .checkout-cta {
+    width: 100%;
+    border: 0;
+    border-radius: 9px;
+    background: var(--ink);
+    color: #fff;
+    padding: 9px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .checkout-cta.done {
+    background: var(--accent-text);
+  }
+  .list-link-box {
+    margin-top: 9px;
+    background: var(--panel);
+    border: 1px solid #ccebf2;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 11px;
+  }
+  .list-link-url {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--accent-text);
+    word-break: break-all;
+    margin-top: 3px;
+    display: block;
+  }
+  .ready-pill {
+    display: inline-block;
+    background: var(--lime);
+    color: var(--ink);
+    font-size: 9.5px;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 5px;
+    margin-bottom: 3px;
+  }
+
+  /* Cursor + Click Ripple */
+  .cursor-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 60;
+  }
+  .cursor-wrap {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 32px;
+    height: 32px;
+    transform-origin: 4px 3px;
+    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.38));
+    will-change: transform, opacity;
+  }
+  .click-ripple {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 44px;
+    height: 44px;
+    margin-left: -22px;
+    margin-top: -22px;
+    border-radius: 50%;
+    border: 2.5px solid #47d6ee;
+    background: rgba(200, 241, 105, 0.22);
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  /* Outro Slam (11.8 - 14.0s) */
+  .outro-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 80;
+    pointer-events: none;
+    opacity: 0;
+  }
+  .outro-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 22px;
+    transform-origin: center center;
+  }
+  .outro-logo-wrap {
+    width: 112px;
+    height: 112px;
+    border-radius: 26px;
+    background: #0b0e0c;
+    border: 1.5px solid rgba(200, 241, 105, 0.4);
+    box-shadow:
+      0 24px 64px rgba(0, 0, 0, 0.65),
+      0 0 80px rgba(71, 214, 238, 0.25);
+    display: grid;
+    place-items: center;
+  }
+  .outro-title {
+    font-size: 82px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    color: #ffffff;
+    line-height: 1;
+    margin: 0;
+  }
+  .outro-title span {
+    color: var(--lime);
+  }
+  .outro-sub {
+    font-size: 24px;
+    font-weight: 500;
+    color: #b7c2cf;
+    letter-spacing: -0.01em;
+    margin: 0;
+  }
+  .outro-cta-pill {
+    margin-top: 8px;
+    padding: 14px 28px;
+    border-radius: 999px;
+    background: rgba(18, 25, 34, 0.9);
+    border: 1.5px solid rgba(71, 214, 238, 0.55);
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+    font-family: var(--mono);
+    font-size: 21px;
+    font-weight: 600;
+    color: #eaf8fb;
+    letter-spacing: -0.01em;
+  }
+  .outro-cta-pill strong {
+    color: var(--lime);
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+  <div class="wallpaper"></div>
+  <div class="wallpaper-grid"></div>
+
+  <!-- Reusable ZUREQ Mark Template -->
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <g id="zureq-svg-mark">
+        <rect width="64" height="64" rx="14" fill="#0b0e0c"/>
+        <mask id="z-mask">
+          <image x="12" y="21.3" width="40" height="21.4" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFYAAAAuCAYAAACyJ+5bAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAOdEVYdFNvZnR3YXJlAEZpZ21hnrGWYwAAA0BJREFUeAHtm41NG0EQhedQCkgJSwVABTk6gAriEtyBTQWQCoAKUCowVACp4K4D0sHLDDvAYdmR8b39scUnjWwJdJ59N7c7O7PXQBEOvdpf//yj9mTWNE0vO4jK8l0/Jmo/1I7Vgv+pd7tVu187PqTnUe1SrZUdwARVm6k9bzi+2boL5aRTmyBGQ3WoX8F93GZcYfliJegQo6IagbG9qMMxheEFS9KpTaQCME7U4XheguVAyhLUrtWZBZYfpYwgzpNBxhPUpvalMZmlDiyjuNBV9koy4je0Ex42jsPSETvEHiHLHi4lL61weUnTahL2lSlWrbLp+Cl82hqFNYJarnk3CJ+jmubYVfRq5zrvPkkiUo2/dmENWwxOU4mbavy1TgVDbDGwaeFY0tALn/6bRkIjI/GkOLi18l64YPEqborItesF4dJLKhC3iDfYvJix6c4mCBG93hR8JpIavAvMogNRXMRqFvPmAzl3kRhf5BjSgVjA0WvNwWMuuUGMjitwWAgJ96vDeJhb460GwoqQayEBdtmwFIgFbwYzIQFmobsk6swZOAsHTVz3a9Mn6tn/t76OiDrVggO1mIIYvfZULfAxiu37HWKaVmWL6Q3wpoVWvvgISVx7NFNtfTkgpiAW7hb23cB5+75wIYIQASdbqFNcsPrq2//+/omLStINcLbAJu6ZlAaVJciI0w2DqZQE5L46wR+bkh7BIXeD8m0QM/CYCwnwCzdBcuHOM7G5jVl5YoprXCODwNaaaYXL6/FHCn5M8lxi74vBRK1zgZNlDtZMtPJbK1x+qyDUFdlFMF/Z20hrzdyrPYiffVXfR99EE9ZqiEG4mHOHQgYxfbqTHSBZ+5vRpFyFi2t12KoLIDsnrJFwWqBhi1cvfHpJiLfAT1L/zhhM2BQnTHpJjGcLp1KpuCbsg/C5lQy4uCe5fu8zNJ7MW2bAnK8Oc7+GhFgTsEpbFfPugedsv4THRYl3u/wkuEVvspOJnwb70ld3EIvwHQoydGY/+uoOYrDMUUjgZWf2o6++BApE8DpHdr+vvgL18xjxiBOrzruW5j9OBInFGevXB/n4kq4tEJam3TAKFiXwYGglnuM9kphNBCHVTf4BEDmG0LYOPpYAAAAASUVORK5CYII="/>
+        </mask>
+        <rect width="64" height="64" fill="#c8f169" mask="url(#z-mask)"/>
+      </g>
+    </defs>
+  </svg>
+
+  <div id="stage" class="stage">
+    <div class="chrome-window">
+      <!-- Chrome Tab Strip -->
+      <div class="chrome-tabbar">
+        <div class="traffic-lights">
+          <div class="tl tl-r"></div>
+          <div class="tl tl-y"></div>
+          <div class="tl tl-g"></div>
+        </div>
+        <div class="chrome-tab">
+          <div class="tab-favicon">a</div>
+          <span>ASUS ROG Swift 27" OLED 240Hz — Allegro</span>
+        </div>
+        <div class="chrome-tab-inactive">
+          <span>ZUREQ Network · 13,000+ shops</span>
+        </div>
+      </div>
+
+      <!-- Chrome Omnibox -->
+      <div class="chrome-toolbar">
+        <div class="nav-btns">
+          <div class="nav-btn">←</div>
+          <div class="nav-btn" style="opacity:.45">→</div>
+          <div class="nav-btn">↻</div>
+        </div>
+        <div class="omnibox">
+          <span class="omnibox-lock">🔒</span>
+          <span class="omnibox-url"><strong>allegro.pl</strong>/oferta/asus-rog-swift-oled-27-240hz</span>
+        </div>
+        <div class="ext-actions">
+          <div id="ext-btn" class="ext-btn active">
+            <svg width="20" height="20" viewBox="0 0 64 64"><use href="#zureq-svg-mark"/></svg>
+            <div class="ext-btn-dot"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chrome Split Content -->
+      <div class="chrome-body">
+        <!-- Left: Live Marketplace Product Page -->
+        <div class="marketplace-page">
+          <div class="mp-header">
+            <div class="mp-logo">allegro</div>
+            <div class="mp-search">
+              <span>asus rog swift oled 27</span>
+              <span class="mp-search-btn">Search</span>
+            </div>
+            <div class="mp-nav-links">
+              <span>Categories</span>
+              <span>Deals</span>
+              <span>Cart (1)</span>
+            </div>
+          </div>
+
+          <div class="mp-content">
+            <div class="mp-gallery">
+              <div class="mp-hero-box">
+                <div class="mp-hero-glow"></div>
+                <!-- Crisp SVG Monitor Illustration -->
+                <svg width="310" height="210" viewBox="0 0 310 210" fill="none">
+                  <rect x="25" y="16" width="260" height="148" rx="10" fill="#090d14" stroke="#47d6ee" stroke-opacity="0.55" stroke-width="2"/>
+                  <rect x="33" y="24" width="244" height="132" rx="6" fill="url(#screenGrad)"/>
+                  <defs>
+                    <linearGradient id="screenGrad" x1="33" y1="24" x2="277" y2="156" gradientUnits="userSpaceOnUse">
+                      <stop stop-color="#0f2942"/>
+                      <stop offset="0.55" stop-color="#145374"/>
+                      <stop offset="1" stop-color="#1d979c"/>
+                    </linearGradient>
+                  </defs>
+                  <path d="M55 128 C95 72, 145 140, 195 76 C225 40, 248 64, 265 44" stroke="#c8f169" stroke-width="3.5" stroke-linecap="round"/>
+                  <path d="M138 164 L172 164 L182 192 L128 192 Z" fill="#2a3342"/>
+                  <rect x="104" y="190" width="102" height="8" rx="4" fill="#3a4558"/>
+                  <text x="155" y="96" text-anchor="middle" fill="#ffffff" font-family="system-ui" font-size="14" font-weight="700" opacity="0.9">OLED 240Hz · 0.03ms</text>
+                </svg>
+              </div>
+              <div class="mp-thumbs">
+                <div class="mp-thumb active">Front</div>
+                <div class="mp-thumb">Ports</div>
+                <div class="mp-thumb">Stand</div>
+                <div class="mp-thumb">Box</div>
+              </div>
+            </div>
+
+            <div class="mp-info">
+              <div class="mp-crumb">Electronics › Monitors › Gaming OLED</div>
+              <h2 class="mp-title">ASUS ROG Swift OLED PG27AQDM 27" 240Hz QHD</h2>
+              <div class="mp-rating">
+                <span class="mp-stars">★★★★★</span>
+                <span>4.9 (184 ratings) · Free delivery</span>
+              </div>
+              <div class="mp-price-box">
+                <div>
+                  <div class="mp-price">2,999 PLN</div>
+                  <div class="mp-vat">incl. VAT · Seller: MegaTech Official</div>
+                </div>
+              </div>
+              <div class="mp-buy-btn">Buy now</div>
+              <div class="mp-specs">
+                <div class="mp-spec"><strong>Panel</strong>26.5" WOLED Anti-Glare</div>
+                <div class="mp-spec"><strong>Refresh</strong>240 Hz · 0.03 ms</div>
+                <div class="mp-spec"><strong>Resolution</strong>2560 × 1440 QHD</div>
+                <div class="mp-spec"><strong>Warranty</strong>36 months EU</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Inline ZUREQ content script floating pill -->
+          <div id="mp-floating-widget" class="mp-floating-widget">
+            <svg width="20" height="20" viewBox="0 0 64 64"><use href="#zureq-svg-mark"/></svg>
+            <span>Cheaper on Zureq: 2,799 PLN</span>
+            <span class="mp-floating-chip">-200 PLN</span>
+          </div>
+        </div>
+
+        <!-- Right: ZUREQ Shopper Chrome Side Panel -->
+        <aside id="sidepanel-host" class="sidepanel-host">
+          <div class="chrome-sp-chrome">
+            <div class="chrome-sp-title">
+              <svg width="15" height="15" viewBox="0 0 64 64"><use href="#zureq-svg-mark"/></svg>
+              <span>ZUREQ Shopper</span>
+            </div>
+            <div class="chrome-sp-controls">
+              <span>📌</span>
+              <span>✕</span>
+            </div>
+          </div>
+
+          <div class="zureq-app">
+            <!-- Header -->
+            <header class="app-header">
+              <div class="brand-lockup">
+                <svg width="26" height="26" viewBox="0 0 64 64"><use href="#zureq-svg-mark"/></svg>
+                <span class="brand-name">ZUREQ</span>
+                <span class="brand-product">Shopper</span>
+              </div>
+              <div class="header-actions">
+                <div class="usage-badge"><span class="usage-dot"></span>248 left</div>
+                <div class="icon-button">⚙</div>
+              </div>
+            </header>
+
+            <!-- Real 4 Tabs -->
+            <nav class="tabs">
+              <div id="tab-search" class="tab">Search</div>
+              <div id="tab-compare" class="tab active">Compare</div>
+              <div id="tab-list" class="tab">List</div>
+              <div id="tab-watch" class="tab">Watch <span id="watch-tab-pill" class="tab-alert-pill" style="display:none">1</span></div>
+            </nav>
+
+            <!-- Dynamic Panel Body -->
+            <main class="sp-main">
+              <!-- VIEW 1: Auto-Compare (0.0 - 4.2s) -->
+              <div id="view-compare">
+                <div class="source-banner">
+                  <span class="auto-compare-tag"><span class="pulse-dot"></span>Auto-Compare</span>
+                  <span>allegro.pl: <strong>2,999 PLN</strong></span>
+                </div>
+
+                <article id="autocompare-card" class="card featured-match">
+                  <div class="product-image">
+                    <svg width="38" height="28" viewBox="0 0 38 28" fill="none">
+                      <rect x="2" y="2" width="34" height="20" rx="3" fill="#151719" stroke="#47d6ee" stroke-width="1.5"/>
+                      <path d="M15 22 L23 22 L25 26 L13 26 Z" fill="#62676c"/>
+                    </svg>
+                  </div>
+                  <div class="product-copy">
+                    <h3>ASUS ROG Swift OLED PG27AQDM 27"</h3>
+                    <div class="shop-row">
+                      <span>HardPC.pl</span>
+                      <span class="country-badge">PL</span>
+                      <span>· Independent shop</span>
+                    </div>
+                    <div class="price-row">
+                      <span class="price">2,799 PLN</span>
+                      <span class="cheaper">Save 200 PLN · In stock</span>
+                    </div>
+                  </div>
+                  <div class="card-actions">
+                    <div class="card-btn">Details</div>
+                    <div class="card-btn primary-dark">Checkout</div>
+                    <div class="card-btn">★ Watch</div>
+                  </div>
+                </article>
+
+                <div class="compare-delta-box">
+                  <div class="delta-row">
+                    <span style="color:var(--muted);font-weight:600">Marketplace vs. ZUREQ Network</span>
+                    <span style="color:var(--green);font-weight:800">-200 PLN (-6.7%)</span>
+                  </div>
+                  <div class="delta-bar-track">
+                    <div id="delta-bar-fill" class="delta-bar-fill" style="width: 93%"></div>
+                  </div>
+                  <div class="delta-row" style="font-size:11px;color:var(--muted)">
+                    <span>Direct shop match · Verified stock</span>
+                    <span style="font-family:var(--mono);color:var(--ink);font-weight:600">2,799 vs 2,999</span>
+                  </div>
+                </div>
+
+                <article class="card" style="opacity:0.9">
+                  <div class="product-image" style="font-weight:800;color:var(--muted);font-size:15px">C</div>
+                  <div class="product-copy">
+                    <h3>ASUS ROG Swift OLED PG27AQDM</h3>
+                    <div class="shop-row">
+                      <span>CompZone Berlin</span>
+                      <span class="country-badge">DE</span>
+                      <span class="stock-ok">· In stock</span>
+                    </div>
+                    <div class="price-row">
+                      <span class="price">2,849 PLN</span>
+                      <span class="cheaper" style="background:#e9edef">Save 150 PLN</span>
+                    </div>
+                  </div>
+                  <div class="card-actions">
+                    <div class="card-btn">Details</div>
+                    <div class="card-btn">Checkout</div>
+                    <div class="card-btn">★ Watch</div>
+                  </div>
+                </article>
+              </div>
+
+              <!-- VIEW 2: Search + Watch (4.2 - 9.7s) -->
+              <div id="view-search" style="display:none">
+                <div id="search-box" class="search-box">
+                  <span id="search-input-text" class="search-text search-placeholder">Search products…</span>
+                  <span class="search-icon">⌕</span>
+                </div>
+
+                <div class="form-grid-mini">
+                  <div>
+                    <span class="mini-label">Country</span>
+                    <div class="mini-field"><span>All (EU + US)</span><span>▾</span></div>
+                  </div>
+                  <div>
+                    <span class="mini-label">Max price</span>
+                    <div class="mini-field"><span style="color:#9aa1a8">Any</span></div>
+                  </div>
+                  <div>
+                    <span class="mini-label">Limit</span>
+                    <div class="mini-field"><span>10</span><span>▾</span></div>
+                  </div>
+                </div>
+
+                <div class="network-strip">
+                  <span>13,000+ independent shops</span>
+                  <div class="market-badges">
+                    <span class="market-pill">PL</span>
+                    <span class="market-pill">DE</span>
+                    <span class="market-pill">AT</span>
+                    <span class="market-pill">US</span>
+                  </div>
+                </div>
+
+                <div id="watch-notice" class="watch-notice" style="display:none">
+                  <span>★ Price alert active · Baseline 789 PLN</span>
+                  <span style="font-family:var(--mono);font-size:10px;color:var(--accent-text)">6h checks</span>
+                </div>
+
+                <div id="search-results">
+                  <!-- Card 1 -->
+                  <article id="sr-card-1" class="card" style="display:none">
+                    <div class="product-image">
+                      <svg width="36" height="22" viewBox="0 0 36 22" fill="none">
+                        <rect x="2" y="3" width="32" height="16" rx="3" fill="#151719"/>
+                        <rect x="5" y="6" width="26" height="3" rx="1" fill="#47d6ee"/>
+                        <rect x="5" y="11" width="18" height="3" rx="1" fill="#c8f169"/>
+                        <rect x="25" y="11" width="6" height="3" rx="1" fill="#9aa1a8"/>
+                      </svg>
+                    </div>
+                    <div class="product-copy">
+                      <h3>Keychron Q1 Pro QMK Wireless ISO-DE</h3>
+                      <div class="shop-row">
+                        <span>KeebVault Berlin</span>
+                        <span class="country-badge">DE</span>
+                        <span class="stock-ok">· In stock</span>
+                      </div>
+                      <div class="price-row">
+                        <span class="price">789 PLN</span>
+                        <span style="font-size:10.5px;color:var(--muted)">185 EUR</span>
+                      </div>
+                    </div>
+                    <div class="card-actions">
+                      <div class="card-btn">Details</div>
+                      <div class="card-btn">Checkout</div>
+                      <div id="watch-btn-1" class="card-btn">★ Watch</div>
+                    </div>
+                  </article>
+
+                  <!-- Card 2 -->
+                  <article id="sr-card-2" class="card" style="display:none">
+                    <div class="product-image">
+                      <svg width="36" height="22" viewBox="0 0 36 22" fill="none">
+                        <rect x="2" y="3" width="32" height="16" rx="3" fill="#232830"/>
+                        <rect x="5" y="6" width="26" height="3" rx="1" fill="#f59e0b"/>
+                        <rect x="5" y="11" width="26" height="3" rx="1" fill="#e2e8f0"/>
+                      </svg>
+                    </div>
+                    <div class="product-copy">
+                      <h3>Wooting 60HE+ Hall Effect ISO</h3>
+                      <div class="shop-row">
+                        <span>AlpenKeys Wien</span>
+                        <span class="country-badge">AT</span>
+                        <span class="stock-ok">· In stock</span>
+                      </div>
+                      <div class="price-row">
+                        <span class="price">849 PLN</span>
+                        <span style="font-size:10.5px;color:var(--muted)">199 EUR</span>
+                      </div>
+                    </div>
+                    <div class="card-actions">
+                      <div class="card-btn">Details</div>
+                      <div class="card-btn">Checkout</div>
+                      <div class="card-btn">★ Watch</div>
+                    </div>
+                  </article>
+
+                  <!-- Card 3 -->
+                  <article id="sr-card-3" class="card" style="display:none">
+                    <div class="product-image">
+                      <svg width="36" height="22" viewBox="0 0 36 22" fill="none">
+                        <rect x="2" y="3" width="32" height="16" rx="3" fill="#1b3a4b"/>
+                        <rect x="5" y="6" width="26" height="3" rx="1" fill="#c8f169"/>
+                        <rect x="5" y="11" width="22" height="3" rx="1" fill="#94a3b8"/>
+                      </svg>
+                    </div>
+                    <div class="product-copy">
+                      <h3>Endorfy Thock 75% Kailh Box ISO</h3>
+                      <div class="shop-row">
+                        <span>KrakowMech.pl</span>
+                        <span class="country-badge">PL</span>
+                        <span class="stock-ok">· In stock</span>
+                      </div>
+                      <div class="price-row">
+                        <span class="price">329 PLN</span>
+                        <span style="font-size:10.5px;color:var(--muted)">Same-day</span>
+                      </div>
+                    </div>
+                    <div class="card-actions">
+                      <div class="card-btn">Details</div>
+                      <div class="card-btn">Checkout</div>
+                      <div class="card-btn">★ Watch</div>
+                    </div>
+                  </article>
+
+                  <!-- Card 4 -->
+                  <article id="sr-card-4" class="card" style="display:none">
+                    <div class="product-image">
+                      <svg width="36" height="22" viewBox="0 0 36 22" fill="none">
+                        <rect x="2" y="3" width="32" height="16" rx="3" fill="#2d3748"/>
+                        <rect x="5" y="6" width="26" height="3" rx="1" fill="#38bdf8"/>
+                        <rect x="5" y="11" width="26" height="3" rx="1" fill="#f472b6"/>
+                      </svg>
+                    </div>
+                    <div class="product-copy">
+                      <h3>NuPhy Air75 V2 Low-Profile ISO</h3>
+                      <div class="shop-row">
+                        <span>DeskCraft Direct</span>
+                        <span class="country-badge">US</span>
+                        <span class="stock-ok">· In stock</span>
+                      </div>
+                      <div class="price-row">
+                        <span class="price">519 PLN</span>
+                        <span style="font-size:10.5px;color:var(--muted)">$129 USD</span>
+                      </div>
+                    </div>
+                    <div class="card-actions">
+                      <div class="card-btn">Details</div>
+                      <div class="card-btn">Checkout</div>
+                      <div class="card-btn">★ Watch</div>
+                    </div>
+                  </article>
+                </div>
+              </div>
+
+              <!-- VIEW 3: List & Grouped Checkout (9.7 - 11.8s) -->
+              <div id="view-list" style="display:none">
+                <div class="list-header-row">
+                  <div>
+                    <p class="eyebrow">SHOPPING LIST · GROUPED BY SHOP</p>
+                    <h2>Ready-to-pay carts</h2>
+                  </div>
+                  <span class="country-badge" style="padding:4px 8px;font-size:10px">3 items · 2 shops</span>
+                </div>
+
+                <div class="list-summary-group">
+                  <div class="list-group-head">
+                    <h3>KrakowMech.pl <span class="country-badge">PL</span></h3>
+                    <div class="summary-total">948.00 PLN</div>
+                  </div>
+                  <ul class="list-ul">
+                    <li><strong>Keychron Q1 Pro ISO</strong> — 789.00 PLN</li>
+                    <li><strong>Coiled Aviator USB-C Cable</strong> — 159.00 PLN</li>
+                  </ul>
+                  <div id="list-checkout-btn-1" class="checkout-cta">Checkout at shop ↗</div>
+                  <div id="list-link-1" class="list-link-box" style="display:none">
+                    <span class="ready-pill">Grouped cart link ready · 2 items</span>
+                    <span class="list-link-url">https://krakowmech.pl/cart/zureq?items=Q1P-ISO,CBL-09</span>
+                  </div>
+                </div>
+
+                <div class="list-summary-group">
+                  <div class="list-group-head">
+                    <h3>KeebVault Berlin <span class="country-badge">DE</span></h3>
+                    <div class="summary-total">219.00 PLN</div>
+                  </div>
+                  <ul class="list-ul">
+                    <li><strong>Gateron Oil King Switches (90×)</strong> — 219.00 PLN</li>
+                  </ul>
+                  <div id="list-checkout-btn-2" class="checkout-cta" style="background:#fff;color:var(--ink);border:1px solid var(--line)">Checkout at shop ↗</div>
+                  <div id="list-link-2" class="list-link-box" style="display:none">
+                    <span class="ready-pill">Direct shop link ready · 1 item</span>
+                    <span class="list-link-url">https://keebvault.de/checkout/zureq?sku=GAT-OK-90</span>
+                  </div>
+                </div>
+              </div>
+            </main>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- Crisp macOS Cursor + Click Ripple -->
+  <div id="cursor-layer" class="cursor-layer">
+    <div id="click-ripple" class="click-ripple"></div>
+    <div id="cursor-wrap" class="cursor-wrap">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+        <path d="M5 3L5 22L10.2 17.1L14.1 24.8L17.2 23.2L13.3 15.5L20 15.1L5 3Z" fill="#ffffff" stroke="#151719" stroke-width="2" stroke-linejoin="round"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Outro Slam (11.8 - 14.0s) -->
+  <div id="outro-overlay" class="outro-overlay">
+    <div id="outro-card" class="outro-card">
+      <div class="outro-logo-wrap">
+        <svg width="74" height="74" viewBox="0 0 64 64"><use href="#zureq-svg-mark"/></svg>
+      </div>
+      <h1 class="outro-title">ZUREQ <span>Shopper</span></h1>
+      <p class="outro-sub">13,000+ independent shops · Auto-Compare · Live Price Alerts</p>
+      <div class="outro-cta-pill">Chrome, Firefox &amp; iPhone · <strong>dzienko.dev/zureq-shopper.html</strong></div>
+    </div>
+  </div>
+
+<script>
+(function () {
+  const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smooth = (t) => {
+    const x = clamp01(t);
+    return x * x * (3 - 2 * x);
+  };
+  const easeOutCubic = (t) => 1 - Math.pow(1 - clamp01(t), 3);
+  const easeOutBack = (t) => {
+    const x = clamp01(t);
+    const c1 = 1.70158;
+    const c3 = c1 + 1;
+    return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+  };
+
+  // Keyframe waypoints for cursor in 1920x1080 screen space
+  // Browser window is 1580x900 centered at (960,540): x=170..1750, y=90..990.
+  // Side panel (430px wide) occupies x=1320..1750 when open.
+  // Tabs y ≈ 90 + 44 + 46 + 36 + 49 + 19 = 284px.
+  // Tab centers (width 430, padding 8 -> ~103px each):
+  //   Search:  1320 + 8 + 52  = 1380
+  //   Compare: 1320 + 8 + 155 = 1483
+  //   List:    1320 + 8 + 258 = 1586
+  //   Watch:   1320 + 8 + 361 = 1689
+  const waypoints = [
+    { t: 0.0,  x: 1180, y: 580 }, // Over marketplace price / floating pill
+    { t: 0.7,  x: 1220, y: 520 },
+    { t: 1.4,  x: 1525, y: 458 }, // Click #1: Auto-Compare match card (2,799 PLN)
+    { t: 3.9,  x: 1510, y: 458 },
+    { t: 4.6,  x: 1380, y: 283 }, // Click #2: Search tab
+    { t: 4.9,  x: 1475, y: 336 }, // Search input box
+    { t: 6.4,  x: 1530, y: 336 },
+    { t: 8.2,  x: 1650, y: 486 }, // Approach ★ Watch button on Card 1
+    { t: 8.6,  x: 1670, y: 492 }, // Click #3: ★ Watch button on Card 1
+    { t: 8.9,  x: 1670, y: 492 }, // Brief hold on ★ Watching
+    { t: 9.7,  x: 1586, y: 283 }, // Click #4: List tab
+    { t: 10.3, x: 1545, y: 458 },
+    { t: 10.8, x: 1545, y: 458 }, // Click #5: Checkout at shop ↗
+    { t: 11.75, x: 1545, y: 458 }
+  ];
+
+  const clickTimes = [1.4, 4.6, 8.6, 9.7, 10.8];
+
+  function getCursorPos(t) {
+    if (t <= waypoints[0].t) return { x: waypoints[0].x, y: waypoints[0].y };
+    for (let i = 0; i < waypoints.length - 1; i++) {
+      const a = waypoints[i];
+      const b = waypoints[i + 1];
+      if (t >= a.t && t <= b.t) {
+        const u = smooth((t - a.t) / Math.max(0.001, b.t - a.t));
+        return { x: lerp(a.x, b.x, u), y: lerp(a.y, b.y, u) };
+      }
+    }
+    const last = waypoints[waypoints.length - 1];
+    return { x: last.x, y: last.y };
+  }
+
+  function applyStageTransform(el, scale, tx, ty, opacity = 1) {
+    el.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+    el.style.opacity = opacity.toFixed(4);
+  }
+
+  const stage = document.getElementById('stage');
+  const spHost = document.getElementById('sidepanel-host');
+  const mpWidget = document.getElementById('mp-floating-widget');
+  const extBtn = document.getElementById('ext-btn');
+
+  const tabSearch = document.getElementById('tab-search');
+  const tabCompare = document.getElementById('tab-compare');
+  const tabList = document.getElementById('tab-list');
+  const tabWatch = document.getElementById('tab-watch');
+  const watchTabPill = document.getElementById('watch-tab-pill');
+
+  const viewCompare = document.getElementById('view-compare');
+  const viewSearch = document.getElementById('view-search');
+  const viewList = document.getElementById('view-list');
+
+  const acCard = document.getElementById('autocompare-card');
+  const searchBox = document.getElementById('search-box');
+  const searchInputText = document.getElementById('search-input-text');
+
+  const srCards = [
+    document.getElementById('sr-card-1'),
+    document.getElementById('sr-card-2'),
+    document.getElementById('sr-card-3'),
+    document.getElementById('sr-card-4'),
+  ];
+  const watchBtn1 = document.getElementById('watch-btn-1');
+  const watchNotice = document.getElementById('watch-notice');
+
+  const listBtn1 = document.getElementById('list-checkout-btn-1');
+  const listLink1 = document.getElementById('list-link-1');
+  const listLink2 = document.getElementById('list-link-2');
+
+  const cursorLayer = document.getElementById('cursor-layer');
+  const cursorWrap = document.getElementById('cursor-wrap');
+  const clickRipple = document.getElementById('click-ripple');
+
+  const outroOverlay = document.getElementById('outro-overlay');
+  const outroCard = document.getElementById('outro-card');
+
+  const searchQuery = 'mechanical keyboard ISO';
+
+  window.renderAt = function (t) {
+    // 1. Camera zoom/pan (keeps entire 1580x900 window cleanly inside 1920x1080)
+    let camScale = 1.0;
+    let camX = 0.0;
+    let camY = 0.0;
+    let stageOpacity = 1.0;
+
+    if (t < 1.2) {
+      const u = smooth(t / 1.2);
+      camScale = lerp(1.0, 1.04, u);
+      camX = lerp(0, -25, u);
+    } else if (t < 4.2) {
+      const u = smooth((t - 1.2) / 1.4);
+      camScale = lerp(1.04, 1.085, u);
+      camX = lerp(-25, -56, u);
+    } else if (t < 8.2) {
+      const u = smooth((t - 4.2) / 0.9);
+      camScale = lerp(1.085, 1.09, u);
+      camX = lerp(-56, -58, u);
+      camY = lerp(0, -4, u);
+    } else if (t < 11.8) {
+      const u = smooth((t - 8.2) / 0.8);
+      camScale = lerp(1.09, 1.085, u);
+      camX = lerp(-58, -54, u);
+      camY = lerp(-4, 0, u);
+    } else {
+      const u = easeOutCubic((t - 11.8) / 0.28);
+      camScale = lerp(1.085, 0.94, u);
+      camX = lerp(-54, 0, u);
+      stageOpacity = 1 - clamp01((t - 11.8) / 0.25);
+    }
+    applyStageTransform(stage, camScale, camX, camY, stageOpacity);
+
+    // 2. Side Panel glide open at t = 0.15 .. 0.65s
+    const spOpen = easeOutCubic((t - 0.12) / 0.48);
+    spHost.style.width = `${(430 * spOpen).toFixed(1)}px`;
+    mpWidget.style.opacity = (1 - clamp01((t - 0.15) / 0.25)).toFixed(3);
+    extBtn.classList.toggle('active', t >= 0.15);
+
+    // 3. View switching & active tabs
+    const isCompareView = t < 4.6;
+    const isSearchView = t >= 4.6 && t < 9.7;
+    const isListView = t >= 9.7;
+
+    viewCompare.style.display = isCompareView ? 'block' : 'none';
+    viewSearch.style.display = isSearchView ? 'block' : 'none';
+    viewList.style.display = isListView ? 'block' : 'none';
+
+    tabCompare.classList.toggle('active', isCompareView);
+    tabSearch.classList.toggle('active', isSearchView);
+    tabList.classList.toggle('active', isListView);
+    tabWatch.classList.remove('active');
+
+    // Beat 1: Auto-Compare card highlight at t >= 1.4s
+    if (isCompareView) {
+      const hl = t >= 1.4 ? 1 : 0;
+      const pop = t >= 1.4 ? easeOutBack((t - 1.4) / 0.35) : 0;
+      acCard.style.transform = hl
+        ? `scale(${lerp(1.0, 1.018, clamp01(pop)).toFixed(4)})`
+        : 'scale(1)';
+      acCard.style.boxShadow = hl
+        ? '0 12px 28px rgba(23, 160, 188, 0.22), 0 0 0 2px #47d6ee'
+        : '0 8px 24px rgba(23, 160, 188, 0.12)';
+    }
+
+    // Beat 2 & 3a: Search typing (4.9..6.2s), card cascade (6.45..7.0s), Watch click (8.6s)
+    if (isSearchView) {
+      const isFocused = t >= 4.85 && t < 6.4;
+      searchBox.classList.toggle('focused', isFocused);
+
+      if (t < 4.9) {
+        searchInputText.className = 'search-text search-placeholder';
+        searchInputText.textContent = 'Search products…';
+      } else {
+        const typeProgress = clamp01((t - 4.9) / 1.3);
+        const charCount = Math.floor(typeProgress * searchQuery.length);
+        const typed = searchQuery.slice(0, charCount);
+        searchInputText.className = 'search-text';
+        const showCaret = isFocused && Math.floor(t * 2.4) % 2 === 0;
+        searchInputText.innerHTML = typed + (showCaret ? '<span class="caret"></span>' : '');
+      }
+
+      // Cascade cards in from t=6.28s so live results are already flowing by 6.4s
+      srCards.forEach((card, idx) => {
+        const start = 6.28 + idx * 0.12;
+        if (t < start) {
+          card.style.display = 'none';
+        } else {
+          card.style.display = 'grid';
+          const p = easeOutCubic((t - start) / 0.24);
+          card.style.opacity = p.toFixed(3);
+          card.style.transform = `translateY(${lerp(14, 0, p).toFixed(1)}px)`;
+        }
+      });
+
+      // Watch click at t = 8.6s
+      const watched = t >= 8.6;
+      watchBtn1.classList.toggle('watched', watched);
+      watchBtn1.textContent = watched ? '★ Watching' : '★ Watch';
+      watchNotice.style.display = watched ? 'flex' : 'none';
+      if (watched) {
+        const wp = easeOutCubic((t - 8.6) / 0.22);
+        watchNotice.style.opacity = wp.toFixed(3);
+        watchNotice.style.transform = `translateY(${lerp(-6, 0, wp).toFixed(1)}px)`;
+      }
+    }
+
+    watchTabPill.style.display = t >= 8.6 ? 'inline-block' : 'none';
+
+    // Beat 3b: List view & Checkout click at t = 10.8s
+    if (isListView) {
+      const checkedOut = t >= 10.8;
+      listBtn1.classList.toggle('done', checkedOut);
+      listBtn1.textContent = checkedOut ? 'Direct cart link created ✓' : 'Checkout at shop ↗';
+      listLink1.style.display = checkedOut ? 'block' : 'none';
+      listLink2.style.display = checkedOut ? 'block' : 'none';
+      if (checkedOut) {
+        const lp = easeOutCubic((t - 10.8) / 0.28);
+        listLink1.style.opacity = lp.toFixed(3);
+        listLink1.style.transform = `translateY(${lerp(8, 0, lp).toFixed(1)}px)`;
+        const lp2 = easeOutCubic((t - 10.92) / 0.28);
+        listLink2.style.opacity = lp2.toFixed(3);
+        listLink2.style.transform = `translateY(${lerp(8, 0, lp2).toFixed(1)}px)`;
+      }
+    }
+
+    // 4. Cursor position & click animation (mapped from stage coordinates with camera transform!)
+    if (t >= 11.8) {
+      cursorLayer.style.opacity = Math.max(0, 1 - (t - 11.8) / 0.15).toFixed(3);
+    } else {
+      cursorLayer.style.opacity = '1';
+    }
+    const rawPos = getCursorPos(t);
+    // Transform stage point into screen point (transform-origin 960,540; translate then scale in CSS means scale around origin, then translate)
+    const sx = 960 + (rawPos.x - 960) * camScale + camX;
+    const sy = 540 + (rawPos.y - 540) * camScale + camY;
+
+    let pressScale = 1.0;
+    let rippleOpacity = 0.0;
+    let rippleScale = 0.4;
+    for (const ct of clickTimes) {
+      const dt = t - ct;
+      if (dt >= -0.05 && dt < 0.09) {
+        pressScale = 0.82;
+      }
+      if (dt >= 0 && dt < 0.36) {
+        const rp = clamp01(dt / 0.36);
+        rippleScale = lerp(0.35, 1.35, easeOutCubic(rp));
+        rippleOpacity = (1 - rp) * 0.9;
+      }
+    }
+
+    cursorWrap.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) scale(${pressScale.toFixed(3)})`;
+    clickRipple.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) scale(${rippleScale.toFixed(3)})`;
+    clickRipple.style.opacity = rippleOpacity.toFixed(3);
+
+    // 5. Outro Slam (11.8 - 14.0s)
+    if (t < 11.8) {
+      outroOverlay.style.opacity = '0';
+    } else {
+      const op = clamp01((t - 11.8) / 0.25);
+      const slam = easeOutBack((t - 11.8) / 0.36);
+      outroOverlay.style.opacity = op.toFixed(3);
+      outroCard.style.transform = `scale(${lerp(1.1, 1.0, slam).toFixed(4)})`;
+    }
+  };
+
+  window.renderAt(0);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,2204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1920, height=1080, initial-scale=1.0" />
+  <title>TubePulse — Screen-Studio Demo</title>
+  <style>
+    :root {
+      --bg-deep: #090a0f;
+      --bg-panel: #10131d;
+      --bg-card: #161a28;
+      --bg-card-hover: #1d2234;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text-main: #f3f5fc;
+      --text-muted: #8e96b3;
+      --text-dim: #646c88;
+      --accent: #ff2e54;
+      --accent-soft: rgba(255, 46, 84, 0.16);
+      --accent-2: #00e5ff;
+      --accent-2-soft: rgba(0, 229, 255, 0.15);
+      --good: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: #06070b;
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Screen-Studio Stage & Mesh Wallpaper */
+    #stage {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 920px 620px at 14% 18%, rgba(255, 46, 84, 0.24), transparent 70%),
+        radial-gradient(ellipse 980px 680px at 86% 82%, rgba(0, 229, 255, 0.20), transparent 70%),
+        radial-gradient(ellipse 760px 540px at 52% 48%, rgba(88, 62, 185, 0.18), transparent 72%),
+        linear-gradient(145deg, #0b0d17 0%, #090a0f 52%, #0d1220 100%);
+    }
+
+    .stage-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(circle at 50% 50%, rgba(0,0,0,0.85), transparent 85%);
+      pointer-events: none;
+    }
+
+    #camera {
+      position: absolute;
+      inset: 0;
+      transform-origin: 0 0;
+      will-change: transform;
+    }
+
+    /* macOS Chrome Window */
+    #chrome-window {
+      position: absolute;
+      left: 140px;
+      top: 70px;
+      width: 1640px;
+      height: 940px;
+      border-radius: 16px;
+      background: #0f1015;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow:
+        0 40px 100px rgba(0, 0, 0, 0.72),
+        0 0 0 1px rgba(0, 0, 0, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.09);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Chrome Top Chrome (Tabs + Omnibox) */
+    .chrome-top {
+      background: #1b1d24;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      flex-shrink: 0;
+      position: relative;
+      z-index: 20;
+    }
+
+    .chrome-tabbar {
+      height: 40px;
+      display: flex;
+      align-items: flex-end;
+      padding: 0 14px;
+      gap: 10px;
+    }
+
+    .traffic-lights {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 40px;
+      margin-right: 8px;
+    }
+
+    .tl {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+    .tl-red { background: #ff5f57; }
+    .tl-yellow { background: #febc2e; }
+    .tl-green { background: #28c840; }
+
+    .chrome-tabs {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      height: 34px;
+    }
+
+    .chrome-tab {
+      height: 32px;
+      padding: 0 14px;
+      border-radius: 10px 10px 0 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #9ba1b4;
+      background: transparent;
+      min-width: 210px;
+      max-width: 250px;
+    }
+
+    .chrome-tab.active {
+      background: #272a34;
+      color: #f3f5fc;
+      font-weight: 600;
+    }
+
+    .tab-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .chrome-toolbar {
+      height: 42px;
+      background: #272a34;
+      display: flex;
+      align-items: center;
+      padding: 0 14px;
+      gap: 10px;
+    }
+
+    .nav-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #9ba1b4;
+      font-size: 14px;
+    }
+
+    .nav-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .omnibox {
+      flex: 1;
+      height: 28px;
+      border-radius: 999px;
+      background: #181a21;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      padding: 0 14px;
+      gap: 8px;
+      font-size: 12.5px;
+      color: #c7cde0;
+    }
+
+    .omnibox-lock {
+      color: #22c55e;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+    }
+
+    .extensions-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-left: 6px;
+    }
+
+    .ext-icon-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .ext-icon-btn.tp-ext {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .ext-icon-btn.tp-ext.pressed {
+      background: rgba(255, 46, 84, 0.28);
+      border-color: rgba(255, 46, 84, 0.7);
+      transform: scale(0.9);
+    }
+
+    .ext-badge-dot {
+      position: absolute;
+      right: 2px;
+      bottom: 2px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #00e5ff;
+      box-shadow: 0 0 6px #00e5ff;
+    }
+
+    .avatar-pill {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff2e54, #00e5ff);
+      font-size: 11px;
+      font-weight: 800;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-left: 4px;
+    }
+
+    /* Viewport Content Area inside Chrome */
+    .chrome-viewport {
+      position: relative;
+      flex: 1;
+      overflow: hidden;
+      background: #0f0f0f;
+    }
+
+    .scene-view {
+      position: absolute;
+      inset: 0;
+      display: none;
+    }
+
+    .scene-view.active {
+      display: block;
+    }
+
+    /* ==================== SCENE 1: YOUTUBE WATCH PAGE + SHADOW DOM OVERLAY ==================== */
+    #view-youtube {
+      background: #0f0f0f;
+      color: #f1f1f1;
+    }
+
+    .yt-masthead {
+      height: 54px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .yt-logo-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .yt-play-badge {
+      width: 28px;
+      height: 20px;
+      border-radius: 5px;
+      background: #ff0033;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .yt-search-wrap {
+      width: 480px;
+      height: 34px;
+      border-radius: 999px;
+      background: #121212;
+      border: 1px solid #303030;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      font-size: 13px;
+      color: #aaa;
+    }
+
+    .yt-watch-layout {
+      display: grid;
+      grid-template-columns: 1060px 440px;
+      gap: 24px;
+      padding: 18px 58px;
+    }
+
+    /* Video Player */
+    .yt-player {
+      position: relative;
+      width: 1060px;
+      height: 596px;
+      border-radius: 12px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 22% 28%, rgba(255, 46, 84, 0.22), transparent 46%),
+        radial-gradient(circle at 78% 68%, rgba(0, 229, 255, 0.22), transparent 50%),
+        linear-gradient(135deg, #0d101b 0%, #14192a 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .yt-player-scene {
+      position: absolute;
+      inset: 0;
+      padding: 34px 42px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .yt-video-code-card {
+      background: rgba(9, 10, 15, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 14px;
+      padding: 20px 24px;
+      width: 680px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .yt-code-dots {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .yt-code-dots span {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .yt-code-line {
+      font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+      font-size: 14px;
+      line-height: 1.65;
+      color: #cbd5e1;
+    }
+
+    .yt-wave-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      height: 54px;
+    }
+
+    .yt-wave-bar {
+      width: 10px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, #00e5ff, #ff2e54);
+      opacity: 0.85;
+    }
+
+    .yt-player-controls {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 12px 18px 14px;
+      background: linear-gradient(to top, rgba(0,0,0,0.88), transparent);
+    }
+
+    .yt-progress-track {
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.24);
+      margin-bottom: 10px;
+      position: relative;
+    }
+
+    .yt-progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: #ff0033;
+      width: 34%;
+    }
+
+    .yt-ctrl-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: #f1f1f1;
+    }
+
+    .yt-speed-chip {
+      background: rgba(255, 255, 255, 0.14);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .yt-video-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin-top: 14px;
+      color: #f1f1f1;
+    }
+
+    .yt-channel-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 12px;
+    }
+
+    .yt-ch-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .yt-ch-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff5f6d, #ffc371);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: #090a0f;
+    }
+
+    .yt-sub-btn {
+      background: #f1f1f1;
+      color: #0f0f0f;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 16px;
+      border-radius: 999px;
+    }
+
+    .yt-action-pills {
+      display: flex;
+      gap: 8px;
+    }
+
+    .yt-action-pill {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #f1f1f1;
+    }
+
+    /* TubePulse Overlay (Mirrors src/content/overlay.css & overlay.ts) */
+    .tp-overlay-card {
+      background: rgba(13, 15, 23, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 14px;
+      color: #f3f5fc;
+      padding: 14px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      margin-bottom: 14px;
+    }
+
+    .tp-ov-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tp-ov-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tp-pulse-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: #ff2e54;
+      box-shadow: 0 0 10px #ff2e54;
+    }
+
+    .tp-ov-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .tp-grade {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.38);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tp-ov-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .tp-icon-btn {
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      background: rgba(23, 27, 40, 0.92);
+      color: #949cb8;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .tp-speed-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(255, 46, 84, 0.12), rgba(0, 229, 255, 0.08));
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tp-finish-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 11.5px;
+    }
+
+    .tp-finish-item span {
+      color: #949cb8;
+      margin-right: 4px;
+    }
+
+    .tp-finish-item strong {
+      color: #f3f5fc;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tp-speed-pills {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .tp-pill {
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(9, 10, 15, 0.7);
+      color: #949cb8;
+      border-radius: 6px;
+      padding: 3px 7px;
+      font-size: 11px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      transform-origin: center;
+    }
+
+    .tp-pill.active {
+      background: #ff2e54;
+      border-color: #ff2e54;
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(255, 46, 84, 0.45);
+    }
+
+    .tp-ov-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .tp-ov-tile {
+      background: rgba(23, 27, 40, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 10px;
+      padding: 9px 10px;
+    }
+
+    .tp-ov-label {
+      font-size: 10.5px;
+      color: #949cb8;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .tp-ov-val {
+      font-size: 15px;
+      font-weight: 700;
+      color: #f3f5fc;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tp-ov-sub {
+      font-size: 10.5px;
+      color: #949cb8;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tp-ratio-track {
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(239, 68, 68, 0.35);
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .tp-ratio-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #22c55e, #00e5ff);
+    }
+
+    .tp-personal {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      font-size: 11px;
+      color: #949cb8;
+      margin-bottom: 8px;
+    }
+
+    .tp-personal strong {
+      color: #f3f5fc;
+    }
+
+    .tp-drawer-toggle {
+      width: 100%;
+      border: 1px dashed rgba(255, 255, 255, 0.14);
+      background: transparent;
+      color: #949cb8;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    /* YouTube Up Next list below overlay */
+    .yt-upnext-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .yt-upnext-item {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .yt-upnext-thumb {
+      width: 152px;
+      height: 86px;
+      border-radius: 8px;
+      flex-shrink: 0;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .yt-upnext-dur {
+      position: absolute;
+      right: 5px;
+      bottom: 5px;
+      background: rgba(0,0,0,0.82);
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    /* ==================== SCENE 2: CHROME POPUP ==================== */
+    .tp-popup-popover {
+      position: absolute;
+      top: 8px;
+      right: 64px;
+      width: 374px;
+      background: #090a0f;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 14px;
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(255, 255, 255, 0.05);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      z-index: 30;
+      transform-origin: 92% 0%;
+    }
+
+    .tp-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .tp-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(255, 46, 84, 0.32);
+    }
+
+    .tp-badge-cyan {
+      background: var(--accent-2-soft);
+      color: var(--accent-2);
+      border-color: rgba(0, 229, 255, 0.34);
+    }
+
+    .tp-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-main);
+      padding: 9px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .tp-btn-primary {
+      background: linear-gradient(135deg, #ff2e54, #b8589b 58%, #00e5ff);
+      border-color: transparent;
+      color: #ffffff;
+      box-shadow: 0 8px 22px rgba(255, 46, 84, 0.34);
+    }
+
+    .tp-switch {
+      position: relative;
+      display: inline-block;
+      width: 38px;
+      height: 21px;
+      background: #ff2e54;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .tp-switch-knob {
+      position: absolute;
+      width: 15px;
+      height: 15px;
+      right: 2px;
+      top: 2px;
+      border-radius: 50%;
+      background: #f1f5f9;
+    }
+
+    /* ==================== SCENE 3 & 4: FULL DASHBOARD & WRAPPED ==================== */
+    #view-dashboard, #view-wrapped {
+      background: var(--bg-deep);
+      color: var(--text-main);
+    }
+
+    .dash-shell {
+      display: flex;
+      height: 100%;
+      width: 100%;
+    }
+
+    .dash-sidebar {
+      width: 234px;
+      flex-shrink: 0;
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border-subtle);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .dash-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .dash-nav-item {
+      border: 1px solid transparent;
+      border-radius: 11px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .dash-nav-item.active {
+      background: var(--bg-card);
+      border-color: var(--border-strong);
+      color: var(--text-main);
+    }
+
+    .dash-main {
+      flex: 1;
+      padding: 24px 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow: hidden;
+    }
+
+    .dash-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .dash-kpi-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .dash-mid-grid {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 16px;
+    }
+
+    .dash-bot-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 16px;
+    }
+
+    .hm-grid {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      padding: 4px 0;
+    }
+
+    .hm-col {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .hm-cell {
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .hourly-bars {
+      display: grid;
+      grid-template-columns: repeat(24, minmax(0, 1fr));
+      gap: 5px;
+      align-items: end;
+      height: 132px;
+    }
+
+    .hourly-bar {
+      border-radius: 4px;
+      min-height: 4px;
+    }
+
+    /* ==================== SCENE 5: OUTRO SLAM ==================== */
+    #outro-layer {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 44%, rgba(255, 46, 84, 0.22), transparent 48%),
+        radial-gradient(circle at 54% 58%, rgba(0, 229, 255, 0.16), transparent 52%),
+        #090a0f;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+    }
+
+    .outro-ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      pointer-events: none;
+    }
+
+    /* ==================== CURSOR & CLICK RIPPLES ==================== */
+    #cursor-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 55;
+    }
+
+    #cursor {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 28px;
+      height: 28px;
+      transform-origin: 4px 3px;
+      filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.65));
+    }
+
+    .click-ripple {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      margin-left: -22px;
+      margin-top: -22px;
+      border-radius: 50%;
+      border: 2.5px solid #00e5ff;
+      box-shadow: 0 0 18px rgba(0, 229, 255, 0.55);
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    /* Whip-transition flash overlay */
+    #cut-veil {
+      position: absolute;
+      inset: 0;
+      background: #06070b;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 70;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <div class="stage-grid"></div>
+
+    <div id="camera">
+      <!-- macOS Chrome Window -->
+      <div id="chrome-window">
+        <div class="chrome-top">
+          <div class="chrome-tabbar">
+            <div class="traffic-lights">
+              <span class="tl tl-red"></span>
+              <span class="tl tl-yellow"></span>
+              <span class="tl tl-green"></span>
+            </div>
+            <div class="chrome-tabs">
+              <div class="chrome-tab active" id="tab-yt">
+                <span class="tab-dot" style="background:#ff0033;">
+                  <svg width="8" height="8" viewBox="0 0 10 10"><polygon points="3,2 8,5 3,8" fill="#fff"/></svg>
+                </span>
+                <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Building a 60fps Engine in Rust — YouTube</span>
+              </div>
+              <div class="chrome-tab" id="tab-dash">
+                <span class="tab-dot" style="background:linear-gradient(135deg,#ff2e54,#00e5ff);">
+                  <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                </span>
+                <span>TubePulse — Cockpit</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="chrome-toolbar">
+            <div class="nav-btns">
+              <div class="nav-btn">←</div>
+              <div class="nav-btn" style="opacity:0.45;">→</div>
+              <div class="nav-btn">↻</div>
+            </div>
+            <div class="omnibox">
+              <span class="omnibox-lock">🔒</span>
+              <span id="omnibox-url">youtube.com/watch?v=tp9xR2kL8mQ</span>
+            </div>
+            <div class="extensions-bar">
+              <div class="ext-icon-btn tp-ext" id="chrome-ext-btn">
+                <svg width="17" height="17" viewBox="0 0 128 128" fill="none">
+                  <rect x="6" y="6" width="116" height="116" rx="26" fill="#121521" stroke="#ff2e54" stroke-width="5"/>
+                  <path d="M22 68H38L47 44L58 88L70 36L81 74L90 58H106" stroke="#00e5ff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span class="ext-badge-dot"></span>
+              </div>
+              <div class="avatar-pill">D</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="chrome-viewport">
+          <!-- SCENE 1: YOUTUBE WATCH PAGE -->
+          <div class="scene-view active" id="view-youtube">
+            <div class="yt-masthead">
+              <div class="yt-logo-wrap">
+                <div class="yt-play-badge">
+                  <svg width="10" height="10" viewBox="0 0 10 10"><polygon points="3,1.5 8.5,5 3,8.5" fill="#fff"/></svg>
+                </div>
+                <span>YouTube</span>
+              </div>
+              <div class="yt-search-wrap">
+                <span>Search</span>
+                <span style="opacity:0.7;">⌕</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:14px;font-size:13px;color:#aaa;">
+                <span>＋ Create</span>
+                <span>🔔</span>
+              </div>
+            </div>
+
+            <div class="yt-watch-layout">
+              <!-- Left Column: Video Player & Metadata -->
+              <div>
+                <div class="yt-player">
+                  <div class="yt-player-scene">
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                      <span style="font-size:12px;font-weight:700;letter-spacing:0.08em;color:#00e5ff;background:rgba(0,229,255,0.12);padding:4px 10px;border-radius:999px;border:1px solid rgba(0,229,255,0.28);">4K · 60 FPS</span>
+                      <span style="font-size:12px;color:#949cb8;font-variant-numeric:tabular-nums;">CHAPTER 03 · FRAME PACING</span>
+                    </div>
+
+                    <div class="yt-video-code-card">
+                      <div class="yt-code-dots"><span></span><span></span><span></span></div>
+                      <div class="yt-code-line"><span style="color:#ff2e54;">pub fn</span> <span style="color:#00e5ff;">render_telemetry</span>(dt: <span style="color:#fbbf24;">f64</span>, rate: <span style="color:#fbbf24;">f32</span>) {</div>
+                      <div class="yt-code-line" style="padding-left:20px;">let saved = dt * (<span style="color:#34d399;">1.0</span> - <span style="color:#34d399;">1.0</span> / rate);</div>
+                      <div class="yt-code-line" style="padding-left:20px;">pipeline.push_metrics(saved, <span style="color:#a855f7;">HealthGrade::SPlus</span>);</div>
+                      <div class="yt-code-line">}</div>
+                    </div>
+
+                    <div class="yt-wave-row" id="yt-wave-row"></div>
+                  </div>
+
+                  <div class="yt-player-controls">
+                    <div class="yt-progress-track">
+                      <div class="yt-progress-fill" id="yt-prog-fill"></div>
+                    </div>
+                    <div class="yt-ctrl-row">
+                      <div style="display:flex;align-items:center;gap:14px;">
+                        <span>❚❚</span>
+                        <span class="tabular" id="yt-time-label">08:42 / 34:18</span>
+                        <span class="yt-speed-chip tabular" id="yt-player-rate">1.0x</span>
+                      </div>
+                      <div style="display:flex;align-items:center;gap:14px;opacity:0.85;">
+                        <span>CC</span>
+                        <span>⚙</span>
+                        <span>⛶</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="yt-video-title">Building a Deterministic 60fps Engine from Scratch</div>
+                <div class="yt-channel-row">
+                  <div class="yt-ch-left">
+                    <div class="yt-ch-avatar">F</div>
+                    <div>
+                      <div style="font-size:14px;font-weight:700;">Fireship</div>
+                      <div style="font-size:11.5px;color:#aaa;">3.62M subscribers</div>
+                    </div>
+                    <div class="yt-sub-btn">Subscribe</div>
+                  </div>
+                  <div class="yt-action-pills">
+                    <div class="yt-action-pill">👍 48K</div>
+                    <div class="yt-action-pill">↗ Share</div>
+                    <div class="yt-action-pill">⋯</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Column: TubePulse Shadow DOM Overlay + Up Next -->
+              <div>
+                <div class="tp-overlay-card" id="tp-overlay-card">
+                  <div class="tp-ov-header">
+                    <div class="tp-ov-brand">
+                      <span class="tp-pulse-dot" id="ov-pulse-dot"></span>
+                      <span class="tp-ov-title">TubePulse</span>
+                      <span class="tp-grade tabular" id="ov-grade-badge">S+ · 94</span>
+                    </div>
+                    <div class="tp-ov-actions">
+                      <div class="tp-icon-btn">Panel</div>
+                      <div class="tp-icon-btn">Dashboard</div>
+                      <div class="tp-icon-btn">▲</div>
+                    </div>
+                  </div>
+
+                  <div class="tp-speed-bar">
+                    <div class="tp-finish-meta">
+                      <div class="tp-finish-item"><span>Finishes at:</span><strong id="ov-finish-at">00:12</strong></div>
+                      <div class="tp-finish-item"><span>Saved here:</span><strong id="ov-saved-here" style="color:#00e5ff;">0m</strong></div>
+                    </div>
+                    <div class="tp-speed-pills">
+                      <div class="tp-pill active" id="pill-1">1x</div>
+                      <div class="tp-pill" id="pill-125">1.25x</div>
+                      <div class="tp-pill" id="pill-15">1.5x</div>
+                      <div class="tp-pill" id="pill-175">1.75x</div>
+                      <div class="tp-pill" id="pill-2">2x</div>
+                    </div>
+                  </div>
+
+                  <div class="tp-ov-grid">
+                    <div class="tp-ov-tile">
+                      <div class="tp-ov-label"><span>Engagement</span><span>L/V 6.4%</span></div>
+                      <div class="tp-ov-val">7.12%</div>
+                      <div class="tp-ov-sub">48.2K 👍 · 5.4K 💬</div>
+                    </div>
+
+                    <div class="tp-ov-tile">
+                      <div class="tp-ov-label"><span>Approval (RYD)</span><span>634 👎</span></div>
+                      <div class="tp-ov-val" id="ov-ryd-val">98.7%</div>
+                      <div class="tp-ratio-track"><div class="tp-ratio-fill" id="ov-ryd-bar" style="width:98.7%;"></div></div>
+                    </div>
+
+                    <div class="tp-ov-tile">
+                      <div class="tp-ov-label"><span>Velocity</span><span>2026-11-18</span></div>
+                      <div class="tp-ov-val">37.5K / d</div>
+                      <div class="tp-ov-sub">Views: 750K</div>
+                    </div>
+
+                    <div class="tp-ov-tile">
+                      <div class="tp-ov-label"><span>Stream Health</span><span id="ov-stream-rate">1x</span></div>
+                      <div class="tp-ov-val">2160p60</div>
+                      <div class="tp-ov-sub">0 dropped / 14,820</div>
+                    </div>
+                  </div>
+
+                  <div class="tp-personal">
+                    <span>This channel: <strong>14h 12m (38 videos)</strong></span>
+                    <span>This video: <strong>first watch</strong></span>
+                  </div>
+
+                  <div class="tp-drawer-toggle">More details ▼</div>
+                </div>
+
+                <!-- Up Next Suggestions -->
+                <div class="yt-upnext-list">
+                  <div class="yt-upnext-item">
+                    <div class="yt-upnext-thumb" style="background:linear-gradient(135deg,#1a1f36,#2d1828);">
+                      <div style="padding:10px;font-size:11px;font-weight:800;color:#00e5ff;">WASM SIMD</div>
+                      <span class="yt-upnext-dur">18:24</span>
+                    </div>
+                    <div>
+                      <div style="font-size:13px;font-weight:600;line-height:1.3;">Why WebAssembly Still Wins on Latency</div>
+                      <div style="font-size:11.5px;color:#aaa;margin-top:4px;">Low Level Learning · 410K views</div>
+                    </div>
+                  </div>
+                  <div class="yt-upnext-item">
+                    <div class="yt-upnext-thumb" style="background:linear-gradient(135deg,#12242c,#171c2b);">
+                      <div style="padding:10px;font-size:11px;font-weight:800;color:#ff2e54;">GPU PIPELINE</div>
+                      <span class="yt-upnext-dur">26:10</span>
+                    </div>
+                    <div>
+                      <div style="font-size:13px;font-weight:600;line-height:1.3;">How Browser Compositors Hit 120Hz</div>
+                      <div style="font-size:11.5px;color:#aaa;margin-top:4px;">Veritasium · 1.2M views</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- SCENE 2: POPUP OVERLAY ANCHORED TO TOOLBAR -->
+            <div class="tp-popup-popover" id="tp-popup-popover" style="display:none;">
+              <!-- Header -->
+              <div style="display:flex;align-items:center;justify-content:space-between;">
+                <div style="display:flex;align-items:center;gap:9px;">
+                  <div style="width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#ff2e54,#00e5ff);display:flex;align-items:center;justify-content:center;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                  </div>
+                  <div>
+                    <div style="font-size:15px;font-weight:800;letter-spacing:-0.01em;">TubePulse</div>
+                    <div style="font-size:10.5px;color:var(--text-muted);">YouTube Telemetry &amp; Analytics</div>
+                  </div>
+                </div>
+                <span class="tp-badge tabular">🔥 19 days</span>
+              </div>
+
+              <!-- Live Now Watching -->
+              <div class="tp-card" style="padding:11px;background:linear-gradient(135deg,rgba(255,46,84,0.12),rgba(0,229,255,0.08));">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+                  <span style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--accent-2);">NOW WATCHING</span>
+                  <span class="tp-badge tp-badge-cyan tabular">▶ 2x · 23:44</span>
+                </div>
+                <div style="font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Building a Deterministic 60fps Engine from Scratch</div>
+                <div class="tabular" style="font-size:11px;color:var(--text-muted);margin-top:3px;display:flex;justify-content:space-between;">
+                  <span>Fireship</span>
+                  <span>08:42 / 34:18</span>
+                </div>
+              </div>
+
+              <!-- Today Goal Ring + KPIs -->
+              <div class="tp-card" style="display:flex;align-items:center;gap:12px;">
+                <div style="position:relative;width:82px;height:82px;flex-shrink:0;">
+                  <svg width="82" height="82" style="transform:rotate(-90deg);">
+                    <defs>
+                      <linearGradient id="popupRingGrad" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#ff2e54"/>
+                        <stop offset="100%" stop-color="#00e5ff"/>
+                      </linearGradient>
+                    </defs>
+                    <circle cx="41" cy="41" r="37.5" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="7"/>
+                    <circle id="popup-goal-arc" cx="41" cy="41" r="37.5" fill="none" stroke="url(#popupRingGrad)" stroke-width="7" stroke-linecap="round" stroke-dasharray="235.62" stroke-dashoffset="235.62"/>
+                  </svg>
+                  <div class="tabular" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;">
+                    <span id="popup-goal-pct" style="font-size:15px;font-weight:800;">0%</span>
+                    <span style="font-size:10px;color:var(--text-muted);">1h 29m</span>
+                  </div>
+                </div>
+
+                <div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+                  <div style="background:var(--bg-card);padding:7px 9px;border-radius:9px;">
+                    <div style="font-size:10px;color:var(--text-muted);">Today</div>
+                    <div class="tabular" style="font-size:13.5px;font-weight:800;margin-top:2px;">1h 29m</div>
+                  </div>
+                  <div style="background:var(--bg-card);padding:7px 9px;border-radius:9px;">
+                    <div style="font-size:10px;color:var(--text-muted);">Time Saved</div>
+                    <div class="tabular" style="font-size:13.5px;font-weight:800;margin-top:2px;color:var(--accent-2);">+42m</div>
+                  </div>
+                  <div style="background:var(--bg-card);padding:7px 9px;border-radius:9px;">
+                    <div style="font-size:10px;color:var(--text-muted);">Daily Goal</div>
+                    <div class="tabular" style="font-size:12.5px;font-weight:700;margin-top:2px;">120m</div>
+                  </div>
+                  <div style="background:var(--bg-card);padding:7px 9px;border-radius:9px;">
+                    <div style="font-size:10px;color:var(--text-muted);">Shorts</div>
+                    <div class="tabular" style="font-size:12.5px;font-weight:700;margin-top:2px;">14%</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 7-Day Sparkline -->
+              <div class="tp-card" style="padding:11px 13px;">
+                <div style="font-size:11px;font-weight:700;color:var(--text-muted);">Last 7 Days</div>
+                <div id="popup-7d-bars" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;height:66px;padding-top:8px;"></div>
+              </div>
+
+              <!-- Top 3 Channels -->
+              <div class="tp-card" style="padding:11px 13px;">
+                <div style="font-size:11px;font-weight:700;color:var(--text-muted);margin-bottom:7px;">Top Channels</div>
+                <div style="display:flex;flex-direction:column;gap:6px;font-size:12px;">
+                  <div style="display:flex;justify-content:space-between;"><span><strong style="color:var(--accent-2);margin-right:6px;">#1</strong>Fireship</span><span class="tabular" style="color:var(--text-muted);font-weight:700;">14h 12m</span></div>
+                  <div style="display:flex;justify-content:space-between;"><span><strong style="color:var(--accent-2);margin-right:6px;">#2</strong>Veritasium</span><span class="tabular" style="color:var(--text-muted);font-weight:700;">11h 05m</span></div>
+                  <div style="display:flex;justify-content:space-between;"><span><strong style="color:var(--accent-2);margin-right:6px;">#3</strong>3Blue1Brown</span><span class="tabular" style="color:var(--text-muted);font-weight:700;">8h 48m</span></div>
+                </div>
+              </div>
+
+              <!-- Quick Toggle & Actions -->
+              <div class="tp-card" style="padding:9px 13px;display:flex;align-items:center;justify-content:space-between;">
+                <span style="font-size:12px;font-weight:600;">⚡ YouTube Page Overlay</span>
+                <div class="tp-switch"><div class="tp-switch-knob"></div></div>
+              </div>
+
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <div class="tp-btn tp-btn-primary" id="popup-full-dash-btn">⊞ Full Dashboard</div>
+                <div class="tp-btn">◫ Side Panel</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SCENE 3: FULL DASHBOARD OVERVIEW -->
+          <div class="scene-view" id="view-dashboard">
+            <div class="dash-shell">
+              <aside class="dash-sidebar">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <div style="width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#ff2e54,#00e5ff);display:flex;align-items:center;justify-content:center;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                  </div>
+                  <div>
+                    <div style="font-size:16px;font-weight:900;letter-spacing:-0.01em;">TubePulse</div>
+                    <div style="font-size:11px;color:var(--text-muted);">v1.0 · Local First</div>
+                  </div>
+                </div>
+
+                <nav class="dash-nav">
+                  <div class="dash-nav-item active"><span style="color:#ff2e54;">▮</span> Overview</div>
+                  <div class="dash-nav-item"><span>📺</span> Channels</div>
+                  <div class="dash-nav-item"><span>◷</span> History</div>
+                  <div class="dash-nav-item"><span>✦</span> Wrapped Card</div>
+                  <div class="dash-nav-item"><span>💬</span> Lounge (Soon)</div>
+                  <div class="dash-nav-item"><span>⚙</span> Settings</div>
+                </nav>
+
+                <div style="margin-top:auto;font-size:11px;color:var(--text-dim);line-height:1.55;">
+                  <div>100% Chrome Local Storage</div>
+                  <div>Zero API keys · Zero tracking servers</div>
+                </div>
+              </aside>
+
+              <main class="dash-main">
+                <!-- KPI Row -->
+                <div class="dash-kpi-grid">
+                  <div class="dash-kpi-card" id="kpi-card-0">
+                    <div style="display:flex;justify-content:space-between;color:var(--text-muted);font-size:12px;">
+                      <span>Total Watch Time</span><span style="color:var(--accent);">◷</span>
+                    </div>
+                    <div class="tabular" id="kpi-watch" style="font-size:28px;font-weight:900;margin-top:8px;">48h 22m</div>
+                    <div class="tabular" style="font-size:11.5px;color:var(--text-muted);margin-top:4px;">Content Time (at speed): 67h 45m</div>
+                  </div>
+
+                  <div class="dash-kpi-card" id="kpi-card-1">
+                    <div style="display:flex;justify-content:space-between;color:var(--text-muted);font-size:12px;">
+                      <span>Time Saved</span><span style="color:var(--accent-2);">⚡</span>
+                    </div>
+                    <div class="tabular" id="kpi-saved" style="font-size:28px;font-weight:900;margin-top:8px;color:var(--accent-2);">+19h 23m</div>
+                    <div class="tabular" style="font-size:11.5px;color:var(--text-muted);margin-top:4px;">Avg Speed: 1.40x</div>
+                  </div>
+
+                  <div class="dash-kpi-card" id="kpi-card-2">
+                    <div style="display:flex;justify-content:space-between;color:var(--text-muted);font-size:12px;">
+                      <span>Videos Watched</span><span style="color:var(--accent);">▶</span>
+                    </div>
+                    <div class="tabular" id="kpi-videos" style="font-size:28px;font-weight:900;margin-top:8px;">342 videos</div>
+                    <div class="tabular" style="font-size:11.5px;color:var(--text-muted);margin-top:4px;">264 Long-form · 78 Shorts</div>
+                  </div>
+
+                  <div class="dash-kpi-card" id="kpi-card-3">
+                    <div style="display:flex;justify-content:space-between;color:var(--text-muted);font-size:12px;">
+                      <span>Day Streak</span><span style="color:#f97316;">🔥</span>
+                    </div>
+                    <div class="tabular" id="kpi-streak" style="font-size:28px;font-weight:900;margin-top:8px;">19d streak</div>
+                    <div class="tabular" style="font-size:11.5px;color:var(--text-muted);margin-top:4px;">Best Streak: 24 · Active Days: 78</div>
+                  </div>
+                </div>
+
+                <!-- Persona + 16-Week Heatmap -->
+                <div class="dash-mid-grid">
+                  <div class="tp-card" style="background:linear-gradient(155deg,rgba(255,46,84,0.13),rgba(16,19,29,0.96) 62%);padding:18px;display:flex;flex-direction:column;justify-content:space-between;">
+                    <div>
+                      <span class="tp-badge">⚡ 1.40x AVG SPEED</span>
+                      <h3 style="margin:12px 0 6px;font-size:21px;font-weight:800;">Turbo Speedrunner</h3>
+                      <p style="font-size:12.5px;color:var(--text-muted);line-height:1.5;">You consume deep technical content 40% faster than real-time while keeping streaks sharp.</p>
+                    </div>
+                    <div class="tp-btn" style="margin-top:14px;">✦ Wrapped Card</div>
+                  </div>
+
+                  <div class="tp-card" style="padding:18px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+                      <div style="font-size:14px;font-weight:700;">16-Week Watch Heatmap</div>
+                      <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-dim);">
+                        <span>Less</span>
+                        <span style="width:11px;height:11px;border-radius:3px;background:rgba(255,255,255,0.06);"></span>
+                        <span style="width:11px;height:11px;border-radius:3px;background:rgba(255,46,84,0.3);"></span>
+                        <span style="width:11px;height:11px;border-radius:3px;background:rgba(255,46,84,0.55);"></span>
+                        <span style="width:11px;height:11px;border-radius:3px;background:rgba(255,46,84,0.8);"></span>
+                        <span style="width:11px;height:11px;border-radius:3px;background:#ff2e54;"></span>
+                        <span>More</span>
+                      </div>
+                    </div>
+                    <div class="hm-grid" id="dash-heatmap"></div>
+                  </div>
+                </div>
+
+                <!-- Chronotype + Split & Categories -->
+                <div class="dash-bot-grid">
+                  <div class="tp-card" style="padding:18px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+                      <span style="font-size:14px;font-weight:700;">Your Watching Chronotype (24h)</span>
+                      <span class="tp-badge tp-badge-cyan tabular">Peak Hour: 21:00</span>
+                    </div>
+                    <div class="hourly-bars" id="dash-hourly-bars"></div>
+                    <div class="tabular" style="display:flex;justify-content:space-between;margin-top:8px;font-size:10.5px;color:var(--text-dim);">
+                      <span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>23:00</span>
+                    </div>
+                  </div>
+
+                  <div style="display:flex;flex-direction:column;gap:14px;">
+                    <div class="tp-card" style="padding:16px;">
+                      <div style="font-size:14px;font-weight:700;margin-bottom:12px;">Long-form vs Shorts</div>
+                      <div style="height:12px;border-radius:999px;overflow:hidden;display:flex;background:rgba(255,255,255,0.06);">
+                        <div id="split-reg-bar" style="width:82%;background:linear-gradient(90deg,#00e5ff,#3b82f6);"></div>
+                        <div id="split-short-bar" style="width:18%;background:linear-gradient(90deg,#ff2e54,#f97316);"></div>
+                      </div>
+                      <div class="tabular" style="display:flex;justify-content:space-between;margin-top:9px;font-size:12.5px;color:var(--text-muted);">
+                        <span><strong id="split-reg-pct" style="color:var(--accent-2);">82%</strong> Long-form (39h 40m)</span>
+                        <span><strong id="split-short-pct" style="color:var(--accent);">18%</strong> Shorts (8h 42m)</span>
+                      </div>
+                    </div>
+
+                    <div class="tp-card" style="padding:16px;flex:1;display:flex;flex-direction:column;justify-content:space-between;">
+                      <div style="font-size:14px;font-weight:700;margin-bottom:8px;">Content Categories</div>
+                      <div style="display:flex;flex-direction:column;gap:8px;font-size:12px;">
+                        <div>
+                          <div style="display:flex;justify-content:space-between;margin-bottom:3px;"><span>Software &amp; Systems</span><span class="tabular" style="color:var(--text-muted);">22h 14m (46%)</span></div>
+                          <div style="height:5px;border-radius:999px;background:rgba(255,255,255,0.06);"><div style="height:100%;width:46%;border-radius:999px;background:linear-gradient(90deg,#ff2e54,#00e5ff);"></div></div>
+                        </div>
+                        <div>
+                          <div style="display:flex;justify-content:space-between;margin-bottom:3px;"><span>Science &amp; Math</span><span class="tabular" style="color:var(--text-muted);">13h 55m (29%)</span></div>
+                          <div style="height:5px;border-radius:999px;background:rgba(255,255,255,0.06);"><div style="height:100%;width:29%;border-radius:999px;background:linear-gradient(90deg,#ff2e54,#00e5ff);"></div></div>
+                        </div>
+                        <div>
+                          <div style="display:flex;justify-content:space-between;margin-bottom:3px;"><span>Design &amp; Motion</span><span class="tabular" style="color:var(--text-muted);">7h 44m (16%)</span></div>
+                          <div style="height:5px;border-radius:999px;background:rgba(255,255,255,0.06);"><div style="height:100%;width:16%;border-radius:999px;background:linear-gradient(90deg,#ff2e54,#00e5ff);"></div></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </main>
+            </div>
+          </div>
+
+          <!-- SCENE 4: WRAPPED STUDIO -->
+          <div class="scene-view" id="view-wrapped">
+            <div class="dash-shell">
+              <aside class="dash-sidebar">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <div style="width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#ff2e54,#00e5ff);display:flex;align-items:center;justify-content:center;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                  </div>
+                  <div>
+                    <div style="font-size:16px;font-weight:900;letter-spacing:-0.01em;">TubePulse</div>
+                    <div style="font-size:11px;color:var(--text-muted);">v1.0 · Local First</div>
+                  </div>
+                </div>
+
+                <nav class="dash-nav">
+                  <div class="dash-nav-item"><span>▮</span> Overview</div>
+                  <div class="dash-nav-item"><span>📺</span> Channels</div>
+                  <div class="dash-nav-item"><span>◷</span> History</div>
+                  <div class="dash-nav-item active"><span style="color:#ff2e54;">✦</span> Wrapped Card</div>
+                  <div class="dash-nav-item"><span>💬</span> Lounge (Soon)</div>
+                  <div class="dash-nav-item"><span>⚙</span> Settings</div>
+                </nav>
+
+                <div style="margin-top:auto;font-size:11px;color:var(--text-dim);line-height:1.55;">
+                  <div>100% Chrome Local Storage</div>
+                  <div>Zero API keys · Zero tracking servers</div>
+                </div>
+              </aside>
+
+              <main class="dash-main" style="padding:28px 36px;gap:18px;">
+                <div style="display:flex;justify-content:space-between;align-items:flex-end;">
+                  <div>
+                    <h2 style="font-size:22px;font-weight:800;">Your TubePulse Wrapped Card</h2>
+                    <p style="margin-top:4px;color:var(--text-muted);font-size:13.5px;">Generate a sleek recap card as a PNG image or text summary.</p>
+                  </div>
+                  <div style="display:flex;gap:8px;">
+                    <div class="tp-btn">7 Days</div>
+                    <div class="tp-btn tp-btn-primary">30 Days</div>
+                    <div class="tp-btn">All Time</div>
+                    <div class="tp-btn" style="background:var(--bg-card);">Crimson Pulse ▾</div>
+                  </div>
+                </div>
+
+                <div style="display:grid;grid-template-columns:490px 1fr;gap:22px;align-items:start;">
+                  <!-- Glowing Wrapped Preview Card -->
+                  <div id="wrapped-card-box" style="border-radius:22px;padding:24px;background:radial-gradient(circle at 12% 10%,rgba(255,46,84,0.22),transparent 52%),radial-gradient(circle at 90% 90%,rgba(0,229,255,0.18),transparent 52%),#090a0f;border:1px solid rgba(255,255,255,0.16);box-shadow:0 24px 60px rgba(0,0,0,0.55),0 0 40px rgba(255,46,84,0.14);display:flex;flex-direction:column;gap:15px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                      <div>
+                        <div style="font-size:19px;font-weight:900;letter-spacing:-0.01em;">TubePulse WRAPPED</div>
+                        <div style="font-size:11.5px;font-weight:700;color:#00e5ff;">30 DAYS</div>
+                      </div>
+                      <span style="font-size:20px;color:#ff2e54;">✦</span>
+                    </div>
+
+                    <div style="padding:14px;border-radius:14px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.09);">
+                      <div style="font-size:11.5px;font-weight:700;color:#ff2e54;">⚡ 1.40x SPEEDRUNNER</div>
+                      <div style="font-size:21px;font-weight:800;margin-top:2px;">Turbo Speedrunner</div>
+                    </div>
+
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                      <div style="background:#121521;padding:13px;border-radius:14px;border:1px solid rgba(255,255,255,0.08);">
+                        <div style="font-size:11px;color:var(--text-muted);">Total Watch Time</div>
+                        <div class="tabular" style="font-size:22px;font-weight:800;margin-top:4px;">48h 22m</div>
+                      </div>
+                      <div style="background:#121521;padding:13px;border-radius:14px;border:1px solid rgba(255,255,255,0.08);">
+                        <div style="font-size:11px;color:var(--text-muted);">Time Saved</div>
+                        <div class="tabular" style="font-size:22px;font-weight:800;margin-top:4px;color:#00e5ff;">+19h 23m</div>
+                      </div>
+                      <div style="background:#121521;padding:13px;border-radius:14px;border:1px solid rgba(255,255,255,0.08);">
+                        <div style="font-size:11px;color:var(--text-muted);">Videos Watched</div>
+                        <div class="tabular" style="font-size:22px;font-weight:800;margin-top:4px;">342</div>
+                      </div>
+                      <div style="background:#121521;padding:13px;border-radius:14px;border:1px solid rgba(255,255,255,0.08);">
+                        <div style="font-size:11px;color:var(--text-muted);">Avg Speed</div>
+                        <div class="tabular" style="font-size:22px;font-weight:800;margin-top:4px;">1.40x</div>
+                      </div>
+                    </div>
+
+                    <div>
+                      <div style="font-size:11px;font-weight:700;color:var(--text-muted);margin-bottom:7px;">TOP CHANNELS</div>
+                      <div style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;">
+                        <div style="display:flex;justify-content:space-between;padding:7px 11px;border-radius:10px;background:rgba(255,255,255,0.05);"><span><strong style="color:#00e5ff;margin-right:8px;">#1</strong>Fireship</span><span class="tabular" style="font-weight:700;">14h 12m</span></div>
+                        <div style="display:flex;justify-content:space-between;padding:7px 11px;border-radius:10px;background:rgba(255,255,255,0.05);"><span><strong style="color:#00e5ff;margin-right:8px;">#2</strong>Veritasium</span><span class="tabular" style="font-weight:700;">11h 05m</span></div>
+                        <div style="display:flex;justify-content:space-between;padding:7px 11px;border-radius:10px;background:rgba(255,255,255,0.05);"><span><strong style="color:#00e5ff;margin-right:8px;">#3</strong>3Blue1Brown</span><span class="tabular" style="font-weight:700;">8h 48m</span></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Export Actions + Toast -->
+                  <div style="display:flex;flex-direction:column;gap:14px;max-width:440px;">
+                    <div class="tp-card" style="padding:18px;display:flex;flex-direction:column;gap:12px;">
+                      <div style="font-size:15px;font-weight:700;">Export</div>
+                      <div class="tp-btn tp-btn-primary" id="wrapped-dl-btn" style="padding:11px 16px;font-size:13.5px;">
+                        ⬇ Download PNG (1080×1350)
+                      </div>
+                      <div class="tp-btn" style="padding:10px 16px;font-size:13.5px;">
+                        ⧉ Copy Summary
+                      </div>
+                      <div style="font-size:12px;color:var(--text-muted);line-height:1.5;margin-top:4px;">
+                        Peak hour: <strong style="color:#f3f5fc;">21:00</strong> · Active days: <strong style="color:#f3f5fc;">78</strong> · Best streak: <strong style="color:#f3f5fc;">24</strong>
+                      </div>
+                    </div>
+
+                    <div id="wrapped-toast" style="opacity:0;transform:translateY(10px) scale(0.95);padding:12px 16px;border-radius:12px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.48);color:#ecfdf5;font-size:13.5px;font-weight:700;display:flex;align-items:center;justify-content:space-between;box-shadow:0 12px 28px rgba(0,0,0,0.35);">
+                      <span>Saved 1080×1350 PNG ✓</span>
+                      <span style="font-size:11px;color:#6ee7b7;">tubepulse-wrapped-30d.png</span>
+                    </div>
+                  </div>
+                </div>
+              </main>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cursor & Ripples in Camera Space (Pixel-locked to UI controls) -->
+      <div id="cursor-layer">
+        <div class="click-ripple" id="ripple-1"></div>
+        <div class="click-ripple" id="ripple-2"></div>
+        <div class="click-ripple" id="ripple-3"></div>
+        <div class="click-ripple" id="ripple-4"></div>
+        <div class="click-ripple" id="ripple-5"></div>
+        <div id="cursor">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+            <path d="M5 3L5 22L10.2 16.8L14.2 24.5L17.2 23L13.2 15.2L20.5 15.2L5 3Z" fill="#ffffff" stroke="#090a0f" stroke-width="2" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCENE 5: PUNCHY OUTRO SLAM -->
+    <div id="outro-layer">
+      <div class="outro-ring" id="outro-ring-1" style="width:420px;height:420px;"></div>
+      <div class="outro-ring" id="outro-ring-2" style="width:680px;height:680px;"></div>
+      <div class="outro-ring" id="outro-ring-3" style="width:940px;height:940px;"></div>
+
+      <div id="outro-emblem" style="margin-bottom:24px;filter:drop-shadow(0 20px 50px rgba(255,46,84,0.35)) drop-shadow(0 0 36px rgba(0,229,255,0.22));">
+        <svg width="136" height="136" viewBox="0 0 128 128" fill="none">
+          <defs>
+            <linearGradient id="outroBgGrad" x1="12" y1="8" x2="116" y2="120" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#171b2b"/>
+              <stop offset="100%" stop-color="#090a0f"/>
+            </linearGradient>
+            <linearGradient id="outroPulseGrad" x1="18" y1="74" x2="110" y2="54" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#ff2e54"/>
+              <stop offset="55%" stop-color="#ff4d79"/>
+              <stop offset="100%" stop-color="#00e5ff"/>
+            </linearGradient>
+            <linearGradient id="outroBorderGrad" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#ff2e54" stop-opacity="0.7"/>
+              <stop offset="50%" stop-color="#ffffff" stop-opacity="0.22"/>
+              <stop offset="100%" stop-color="#00e5ff" stop-opacity="0.7"/>
+            </linearGradient>
+          </defs>
+          <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#outroBgGrad)" stroke="url(#outroBorderGrad)" stroke-width="3"/>
+          <circle cx="64" cy="64" r="38" fill="#ffffff" fill-opacity="0.03" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1.5"/>
+          <path d="M51 42L87 64L51 86V42Z" fill="#ff2e54" fill-opacity="0.24"/>
+          <path d="M22 68H38L47 44L58 88L70 36L81 74L90 58H106" stroke="url(#outroPulseGrad)" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="106" cy="58" r="4.5" fill="#00e5ff"/>
+        </svg>
+      </div>
+
+      <div id="outro-title" style="font-size:84px;font-weight:900;letter-spacing:-0.03em;line-height:1;background:linear-gradient(135deg,#ffffff 35%,#c7d2fe 70%,#00e5ff 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">
+        TubePulse
+      </div>
+
+      <div id="outro-sub" style="margin-top:16px;font-size:24px;font-weight:600;color:#949cb8;letter-spacing:-0.01em;">
+        Real-Time YouTube Telemetry &amp; Local Analytics
+      </div>
+
+      <div id="outro-pill" style="margin-top:34px;padding:12px 26px;border-radius:999px;background:rgba(22,26,40,0.92);border:1px solid rgba(0,229,255,0.42);box-shadow:0 0 32px rgba(0,229,255,0.18),0 14px 36px rgba(0,0,0,0.45);font-size:21px;font-weight:700;color:#f3f5fc;letter-spacing:0.01em;">
+        Free Chrome Extension · <span style="color:#00e5ff;">dzienko.dev/tubepulse.html</span>
+      </div>
+    </div>
+
+    <div id="cut-veil"></div>
+  </div>
+
+  <script>
+    // Deterministic easing helpers
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const clamp01 = (v) => clamp(v, 0, 1);
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const easeOutCubic = (t) => 1 - Math.pow(1 - clamp01(t), 3);
+    const easeInOutCubic = (t) => {
+      const x = clamp01(t);
+      return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+    };
+    const easeOutBack = (t) => {
+      const x = clamp01(t);
+      const c1 = 1.70158;
+      const c3 = c1 + 1;
+      return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+    };
+
+    // Build static DOM structures once for deterministic updating
+    const waveRow = document.getElementById('yt-wave-row');
+    for (let i = 0; i < 42; i++) {
+      const bar = document.createElement('div');
+      bar.className = 'yt-wave-bar';
+      waveRow.appendChild(bar);
+    }
+
+    const popup7d = document.getElementById('popup-7d-bars');
+    const DAYS_7 = [
+      { label: 'Mon', h: 28 },
+      { label: 'Tue', h: 42 },
+      { label: 'Wed', h: 35 },
+      { label: 'Thu', h: 52 },
+      { label: 'Fri', h: 39 },
+      { label: 'Sat', h: 48 },
+      { label: 'Sun', h: 44 }
+    ];
+    DAYS_7.forEach((d) => {
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:4px;';
+      const bar = document.createElement('div');
+      bar.className = 'popup-day-bar';
+      bar.dataset.targetH = String(d.h);
+      bar.style.cssText = 'width:100%;height:4px;border-radius:5px;background:linear-gradient(180deg,#00e5ff,#ff2e54);';
+      const lbl = document.createElement('span');
+      lbl.style.cssText = 'font-size:10px;color:#646c88;';
+      lbl.textContent = d.label;
+      wrap.appendChild(bar);
+      wrap.appendChild(lbl);
+      popup7d.appendChild(wrap);
+    });
+
+    // 16-week x 7-day heatmap
+    const hmGrid = document.getElementById('dash-heatmap');
+    const hmPattern = [
+      [1,2,0,3,2,4,2],[2,3,1,4,3,2,1],[0,2,2,3,4,3,2],[1,3,3,2,4,4,3],
+      [2,1,3,4,2,3,2],[3,2,4,3,4,2,1],[1,2,2,3,3,4,3],[2,4,3,2,4,3,2],
+      [0,1,2,4,3,4,3],[2,3,4,3,2,4,4],[3,2,3,4,4,3,2],[1,3,2,3,4,2,3],
+      [2,4,3,4,3,4,2],[3,3,4,2,4,3,4],[2,4,3,4,4,4,3],[3,4,4,3,4,4,4]
+    ];
+    const HM_COLORS = [
+      'rgba(255,255,255,0.05)',
+      'rgba(255,46,84,0.28)',
+      'rgba(255,46,84,0.52)',
+      'rgba(255,46,84,0.78)',
+      '#ff2e54'
+    ];
+    const hmCells = [];
+    for (let w = 0; w < 16; w++) {
+      const col = document.createElement('div');
+      col.className = 'hm-col';
+      for (let d = 0; d < 7; d++) {
+        const cell = document.createElement('div');
+        cell.className = 'hm-cell';
+        const lvl = hmPattern[w][d];
+        cell.dataset.lvl = String(lvl);
+        cell.dataset.w = String(w);
+        cell.dataset.d = String(d);
+        cell.style.background = HM_COLORS[lvl];
+        col.appendChild(cell);
+        hmCells.push(cell);
+      }
+      hmGrid.appendChild(col);
+    }
+
+    // 24h Chronotype bars
+    const hourlyContainer = document.getElementById('dash-hourly-bars');
+    const HOURLY_HEIGHTS = [
+      22, 12, 6, 4, 4, 6, 14, 28, 42, 36, 44, 52,
+      62, 54, 48, 56, 68, 76, 84, 96, 108, 122, 92, 58
+    ];
+    const hourlyBars = HOURLY_HEIGHTS.map((h, hour) => {
+      const bar = document.createElement('div');
+      bar.className = 'hourly-bar';
+      const isPeak = hour === 21;
+      bar.style.background = isPeak
+        ? 'linear-gradient(180deg,#00e5ff,#ff2e54)'
+        : 'rgba(0,229,255,0.48)';
+      if (isPeak) bar.style.boxShadow = '0 0 14px rgba(255,46,84,0.45)';
+      bar.style.height = '4px';
+      hourlyContainer.appendChild(bar);
+      return { el: bar, targetH: h, hour };
+    });
+
+    // Cached element refs
+    const els = {
+      camera: document.getElementById('camera'),
+      tabYt: document.getElementById('tab-yt'),
+      tabDash: document.getElementById('tab-dash'),
+      omniboxUrl: document.getElementById('omnibox-url'),
+      chromeExtBtn: document.getElementById('chrome-ext-btn'),
+      viewYoutube: document.getElementById('view-youtube'),
+      viewDashboard: document.getElementById('view-dashboard'),
+      viewWrapped: document.getElementById('view-wrapped'),
+      ytProgFill: document.getElementById('yt-prog-fill'),
+      ytTimeLabel: document.getElementById('yt-time-label'),
+      ytPlayerRate: document.getElementById('yt-player-rate'),
+      ovPulseDot: document.getElementById('ov-pulse-dot'),
+      ovGradeBadge: document.getElementById('ov-grade-badge'),
+      ovFinishAt: document.getElementById('ov-finish-at'),
+      ovSavedHere: document.getElementById('ov-saved-here'),
+      ovRydVal: document.getElementById('ov-ryd-val'),
+      ovRydBar: document.getElementById('ov-ryd-bar'),
+      ovStreamRate: document.getElementById('ov-stream-rate'),
+      pill1: document.getElementById('pill-1'),
+      pill125: document.getElementById('pill-125'),
+      pill15: document.getElementById('pill-15'),
+      pill175: document.getElementById('pill-175'),
+      pill2: document.getElementById('pill-2'),
+      popup: document.getElementById('tp-popup-popover'),
+      popupGoalArc: document.getElementById('popup-goal-arc'),
+      popupGoalPct: document.getElementById('popup-goal-pct'),
+      popupFullDashBtn: document.getElementById('popup-full-dash-btn'),
+      kpiWatch: document.getElementById('kpi-watch'),
+      kpiSaved: document.getElementById('kpi-saved'),
+      kpiVideos: document.getElementById('kpi-videos'),
+      kpiStreak: document.getElementById('kpi-streak'),
+      kpiCards: [0,1,2,3].map((i) => document.getElementById(`kpi-card-${i}`)),
+      splitRegBar: document.getElementById('split-reg-bar'),
+      splitShortBar: document.getElementById('split-short-bar'),
+      splitRegPct: document.getElementById('split-reg-pct'),
+      splitShortPct: document.getElementById('split-short-pct'),
+      wrappedDlBtn: document.getElementById('wrapped-dl-btn'),
+      wrappedToast: document.getElementById('wrapped-toast'),
+      wrappedCardBox: document.getElementById('wrapped-card-box'),
+      outroLayer: document.getElementById('outro-layer'),
+      outroEmblem: document.getElementById('outro-emblem'),
+      outroTitle: document.getElementById('outro-title'),
+      outroSub: document.getElementById('outro-sub'),
+      outroPill: document.getElementById('outro-pill'),
+      outroRings: [1,2,3].map((i) => document.getElementById(`outro-ring-${i}`)),
+      cursorLayer: document.getElementById('cursor-layer'),
+      cursor: document.getElementById('cursor'),
+      ripples: [1,2,3,4,5].map((i) => document.getElementById(`ripple-${i}`)),
+      cutVeil: document.getElementById('cut-veil'),
+    };
+
+    // Measure exact DOM centers in #camera base coordinates (untransformed scale=1)
+    function measureCenterInCamera(el) {
+      const camRect = els.camera.getBoundingClientRect();
+      const r = el.getBoundingClientRect();
+      return {
+        x: r.left - camRect.left + r.width / 2,
+        y: r.top - camRect.top + r.height / 2,
+      };
+    }
+
+    function computeExactPositions() {
+      els.camera.style.transform = 'none';
+
+      // Measure Scene 1 + Scene 2 targets
+      els.viewYoutube.classList.add('active');
+      els.viewDashboard.classList.remove('active');
+      els.viewWrapped.classList.remove('active');
+      els.popup.style.display = 'flex';
+      els.popup.style.transform = 'none';
+      els.popup.style.opacity = '1';
+
+      const pill15 = measureCenterInCamera(els.pill15);
+      const pill20 = measureCenterInCamera(els.pill2);
+      const extIcon = measureCenterInCamera(els.chromeExtBtn);
+      const fullDash = measureCenterInCamera(els.popupFullDashBtn);
+
+      els.popup.style.display = 'none';
+
+      // Measure Scene 4 target
+      els.viewYoutube.classList.remove('active');
+      els.viewWrapped.classList.add('active');
+      const dlPng = measureCenterInCamera(els.wrappedDlBtn);
+      els.viewWrapped.classList.remove('active');
+      els.viewYoutube.classList.add('active');
+
+      return {
+        startS1: { x: 1080, y: 540 },
+        pill15,
+        pill20,
+        extIcon,
+        fullDash,
+        dlPng,
+      };
+    }
+
+    const POS = computeExactPositions();
+
+    const CLICKS = [
+      { t: 1.0, x: POS.pill15.x,   y: POS.pill15.y },
+      { t: 2.2, x: POS.pill20.x,   y: POS.pill20.y },
+      { t: 4.2, x: POS.extIcon.x,  y: POS.extIcon.y },
+      { t: 6.4, x: POS.fullDash.x, y: POS.fullDash.y },
+      { t: 11.8, x: POS.dlPng.x,   y: POS.dlPng.y },
+    ];
+
+    function setCamera(fx, fy, sx, sy, s) {
+      const tx = sx - fx * s;
+      const ty = sy - fy * s;
+      els.camera.style.transform = `translate(${tx.toFixed(2)}px, ${ty.toFixed(2)}px) scale(${s.toFixed(4)})`;
+      return s;
+    }
+
+    function updateCursorAndRipples(t, camScale, visible) {
+      els.cursorLayer.style.display = visible ? 'block' : 'none';
+      if (!visible) return;
+
+      let cx = POS.startS1.x;
+      let cy = POS.startS1.y;
+
+      if (t < 1.0) {
+        const p = easeInOutCubic(t / 0.95);
+        cx = lerp(POS.startS1.x, POS.pill15.x, p);
+        cy = lerp(POS.startS1.y, POS.pill15.y, p) - Math.sin(p * Math.PI) * 32;
+      } else if (t < 2.2) {
+        const p = easeInOutCubic((t - 1.2) / 0.92);
+        cx = lerp(POS.pill15.x, POS.pill20.x, p);
+        cy = lerp(POS.pill15.y, POS.pill20.y, p) - Math.sin(p * Math.PI) * 14;
+      } else if (t < 3.8) {
+        const p = easeInOutCubic((t - 2.4) / 1.1);
+        cx = lerp(POS.pill20.x, POS.extIcon.x, p);
+        cy = lerp(POS.pill20.y, POS.extIcon.y, p);
+      } else if (t < 4.25) {
+        const p = easeOutCubic((t - 3.8) / 0.35);
+        cx = lerp(POS.extIcon.x - 90, POS.extIcon.x, p);
+        cy = lerp(POS.extIcon.y + 85, POS.extIcon.y, p);
+      } else if (t < 7.2) {
+        const p = easeInOutCubic((t - 4.75) / 1.5);
+        cx = lerp(POS.extIcon.x, POS.fullDash.x, p);
+        cy = lerp(POS.extIcon.y, POS.fullDash.y, p) - Math.sin(p * Math.PI) * 28;
+      } else if (t < 10.8) {
+        const p = easeInOutCubic((t - 7.3) / 3.0);
+        cx = lerp(1240, 860, p);
+        cy = lerp(690, 440, p);
+      } else {
+        const p = easeInOutCubic((t - 10.9) / 0.85);
+        cx = lerp(960, POS.dlPng.x, p);
+        cy = lerp(520, POS.dlPng.y, p) - Math.sin(p * Math.PI) * 22;
+      }
+
+      // Click press scale feedback
+      let clickPress = 1.0;
+      CLICKS.forEach((c) => {
+        const dt = t - c.t;
+        if (dt >= -0.05 && dt < 0.11) {
+          const k = 1 - Math.abs(dt - 0.02) / 0.09;
+          clickPress = Math.min(clickPress, 1.0 - 0.18 * clamp01(k));
+        }
+      });
+
+      const invScale = (1 / Math.pow(camScale, 0.42)) * clickPress;
+      els.cursor.style.transform = `translate(${cx.toFixed(1)}px, ${cy.toFixed(1)}px) scale(${invScale.toFixed(3)})`;
+
+      CLICKS.forEach((c, idx) => {
+        const rEl = els.ripples[idx];
+        const dt = t - c.t;
+        if (dt >= 0 && dt < 0.45) {
+          const p = dt / 0.45;
+          const sc = 0.25 + easeOutCubic(p) * 1.15;
+          rEl.style.opacity = String((1 - p) * 0.9);
+          rEl.style.left = `${c.x}px`;
+          rEl.style.top = `${c.y}px`;
+          rEl.style.transform = `scale(${sc.toFixed(3)})`;
+        } else {
+          rEl.style.opacity = '0';
+        }
+      });
+    }
+
+    window.renderAt = function (t) {
+      // Subtle whip-transition veil around cuts (3.8, 7.2, 10.8, 13.0)
+      const CUTS = [3.8, 7.2, 10.8, 13.0];
+      let veil = 0;
+      CUTS.forEach((ct) => {
+        const d = Math.abs(t - ct);
+        if (d < 0.08) {
+          veil = Math.max(veil, (1 - d / 0.08) * 0.42);
+        }
+      });
+      els.cutVeil.style.opacity = veil.toFixed(3);
+
+      // Determine active scene
+      const isOutro = t >= 13.0;
+      els.outroLayer.style.display = isOutro ? 'flex' : 'none';
+      els.camera.style.display = isOutro ? 'none' : 'block';
+
+      if (isOutro) {
+        updateCursorAndRipples(t, 1.0, false);
+        const dt = t - 13.0;
+        const slam = easeOutBack(dt / 0.34);
+        const titleP = easeOutCubic((dt - 0.08) / 0.28);
+        const subP = easeOutCubic((dt - 0.18) / 0.30);
+        const pillP = easeOutBack((dt - 0.30) / 0.36);
+
+        els.outroEmblem.style.transform = `scale(${(0.55 + 0.45 * slam).toFixed(3)})`;
+        els.outroEmblem.style.opacity = clamp01(dt / 0.16).toFixed(3);
+
+        els.outroTitle.style.transform = `translateY(${((1 - titleP) * 26).toFixed(1)}px) scale(${(0.92 + 0.08 * titleP).toFixed(3)})`;
+        els.outroTitle.style.opacity = titleP.toFixed(3);
+
+        els.outroSub.style.transform = `translateY(${((1 - subP) * 18).toFixed(1)}px)`;
+        els.outroSub.style.opacity = subP.toFixed(3);
+
+        els.outroPill.style.transform = `translateY(${((1 - pillP) * 16).toFixed(1)}px) scale(${(0.88 + 0.12 * pillP).toFixed(3)})`;
+        els.outroPill.style.opacity = clamp01((dt - 0.26) / 0.24).toFixed(3);
+
+        els.outroRings.forEach((ring, idx) => {
+          const rp = (dt * 0.45 + idx * 0.25) % 1;
+          const sc = 0.85 + rp * 0.45;
+          ring.style.transform = `scale(${sc.toFixed(3)})`;
+          ring.style.opacity = (0.14 * (1 - rp)).toFixed(3);
+        });
+        return;
+      }
+
+      // Scene visibility & Chrome tab state
+      if (t < 7.2) {
+        els.viewYoutube.classList.add('active');
+        els.viewDashboard.classList.remove('active');
+        els.viewWrapped.classList.remove('active');
+        els.tabYt.classList.add('active');
+        els.tabDash.classList.remove('active');
+        els.omniboxUrl.textContent = 'youtube.com/watch?v=tp9xR2kL8mQ';
+      } else if (t < 10.8) {
+        els.viewYoutube.classList.remove('active');
+        els.viewDashboard.classList.add('active');
+        els.viewWrapped.classList.remove('active');
+        els.tabYt.classList.remove('active');
+        els.tabDash.classList.add('active');
+        els.omniboxUrl.textContent = 'chrome-extension://tubepulse/dashboard.html#overview';
+      } else {
+        els.viewYoutube.classList.remove('active');
+        els.viewDashboard.classList.remove('active');
+        els.viewWrapped.classList.add('active');
+        els.tabYt.classList.remove('active');
+        els.tabDash.classList.add('active');
+        els.omniboxUrl.textContent = 'chrome-extension://tubepulse/dashboard.html#wrapped';
+      }
+
+      let camScale = 1.0;
+
+      // ==================== SCENE 1: 0.0 - 3.8s ====================
+      if (t < 3.8) {
+        els.popup.style.display = 'none';
+        els.chromeExtBtn.classList.remove('pressed');
+
+        // Camera zoom smoothly onto overlay
+        const z = easeInOutCubic(t / 1.45);
+        const drift = clamp01((t - 1.45) / 2.35);
+        const fx = lerp(1040, 1445, z);
+        const fy = lerp(520, 445, z);
+        const sx = lerp(960, 1055, z);
+        const sy = lerp(540, 525, z);
+        camScale = lerp(1.03, 1.50, z) + drift * 0.05;
+        setCamera(fx, fy, sx, sy, camScale);
+
+        // Animated audio waveform in video player
+        const waveBars = waveRow.children;
+        for (let i = 0; i < waveBars.length; i++) {
+          const h = 14 + 36 * Math.abs(Math.sin(t * 4.5 + i * 0.45) * Math.cos(t * 1.8 - i * 0.22));
+          waveBars[i].style.height = `${h.toFixed(1)}px`;
+        }
+
+        // Video play progress
+        const vidProgress = 34 + t * 1.1;
+        els.ytProgFill.style.width = `${vidProgress.toFixed(2)}%`;
+        const curSec = 522 + Math.floor(t * (t >= 2.2 ? 2.0 : t >= 1.0 ? 1.5 : 1.0));
+        const mm = String(Math.floor(curSec / 60)).padStart(2, '0');
+        const ss = String(curSec % 60).padStart(2, '0');
+        els.ytTimeLabel.textContent = `${mm}:${ss} / 34:18`;
+
+        // Speed pills & finish time & saved time
+        let speedLabel = '1x';
+        let finishText = '00:12';
+        let savedSec = 0;
+
+        els.pill1.classList.remove('active');
+        els.pill125.classList.remove('active');
+        els.pill15.classList.remove('active');
+        els.pill175.classList.remove('active');
+        els.pill2.classList.remove('active');
+
+        if (t < 1.0) {
+          els.pill1.classList.add('active');
+        } else if (t < 2.2) {
+          els.pill15.classList.add('active');
+          speedLabel = '1.5x';
+          finishText = '23:55';
+          savedSec = Math.round(lerp(45, 255, (t - 1.0) / 1.2));
+        } else {
+          els.pill2.classList.add('active');
+          speedLabel = '2x';
+          finishText = '23:44';
+          savedSec = Math.round(lerp(255, 765, (t - 2.2) / 1.6));
+        }
+
+        // Pill click spring scale
+        const s15 = (t >= 1.0 && t < 1.25) ? 1 + 0.14 * Math.sin(((t - 1.0) / 0.25) * Math.PI) : 1;
+        const s20 = (t >= 2.2 && t < 2.45) ? 1 + 0.14 * Math.sin(((t - 2.2) / 0.25) * Math.PI) : 1;
+        els.pill15.style.transform = `scale(${s15.toFixed(3)})`;
+        els.pill2.style.transform = `scale(${s20.toFixed(3)})`;
+
+        els.ytPlayerRate.textContent = speedLabel === '1x' ? '1.0x' : speedLabel === '1.5x' ? '1.5x' : '2.0x';
+        els.ovStreamRate.textContent = speedLabel;
+        els.ovFinishAt.textContent = finishText;
+        els.ovSavedHere.textContent = savedSec < 60 ? `${savedSec}s` : `${Math.floor(savedSec / 60)}m`;
+
+        // S+ · 94 & 98.7% RYD bar animation
+        const rydP = easeOutCubic(t / 1.2);
+        const rydVal = lerp(78.0, 98.7, rydP);
+        els.ovRydVal.textContent = `${rydVal.toFixed(1)}%`;
+        els.ovRydBar.style.width = `${rydVal.toFixed(1)}%`;
+
+        const score = Math.round(lerp(86, 94, rydP));
+        els.ovGradeBadge.textContent = `S+ · ${score}`;
+
+        // Pulse dot heartbeat
+        const dotScale = 0.88 + 0.22 * (0.5 + 0.5 * Math.sin(t * 5.0));
+        els.ovPulseDot.style.transform = `scale(${dotScale.toFixed(3)})`;
+
+      // ==================== SCENE 2: 3.8 - 7.2s ====================
+      } else if (t < 7.2) {
+        const dt = t - 3.8;
+
+        // Toolbar icon pressed state around t=4.2
+        if (t >= 4.18 && t <= 4.35) {
+          els.chromeExtBtn.classList.add('pressed');
+        } else {
+          els.chromeExtBtn.classList.remove('pressed');
+        }
+
+        // Camera glides from toolbar focus to centered popup focus
+        const panP = easeInOutCubic((t - 4.15) / 0.75);
+        const fx = lerp(1555, 1528, panP);
+        const fy = lerp(240, 442, panP);
+        const sx = 960;
+        const sy = lerp(330, 536, panP);
+        camScale = lerp(1.52, 1.32, panP);
+        setCamera(fx, fy, sx, sy, camScale);
+
+        // Popup opens at t=4.23
+        if (t >= 4.23) {
+          els.popup.style.display = 'flex';
+          const openP = easeOutBack((t - 4.23) / 0.34);
+          els.popup.style.opacity = clamp01((t - 4.23) / 0.14).toFixed(3);
+          els.popup.style.transform = `scale(${(0.82 + 0.18 * openP).toFixed(3)})`;
+
+          // Goal ring sweep to 74%
+          const ringP = easeOutCubic((t - 4.30) / 0.72);
+          const pct = Math.round(74 * ringP);
+          const circ = 235.62;
+          els.popupGoalArc.setAttribute('stroke-dashoffset', (circ * (1 - 0.74 * ringP)).toFixed(2));
+          els.popupGoalPct.textContent = `${pct}%`;
+
+          // 7-day bars spring up
+          const dayBars = popup7d.querySelectorAll('.popup-day-bar');
+          dayBars.forEach((bar, i) => {
+            const bp = easeOutBack((t - (4.35 + i * 0.055)) / 0.38);
+            const targetH = Number(bar.dataset.targetH);
+            bar.style.height = `${Math.max(4, targetH * bp).toFixed(1)}px`;
+          });
+
+          // Full Dashboard button press feedback at t=6.4
+          const btnScale = (t >= 6.4 && t < 6.65) ? 1 - 0.06 * Math.sin(((t - 6.4) / 0.25) * Math.PI) : 1;
+          els.popupFullDashBtn.style.transform = `scale(${btnScale.toFixed(3)})`;
+        } else {
+          els.popup.style.display = 'none';
+        }
+
+      // ==================== SCENE 3: 7.2 - 10.8s ====================
+      } else if (t < 10.8) {
+        const dt = t - 7.2;
+        const push = easeInOutCubic(dt / 3.4);
+        camScale = lerp(1.02, 1.11, push);
+        setCamera(lerp(960, 1020, push), lerp(540, 520, push), 960, 540, camScale);
+
+        // KPI cards pop + counters
+        els.kpiCards.forEach((card, i) => {
+          const p = easeOutBack((dt - i * 0.08) / 0.38);
+          card.style.opacity = clamp01((dt - i * 0.08) / 0.18).toFixed(3);
+          card.style.transform = `translateY(${((1 - p) * 14).toFixed(1)}px) scale(${(0.94 + 0.06 * p).toFixed(3)})`;
+        });
+
+        const kp = easeOutCubic(dt / 1.1);
+        const totMin = Math.round(lerp(120, 48 * 60 + 22, kp));
+        els.kpiWatch.textContent = `${Math.floor(totMin / 60)}h ${String(totMin % 60).padStart(2, '0')}m`;
+        const savMin = Math.round(lerp(30, 19 * 60 + 23, kp));
+        els.kpiSaved.textContent = `+${Math.floor(savMin / 60)}h ${String(savMin % 60).padStart(2, '0')}m`;
+        els.kpiVideos.textContent = `${Math.round(lerp(12, 342, kp))} videos`;
+        els.kpiStreak.textContent = `${Math.round(lerp(1, 19, kp))}d streak`;
+
+        // 16-week heatmap ripples across left-to-right
+        hmCells.forEach((cell) => {
+          const w = Number(cell.dataset.w);
+          const d = Number(cell.dataset.d);
+          const delay = w * 0.045 + d * 0.018;
+          const cp = easeOutBack((dt - delay) / 0.28);
+          cell.style.transform = `scale(${clamp(cp, 0.2, 1.12).toFixed(3)})`;
+          cell.style.opacity = clamp01((dt - delay) / 0.14).toFixed(3);
+        });
+
+        // 24h chronotype bars bounce
+        hourlyBars.forEach((item, idx) => {
+          const bp = easeOutBack((dt - (0.18 + idx * 0.024)) / 0.42);
+          const h = Math.max(4, item.targetH * clamp(bp, 0, 1.08));
+          item.el.style.height = `${h.toFixed(1)}px`;
+        });
+
+        // 82% / 18% Shorts split animates
+        const sp = easeOutCubic((dt - 0.22) / 0.78);
+        const reg = lerp(50, 82, sp);
+        const sht = 100 - reg;
+        els.splitRegBar.style.width = `${reg.toFixed(1)}%`;
+        els.splitShortBar.style.width = `${sht.toFixed(1)}%`;
+        els.splitRegPct.textContent = `${Math.round(reg)}%`;
+        els.splitShortPct.textContent = `${Math.round(sht)}%`;
+
+      // ==================== SCENE 4: 10.8 - 13.0s ====================
+      } else {
+        const dt = t - 10.8;
+        const zoomP = easeInOutCubic(dt / 2.0);
+        camScale = lerp(1.06, 1.13, zoomP);
+        setCamera(lerp(960, 990, zoomP), lerp(530, 520, zoomP), 960, 540, camScale);
+
+        // Wrapped card gentle float-in
+        const cardP = easeOutBack(dt / 0.42);
+        els.wrappedCardBox.style.transform = `scale(${(0.95 + 0.05 * cardP).toFixed(3)})`;
+
+        // Download PNG button click press at t=11.8
+        const dlScale = (t >= 11.8 && t < 12.04) ? 1 - 0.07 * Math.sin(((t - 11.8) / 0.24) * Math.PI) : 1;
+        els.wrappedDlBtn.style.transform = `scale(${dlScale.toFixed(3)})`;
+
+        // Toast pops in after t=11.82
+        if (t >= 11.82) {
+          const tp = easeOutBack((t - 11.82) / 0.34);
+          els.wrappedToast.style.opacity = clamp01((t - 11.82) / 0.16).toFixed(3);
+          els.wrappedToast.style.transform = `translateY(${((1 - tp) * 12).toFixed(1)}px) scale(${(0.94 + 0.06 * tp).toFixed(3)})`;
+        } else {
+          els.wrappedToast.style.opacity = '0';
+        }
+      }
+
+      updateCursorAndRipples(t, camScale, true);
+    };
+
+    // Initial state at t=0
+    window.renderAt(0);
+  </script>
+</body>
+</html>

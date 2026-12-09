@@ -1,0 +1,2210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1920, height=1080, initial-scale=1.0" />
+<title>Comment Vibe — Promo Demo</title>
+<style>
+  :root {
+    --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", Inter, "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, monospace;
+    --brand: #5c57d9;
+    --brand-deep: #4540b8;
+    --brand-wash: #efefff;
+    --ink: #1e2538;
+    --muted: #64708a;
+    --line: #e2e6f0;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: #0b0e1c;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  #stage {
+    position: relative;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background:
+      radial-gradient(1100px 760px at 14% 16%, rgba(92, 87, 217, 0.34), transparent 62%),
+      radial-gradient(960px 680px at 86% 82%, rgba(56, 189, 248, 0.22), transparent 60%),
+      radial-gradient(780px 540px at 78% 14%, rgba(168, 85, 247, 0.20), transparent 58%),
+      linear-gradient(145deg, #0b0e1c 0%, #131830 52%, #0e1326 100%);
+  }
+
+  /* Subtle Screen-Studio dot grid */
+  #stage::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.065) 1px, transparent 1px);
+    background-size: 28px 28px;
+    pointer-events: none;
+  }
+
+  /* Soft ambient aura behind window */
+  #ambient-glow {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 1580px;
+    height: 920px;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(ellipse at center, rgba(92, 87, 217, 0.24), transparent 70%);
+    filter: blur(42px);
+    pointer-events: none;
+  }
+
+  #camera {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    transform-origin: 0 0;
+    will-change: transform, opacity;
+  }
+
+  /* macOS Chrome Window */
+  .chrome-window {
+    position: absolute;
+    left: 190px;
+    top: 80px;
+    width: 1540px;
+    height: 920px;
+    border-radius: 18px;
+    background: #ffffff;
+    box-shadow:
+      0 42px 110px rgba(4, 6, 18, 0.62),
+      0 12px 32px rgba(8, 12, 30, 0.42),
+      0 0 0 1px rgba(255, 255, 255, 0.14);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Chrome Tab Strip */
+  .chrome-tabs {
+    height: 44px;
+    background: #dfe3eb;
+    display: flex;
+    align-items: flex-end;
+    padding: 0 16px;
+    gap: 12px;
+    border-bottom: 1px solid #cfd5e1;
+    flex-shrink: 0;
+  }
+
+  .traffic-lights {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    margin-right: 8px;
+  }
+
+  .tl {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+  }
+  .tl-red { background: #ff5f57; border: 0.5px solid #e0443e; }
+  .tl-yellow { background: #febc2e; border: 0.5px solid #d89e24; }
+  .tl-green { background: #28c840; border: 0.5px solid #1aab29; }
+
+  .chrome-tab {
+    height: 34px;
+    min-width: 230px;
+    background: #ffffff;
+    border-radius: 10px 10px 0 0;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #20263a;
+    box-shadow: 0 -1px 4px rgba(15, 23, 42, 0.05);
+  }
+
+  .chrome-tab-inactive {
+    height: 34px;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: #556078;
+  }
+
+  .tab-favicon {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 800;
+    color: #fff;
+    flex-shrink: 0;
+  }
+
+  /* Chrome Omnibox Toolbar */
+  .chrome-toolbar {
+    height: 46px;
+    background: #ffffff;
+    border-bottom: 1px solid #e5e8f0;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  .nav-arrows {
+    display: flex;
+    gap: 10px;
+    color: #6b768f;
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .omnibox {
+    flex: 1;
+    height: 30px;
+    background: #f1f4f9;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    gap: 8px;
+    font-size: 13px;
+    color: #36405a;
+  }
+
+  .omnibox-lock {
+    color: #16a34a;
+    font-size: 12px;
+  }
+
+  .omnibox-url {
+    font-weight: 500;
+    color: #263149;
+  }
+
+  .omnibox-url span {
+    color: #717d96;
+  }
+
+  .ext-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .ext-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 30px;
+    padding: 0 11px;
+    border-radius: 999px;
+    background: #efefff;
+    border: 1px solid #d4d3fb;
+    color: #4540b8;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .ext-pill-icon {
+    width: 17px;
+    height: 17px;
+    color: #5c57d9;
+    display: inline-flex;
+  }
+
+  .ext-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #14977a;
+  }
+
+  .viewport {
+    position: relative;
+    flex: 1;
+    overflow: hidden;
+    background: #f4f2ee;
+  }
+
+  /* ==================== SCENE 1 & 2: LINKEDIN FEED ==================== */
+  #scene-social {
+    position: absolute;
+    inset: 0;
+    background: #f4f2ee;
+  }
+
+  .li-nav {
+    height: 54px;
+    background: #ffffff;
+    border-bottom: 1px solid #e2dfd9;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 210px;
+  }
+
+  .li-nav-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .li-logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 6px;
+    background: #0a66c2;
+    color: #fff;
+    font-weight: 800;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    letter-spacing: -0.04em;
+  }
+
+  .li-search {
+    width: 260px;
+    height: 34px;
+    border-radius: 6px;
+    background: #edf3f8;
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    font-size: 13px;
+    color: #5e6b7c;
+  }
+
+  .li-nav-links {
+    display: flex;
+    gap: 28px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #666666;
+  }
+
+  .li-nav-links span.active {
+    color: #191919;
+    border-bottom: 2px solid #191919;
+    padding-bottom: 4px;
+  }
+
+  .li-feed-layout {
+    position: relative;
+    width: 100%;
+    height: 776px;
+  }
+
+  /* Left-shifted slightly so Comment Vibe tooltip card fits cleanly to its right! */
+  .li-post-card {
+    position: absolute;
+    left: 255px;
+    top: 34px;
+    width: 710px;
+    background: #ffffff;
+    border: 1px solid #e0ddd6;
+    border-radius: 12px;
+    padding: 20px 22px 22px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+  }
+
+  .post-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 750;
+    font-size: 17px;
+    color: #fff;
+    flex-shrink: 0;
+  }
+
+  .avatar-elena {
+    background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+  }
+
+  .avatar-user {
+    width: 40px;
+    height: 40px;
+    font-size: 14px;
+    background: linear-gradient(135deg, #1e293b, #475569);
+  }
+
+  .post-author-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .post-author-name {
+    font-size: 15.5px;
+    font-weight: 700;
+    color: #191919;
+  }
+
+  .post-author-sub {
+    font-size: 12.5px;
+    color: #666666;
+  }
+
+  .post-body {
+    font-size: 15px;
+    line-height: 1.52;
+    color: #1f2328;
+    margin-bottom: 16px;
+  }
+
+  .post-stats {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 11px;
+    border-bottom: 1px solid #ebe8e2;
+    font-size: 12.5px;
+    color: #666666;
+  }
+
+  .post-reactions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .rx-dots {
+    display: inline-flex;
+  }
+
+  .rx-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 1.5px solid #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    margin-right: -4px;
+  }
+
+  .post-action-bar {
+    display: flex;
+    justify-content: space-around;
+    padding: 9px 0 14px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #5e5e5e;
+  }
+
+  .composer-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    margin-top: 2px;
+  }
+
+  .composer-wrap {
+    position: relative;
+    flex: 1;
+  }
+
+  .composer-box {
+    position: relative;
+    min-height: 108px;
+    border-radius: 16px;
+    border: 1.5px solid #0a66c2;
+    background: #ffffff;
+    padding: 14px 16px 46px;
+    font-size: 15.5px;
+    line-height: 1.48;
+    color: #191919;
+    box-shadow: 0 0 0 3px rgba(10, 102, 194, 0.10);
+  }
+
+  .composer-box.swapped-flash {
+    border-color: #14977a;
+    background: #f4fcf9;
+    box-shadow: 0 0 0 4px rgba(20, 151, 122, 0.14);
+  }
+
+  .composer-placeholder {
+    color: #8c95a6;
+  }
+
+  .typing-caret {
+    display: inline-block;
+    width: 2px;
+    height: 1.12em;
+    background: #0a66c2;
+    vertical-align: -2px;
+    margin-left: 1px;
+  }
+
+  .composer-bottom-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 10px;
+  }
+
+  .composer-icons {
+    display: flex;
+    gap: 12px;
+    color: #6b7280;
+    font-size: 14px;
+  }
+
+  .post-btn {
+    background: #0a66c2;
+    color: #ffffff;
+    border-radius: 999px;
+    padding: 7px 18px;
+    font-size: 13.5px;
+    font-weight: 700;
+  }
+
+  /* Subtle LinkedIn right-rail sidebar during Scene 1 */
+  .li-right-rail {
+    position: absolute;
+    left: 992px;
+    top: 34px;
+    width: 292px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .li-rail-card {
+    background: #ffffff;
+    border: 1px solid #e0ddd6;
+    border-radius: 12px;
+    padding: 16px 18px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+  }
+
+  .li-rail-title {
+    font-size: 14px;
+    font-weight: 750;
+    color: #191919;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .li-rail-item {
+    padding: 7px 0;
+    border-top: 1px solid #f0ede6;
+  }
+
+  .li-rail-item:first-of-type {
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  .li-rail-item strong {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 650;
+    color: #262626;
+  }
+
+  .li-rail-item span {
+    font-size: 11px;
+    color: #71717a;
+  }
+
+  .li-rail-cv {
+    background: linear-gradient(135deg, #f6f6fe 0%, #ffffff 100%);
+    border: 1px solid #dcdafb;
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+
+  .li-rail-cv-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #14977a;
+    box-shadow: 0 0 0 4px #d4f4ea;
+    flex-shrink: 0;
+  }
+
+  .li-rail-cv strong {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 750;
+    color: #263149;
+  }
+
+  .li-rail-cv span {
+    display: block;
+    font-size: 11px;
+    color: #5c57d9;
+    font-weight: 600;
+  }
+
+  /* Existing comment underneath to ground the UI */
+  .existing-comment {
+    margin-top: 18px;
+    display: flex;
+    gap: 10px;
+    opacity: 0.72;
+  }
+
+  .existing-comment-bubble {
+    flex: 1;
+    background: #f5f5f4;
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: #333;
+  }
+
+  .existing-comment-bubble strong {
+    display: block;
+    font-size: 13px;
+    margin-bottom: 2px;
+  }
+
+  /* ==================== REAL COMMENT VIBE WIDGET (from content.css) ==================== */
+  .cv-badge {
+    position: absolute;
+    right: 12px;
+    bottom: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    white-space: nowrap;
+    box-shadow: 0 5px 16px rgba(30, 39, 66, 0.16);
+    transform-origin: center center;
+  }
+
+  .cv-badge--analyzing {
+    background: #f4f6fa;
+    border: 1px solid #e1e5ed;
+    color: #566178;
+  }
+
+  .cv-badge--warning {
+    background: linear-gradient(180deg, #fff6e6 0%, #fff0ee 100%);
+    border: 1px solid #f0b9aa;
+    color: #9f3a27;
+  }
+
+  .cv-badge--positive {
+    background: #eaf9f4;
+    border: 1px solid #bfeade;
+    color: #08755e;
+  }
+
+  .cv-spinner {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    border: 2px solid currentColor;
+    border-top-color: transparent;
+    display: inline-block;
+  }
+
+  /* Comment Vibe Inline Card (.cv-tooltip) */
+  .cv-tooltip {
+    position: absolute;
+    left: 985px;
+    top: 118px;
+    width: 392px;
+    background: #ffffff;
+    border: 1px solid #dfe4ee;
+    border-radius: 16px;
+    box-shadow:
+      0 22px 54px rgba(24, 32, 58, 0.24),
+      0 4px 14px rgba(24, 32, 58, 0.08);
+    padding: 16px;
+    color: #263149;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.45;
+    transform-origin: left center;
+  }
+
+  .cv-tooltip-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .cv-tooltip-signal {
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    background: #fff0ee;
+    border: 1px solid #f3d0cc;
+  }
+
+  .cv-tooltip.is-positive .cv-tooltip-signal {
+    background: #eaf9f4;
+    border-color: #bfeade;
+    color: #08755e;
+    font-weight: 800;
+  }
+
+  .cv-tooltip-title-group {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .cv-tooltip-kicker {
+    color: #758099;
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .cv-tooltip-title {
+    color: #263149;
+    font-size: 15px;
+    font-weight: 750;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+    margin-top: 2px;
+  }
+
+  .cv-tooltip-controls {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .cv-tooltip-icon {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    color: #71809b;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+  }
+
+  .cv-tooltip-reason {
+    color: #536078;
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+
+  .cv-tooltip-rewrite {
+    border-top: 1px solid #e8eaf0;
+    margin-top: 12px;
+    padding-top: 12px;
+  }
+
+  .cv-tooltip-rewrite-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #64708a;
+    font-size: 10.5px;
+    font-weight: 750;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 6px;
+  }
+
+  .cv-stream-pill {
+    font-size: 10px;
+    font-weight: 700;
+    color: #5c57d9;
+    background: #efefff;
+    padding: 2px 7px;
+    border-radius: 999px;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  .cv-tooltip-draft-text {
+    background: #f6f6fe;
+    border: 1px solid #e3e3f8;
+    border-radius: 9px;
+    color: #4a5572;
+    font-size: 12.5px;
+    line-height: 1.48;
+    padding: 9px 11px;
+    margin-bottom: 10px;
+    opacity: 0.78;
+  }
+
+  .cv-tooltip-rewrite-text {
+    background: #f6f6fe;
+    border: 1.5px solid #d2d0f7;
+    border-radius: 9px;
+    color: #202842;
+    font-size: 13px;
+    font-weight: 550;
+    line-height: 1.5;
+    padding: 10px 11px;
+    margin-bottom: 10px;
+    min-height: 58px;
+  }
+
+  .cv-tooltip-rewrite-text.is-applied {
+    background: #eaf9f4;
+    border-color: #bfeade;
+    color: #085d4b;
+  }
+
+  .cv-stream-caret {
+    display: inline-block;
+    width: 2px;
+    height: 1em;
+    background: #5c57d9;
+    vertical-align: -2px;
+    margin-left: 2px;
+  }
+
+  .cv-tooltip-actions {
+    display: flex;
+    gap: 7px;
+  }
+
+  .cv-tooltip-apply {
+    background: #5c57d9;
+    color: #ffffff;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 750;
+    padding: 8px 13px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 3px 10px rgba(92, 87, 217, 0.28);
+  }
+
+  .cv-tooltip-apply.is-pressed {
+    background: #4540b8;
+    transform: scale(0.95);
+  }
+
+  .cv-tooltip-apply.is-done {
+    background: #08755e;
+    box-shadow: 0 3px 10px rgba(8, 117, 94, 0.25);
+  }
+
+  .cv-tooltip-copy {
+    border: 1px solid #d8dce6;
+    background: #ffffff;
+    color: #536078;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 8px 11px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .cv-tooltip-tools {
+    border-top: 1px solid #e8eaf0;
+    margin-top: 12px;
+    padding-top: 11px;
+  }
+
+  .cv-tooltip-tools-label {
+    display: block;
+    color: #64708a;
+    font-size: 10.5px;
+    font-weight: 750;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 7px;
+  }
+
+  .cv-tooltip-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .cv-tooltip-chip {
+    background: #ffffff;
+    border: 1px solid #d8dce6;
+    border-radius: 999px;
+    color: #536078;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 5px 10px;
+  }
+
+  .cv-tooltip-chip.is-active {
+    background: #5c57d9;
+    border-color: #5c57d9;
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(92, 87, 217, 0.28);
+  }
+
+  .cv-tooltip-footer {
+    border-top: 1px solid #e8eaf0;
+    margin-top: 12px;
+    padding-top: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .cv-tooltip-footer-note {
+    color: #768098;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .cv-tooltip-mute {
+    color: #6f7890;
+    font-size: 11px;
+    font-weight: 650;
+  }
+
+  /* ==================== SCENE 3: PLATFORM SWITCHER & ON-DEVICE BADGES ==================== */
+  #scene-platforms {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, #f8f9fc 0%, #eff2f8 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 28px 64px;
+    gap: 24px;
+  }
+
+  .switcher-bar {
+    width: 100%;
+    max-width: 1360px;
+    height: 76px;
+    background: #ffffff;
+    border: 1px solid #e1e5f0;
+    border-radius: 16px;
+    padding: 0 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 8px 26px rgba(24, 32, 58, 0.06);
+  }
+
+  .switcher-brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+
+  .switcher-logo {
+    width: 34px;
+    height: 34px;
+    color: #5c57d9;
+  }
+
+  .switcher-brand-text strong {
+    display: block;
+    font-size: 16px;
+    font-weight: 780;
+    color: #1e2538;
+    letter-spacing: -0.02em;
+  }
+
+  .switcher-brand-text span {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #08755e;
+  }
+
+  .platform-pills {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #f2f4fa;
+    padding: 6px;
+    border-radius: 13px;
+    border: 1px solid #e3e7f2;
+  }
+
+  .plat-pill {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 18px;
+    border-radius: 9px;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #4f5a73;
+    background: transparent;
+  }
+
+  .plat-pill.is-active {
+    background: #ffffff;
+    color: #1e2538;
+    box-shadow: 0 3px 10px rgba(24, 32, 58, 0.10);
+  }
+
+  .plat-icon {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 800;
+    color: #fff;
+  }
+
+  .pi-li { background: #0a66c2; }
+  .pi-x { background: #0f1419; }
+  .pi-yt { background: #ff0033; }
+  .pi-rd { background: #ff4500; }
+
+  .switcher-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: #eaf9f4;
+    border: 1px solid #bfeade;
+    color: #08755e;
+    padding: 7px 13px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+
+  /* Active Platform Spotlight + Side Cards */
+  .platform-stage {
+    width: 100%;
+    max-width: 1360px;
+    height: 454px;
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    gap: 24px;
+  }
+
+  .platform-spotlight {
+    background: #ffffff;
+    border: 1px solid #dfe4ef;
+    border-radius: 18px;
+    padding: 28px 30px;
+    box-shadow: 0 14px 36px rgba(24, 32, 58, 0.08);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .spot-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .spot-context {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .spot-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 16px;
+    color: #fff;
+  }
+
+  .spot-title {
+    font-size: 17px;
+    font-weight: 750;
+    color: #1e2538;
+  }
+
+  .spot-sub {
+    font-size: 13px;
+    color: #64708a;
+  }
+
+  .spot-host-tag {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    color: #5c57d9;
+    background: #efefff;
+    padding: 5px 11px;
+    border-radius: 999px;
+  }
+
+  .spot-composer {
+    position: relative;
+    background: #f9fafd;
+    border: 2px solid #5c57d9;
+    border-radius: 16px;
+    padding: 20px 22px 62px;
+    font-size: 18px;
+    line-height: 1.52;
+    color: #1e2538;
+    font-weight: 500;
+    box-shadow: 0 0 0 4px rgba(92, 87, 217, 0.09);
+  }
+
+  .spot-badge {
+    position: absolute;
+    right: 16px;
+    bottom: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 750;
+    background: #eaf9f4;
+    border: 1px solid #bfeade;
+    color: #08755e;
+    box-shadow: 0 4px 12px rgba(8, 117, 94, 0.14);
+  }
+
+  .spot-chips-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .spot-chips {
+    display: flex;
+    gap: 8px;
+  }
+
+  .spot-chip {
+    padding: 6px 13px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    border: 1px solid #d8dce8;
+    color: #525d76;
+    background: #fff;
+  }
+
+  .spot-chip.is-active {
+    background: #5c57d9;
+    border-color: #5c57d9;
+    color: #fff;
+  }
+
+  .spot-post-cta {
+    padding: 8px 20px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 750;
+    color: #fff;
+    background: #1e2538;
+  }
+
+  /* Right column: Mini previews of all 4 platforms active */
+  .platform-mini-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .mini-plat-card {
+    flex: 1;
+    background: #ffffff;
+    border: 1px solid #e1e5f0;
+    border-radius: 14px;
+    padding: 13px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 4px 14px rgba(24, 32, 58, 0.04);
+  }
+
+  .mini-plat-card.is-highlighted {
+    border-color: #5c57d9;
+    background: #fafaff;
+    box-shadow: 0 6px 18px rgba(92, 87, 217, 0.13);
+  }
+
+  .mini-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .mini-copy strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 750;
+    color: #1e2538;
+  }
+
+  .mini-copy span {
+    display: block;
+    font-size: 12px;
+    color: #64708a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 245px;
+  }
+
+  .mini-pill {
+    flex-shrink: 0;
+    font-size: 11.5px;
+    font-weight: 750;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: #eaf9f4;
+    border: 1px solid #bfeade;
+    color: #08755e;
+  }
+
+  /* Trust / Capability Badges Row */
+  .trust-badges-row {
+    width: 100%;
+    max-width: 1360px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  .trust-badge-card {
+    background: #ffffff;
+    border: 1px solid #dfe4ef;
+    border-radius: 16px;
+    padding: 18px 22px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 8px 24px rgba(24, 32, 58, 0.06);
+  }
+
+  .trust-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+
+  .ti-purple { background: #efefff; border: 1px solid #d7d6fb; color: #5c57d9; }
+  .ti-mint   { background: #eaf9f4; border: 1px solid #bfeade; color: #08755e; }
+  .ti-gold   { background: #fff8e3; border: 1px solid #f0dfae; color: #9a6b06; }
+
+  .trust-copy strong {
+    display: block;
+    font-size: 17px;
+    font-weight: 800;
+    color: #1e2538;
+    letter-spacing: -0.02em;
+  }
+
+  .trust-copy span {
+    display: block;
+    font-size: 13px;
+    color: #64708a;
+    margin-top: 2px;
+  }
+
+  /* ==================== SCENE 4: OUTRO SLAM ==================== */
+  #scene-outro {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 60px;
+    pointer-events: none;
+  }
+
+  .outro-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    transform-origin: center center;
+  }
+
+  .outro-mark {
+    width: 112px;
+    height: 112px;
+    border-radius: 28px;
+    background: linear-gradient(145deg, #6c67f0 0%, #4b46c4 100%);
+    box-shadow:
+      0 24px 60px rgba(92, 87, 217, 0.48),
+      inset 0 1px 1px rgba(255, 255, 255, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+  }
+
+  .outro-mark svg {
+    width: 66px;
+    height: 66px;
+  }
+
+  .outro-title {
+    font-size: 92px;
+    font-weight: 850;
+    letter-spacing: -0.04em;
+    line-height: 1.02;
+    color: #ffffff;
+    text-shadow: 0 10px 36px rgba(0, 0, 0, 0.35);
+  }
+
+  .outro-sub {
+    font-size: 32px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: #d7def7;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .outro-url {
+    color: #ffffff;
+    background: rgba(92, 87, 217, 0.32);
+    border: 1px solid rgba(165, 162, 255, 0.45);
+    padding: 6px 18px;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 26px;
+    font-weight: 650;
+  }
+
+  .outro-pills {
+    display: flex;
+    gap: 14px;
+    margin-top: 8px;
+  }
+
+  .outro-pill {
+    padding: 10px 20px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #e2e8f0;
+    font-size: 18px;
+    font-weight: 650;
+  }
+
+  /* ==================== SCREEN-STUDIO CURSOR & CLICK RIPPLE ==================== */
+  #cursor {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 34px;
+    height: 34px;
+    pointer-events: none;
+    z-index: 9999;
+    filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.38));
+    transform-origin: 4px 3px;
+  }
+
+  #click-ripple {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    border: 3px solid rgba(92, 87, 217, 0.9);
+    background: rgba(92, 87, 217, 0.22);
+    pointer-events: none;
+    z-index: 9998;
+    opacity: 0;
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="ambient-glow"></div>
+
+  <div id="camera">
+    <div class="chrome-window" id="chrome-window">
+      <!-- Chrome Tab Bar -->
+      <div class="chrome-tabs">
+        <div class="traffic-lights">
+          <span class="tl tl-red"></span>
+          <span class="tl tl-yellow"></span>
+          <span class="tl tl-green"></span>
+        </div>
+        <div class="chrome-tab" id="chrome-active-tab">
+          <span class="tab-favicon pi-li" id="tab-favicon">in</span>
+          <span id="tab-title">LinkedIn Feed — Elena Vance</span>
+        </div>
+        <div class="chrome-tab-inactive">
+          <span class="tab-favicon" style="background:#5c57d9;">CV</span>
+          <span>Comment Vibe · On-Device</span>
+        </div>
+      </div>
+
+      <!-- Chrome Toolbar -->
+      <div class="chrome-toolbar">
+        <div class="nav-arrows">
+          <span>‹</span>
+          <span>›</span>
+          <span>↻</span>
+        </div>
+        <div class="omnibox">
+          <span class="omnibox-lock">🔒</span>
+          <div class="omnibox-url" id="omnibox-url">linkedin.com<span>/feed/update/urn:li:activity:729104</span></div>
+        </div>
+        <div class="ext-actions">
+          <div class="ext-pill">
+            <span class="ext-pill-icon">
+              <svg viewBox="0 0 40 40" fill="none"><path d="M8 9.5C8 6.46 10.46 4 13.5 4h13C29.54 4 32 6.46 32 9.5v10c0 3.04-2.46 5.5-5.5 5.5H19l-6.6 7.2c-.76.83-2.15.29-2.15-.84V25.1A5.5 5.5 0 0 1 8 20.5v-11Z" fill="currentColor"/><path d="M14 14h12M14 18.5h8" stroke="white" stroke-width="2.2" stroke-linecap="round"/></svg>
+            </span>
+            <span>Comment Vibe</span>
+            <span class="ext-dot"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Browser Viewport -->
+      <div class="viewport">
+        <!-- SCENE 1 & 2: LinkedIn Post & Comment Vibe Inline Widget -->
+        <div id="scene-social">
+          <div class="li-nav">
+            <div class="li-nav-left">
+              <div class="li-logo">in</div>
+              <div class="li-search">Search</div>
+            </div>
+            <div class="li-nav-links">
+              <span class="active">Home</span>
+              <span>My Network</span>
+              <span>Jobs</span>
+              <span>Messaging</span>
+              <span>Notifications</span>
+            </div>
+          </div>
+
+          <div class="li-feed-layout">
+            <article class="li-post-card">
+              <div class="post-header">
+                <div class="avatar avatar-elena">EV</div>
+                <div class="post-author-meta">
+                  <div class="post-author-name">Elena Vance</div>
+                  <div class="post-author-sub">Staff Systems Engineer · Cloud Platform · 2h · 🌐</div>
+                </div>
+              </div>
+              <div class="post-body">
+                Hot take on state sync: moving validation checks into the client edge cache cut our p95 write latency by 44% without touching the primary database schema. Full architecture notes in the docs.
+              </div>
+              <div class="post-stats">
+                <div class="post-reactions">
+                  <span class="rx-dots">
+                    <span class="rx-dot" style="background:#378fe9;">👍</span>
+                    <span class="rx-dot" style="background:#df704d;">💡</span>
+                    <span class="rx-dot" style="background:#6dae4f;">👏</span>
+                  </span>
+                  <span>148</span>
+                </div>
+                <div>24 comments · 11 reposts</div>
+              </div>
+              <div class="post-action-bar">
+                <span>👍 Like</span>
+                <span>💬 Comment</span>
+                <span>🔁 Repost</span>
+                <span>✈ Send</span>
+              </div>
+
+              <div class="composer-row">
+                <div class="avatar avatar-user">MD</div>
+                <div class="composer-wrap">
+                  <div class="composer-box" id="composer-box">
+                    <span id="composer-text"></span><span class="typing-caret" id="composer-caret"></span>
+                    <div class="cv-badge cv-badge--analyzing" id="cv-badge" style="display:none;"></div>
+                  </div>
+                  <div class="composer-bottom-bar">
+                    <div class="composer-icons">
+                      <span>☺</span>
+                      <span>🖼</span>
+                    </div>
+                    <div class="post-btn">Comment</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="existing-comment">
+                <div class="avatar" style="width:36px;height:36px;font-size:12px;background:#64748b;">AK</div>
+                <div class="existing-comment-bubble">
+                  <strong>Alex Kim · Principal Architect</strong>
+                  Great breakdown — did you keep idempotency keys on the edge retry path?
+                </div>
+              </div>
+            </article>
+
+            <!-- Subtle LinkedIn Right Rail (fades out when Comment Vibe card opens) -->
+            <aside class="li-right-rail" id="li-right-rail">
+              <div class="li-rail-cv">
+                <span class="li-rail-cv-dot"></span>
+                <div>
+                  <strong>Comment Vibe Active</strong>
+                  <span>On-device tone check · Chrome AI</span>
+                </div>
+              </div>
+              <div class="li-rail-card">
+                <div class="li-rail-title">
+                  <span>LinkedIn News</span>
+                  <span style="font-size:11px;color:#71717a;">ⓘ</span>
+                </div>
+                <div class="li-rail-item">
+                  <strong>Browser AI hits zero-latency milestone</strong>
+                  <span>2h ago · 4,812 readers</span>
+                </div>
+                <div class="li-rail-item">
+                  <strong>Edge caching patterns in 2026</strong>
+                  <span>5h ago · 3,190 readers</span>
+                </div>
+                <div class="li-rail-item">
+                  <strong>Why local-first tools win trust</strong>
+                  <span>1d ago · 6,420 readers</span>
+                </div>
+              </div>
+            </aside>
+
+            <!-- Comment Vibe Floating Tooltip Card -->
+            <div class="cv-tooltip" id="cv-tooltip" style="display:none;">
+              <div class="cv-tooltip-header">
+                <span class="cv-tooltip-signal" id="cv-signal">⚠</span>
+                <div class="cv-tooltip-title-group">
+                  <span class="cv-tooltip-kicker">Comment tone</span>
+                  <span class="cv-tooltip-title" id="cv-title">Sounds harsh</span>
+                </div>
+                <div class="cv-tooltip-controls">
+                  <span class="cv-tooltip-icon">↻</span>
+                  <span class="cv-tooltip-icon">✕</span>
+                </div>
+              </div>
+
+              <div class="cv-tooltip-reason" id="cv-reason">
+                Dismissive phrasing can sound confrontational instead of clarifying your point.
+              </div>
+
+              <div class="cv-tooltip-rewrite">
+                <span class="cv-tooltip-rewrite-label">Your draft</span>
+                <div class="cv-tooltip-draft-text" id="cv-draft-preview">
+                  This take makes zero sense, did you even read the docs?
+                </div>
+
+                <span class="cv-tooltip-rewrite-label">
+                  <span>Suggested rewrite</span>
+                  <span class="cv-stream-pill" id="cv-stream-pill" style="display:none;">Friendlier · On-Device</span>
+                </span>
+                <div class="cv-tooltip-rewrite-text" id="cv-rewrite-text"></div>
+
+                <div class="cv-tooltip-actions">
+                  <span class="cv-tooltip-apply" id="btn-apply">Use this rewrite</span>
+                  <span class="cv-tooltip-copy">Keep mine</span>
+                  <span class="cv-tooltip-copy">Copy</span>
+                </div>
+              </div>
+
+              <div class="cv-tooltip-tools">
+                <span class="cv-tooltip-tools-label">Improve this text</span>
+                <div class="cv-tooltip-chips">
+                  <span class="cv-tooltip-chip">Fix grammar</span>
+                  <span class="cv-tooltip-chip">More professional</span>
+                  <span class="cv-tooltip-chip" id="chip-friendlier">Friendlier</span>
+                  <span class="cv-tooltip-chip">Shorter</span>
+                  <span class="cv-tooltip-chip">Clearer</span>
+                </div>
+              </div>
+
+              <div class="cv-tooltip-footer">
+                <span class="cv-tooltip-footer-note">Private, on-device guidance</span>
+                <span class="cv-tooltip-mute">Hide on this site</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SCENE 3: PLATFORM SWITCHER & ON-DEVICE AI BADGES -->
+        <div id="scene-platforms" style="display:none;">
+          <div class="switcher-bar">
+            <div class="switcher-brand">
+              <div class="switcher-logo">
+                <svg viewBox="0 0 40 40" fill="none"><path d="M8 9.5C8 6.46 10.46 4 13.5 4h13C29.54 4 32 6.46 32 9.5v10c0 3.04-2.46 5.5-5.5 5.5H19l-6.6 7.2c-.76.83-2.15.29-2.15-.84V25.1A5.5 5.5 0 0 1 8 20.5v-11Z" fill="currentColor"/><path d="M14 14h12M14 18.5h8" stroke="white" stroke-width="2.2" stroke-linecap="round"/></svg>
+              </div>
+              <div class="switcher-brand-text">
+                <strong>Comment Vibe</strong>
+                <span>Active across social platforms</span>
+              </div>
+            </div>
+
+            <div class="platform-pills">
+              <div class="plat-pill" id="pill-linkedin"><span class="plat-icon pi-li">in</span> LinkedIn</div>
+              <div class="plat-pill" id="pill-x"><span class="plat-icon pi-x">𝕏</span> X</div>
+              <div class="plat-pill" id="pill-youtube"><span class="plat-icon pi-yt">▶</span> YouTube</div>
+              <div class="plat-pill" id="pill-reddit"><span class="plat-icon pi-rd">r/</span> Reddit</div>
+            </div>
+
+            <div class="switcher-status">
+              <span class="ext-dot"></span>
+              <span>Gemini Nano Ready</span>
+            </div>
+          </div>
+
+          <div class="platform-stage">
+            <div class="platform-spotlight">
+              <div class="spot-top">
+                <div class="spot-context">
+                  <div class="spot-avatar" id="spot-avatar" style="background:#0f1419;">𝕏</div>
+                  <div>
+                    <div class="spot-title" id="spot-title">Replying on X</div>
+                    <div class="spot-sub" id="spot-sub">@alex_builds · 4m ago</div>
+                  </div>
+                </div>
+                <div class="spot-host-tag" id="spot-host">x.com/compose/post</div>
+              </div>
+
+              <div class="spot-composer" id="spot-composer">
+                <span id="spot-text">Interesting angle — the docs actually point to a slightly different approach here.</span>
+                <div class="spot-badge" id="spot-badge">✓ Constructive</div>
+              </div>
+
+              <div class="spot-chips-row">
+                <div class="spot-chips">
+                  <span class="spot-chip is-active" id="spot-chip-active">Friendlier</span>
+                  <span class="spot-chip">More professional</span>
+                  <span class="spot-chip">Clearer</span>
+                  <span class="spot-chip">Shorter</span>
+                </div>
+                <div class="spot-post-cta" id="spot-cta">Reply</div>
+              </div>
+            </div>
+
+            <div class="platform-mini-stack">
+              <div class="mini-plat-card" id="mini-linkedin">
+                <div class="mini-left">
+                  <span class="plat-icon pi-li" style="width:30px;height:30px;border-radius:8px;font-size:13px;">in</span>
+                  <div class="mini-copy">
+                    <strong>LinkedIn</strong>
+                    <span>Interesting angle — the docs actually point…</span>
+                  </div>
+                </div>
+                <span class="mini-pill">✓ Constructive</span>
+              </div>
+
+              <div class="mini-plat-card" id="mini-x">
+                <div class="mini-left">
+                  <span class="plat-icon pi-x" style="width:30px;height:30px;border-radius:8px;font-size:13px;">𝕏</span>
+                  <div class="mini-copy">
+                    <strong>X</strong>
+                    <span>Have you benchmarked cold starts on edge?</span>
+                  </div>
+                </div>
+                <span class="mini-pill">✓ Constructive</span>
+              </div>
+
+              <div class="mini-plat-card" id="mini-youtube">
+                <div class="mini-left">
+                  <span class="plat-icon pi-yt" style="width:30px;height:30px;border-radius:8px;font-size:12px;">▶</span>
+                  <div class="mini-copy">
+                    <strong>YouTube</strong>
+                    <span>Pinning the docs link at 04:12 would help!</span>
+                  </div>
+                </div>
+                <span class="mini-pill">✓ Positive</span>
+              </div>
+
+              <div class="mini-plat-card" id="mini-reddit">
+                <div class="mini-left">
+                  <span class="plat-icon pi-rd" style="width:30px;height:30px;border-radius:8px;font-size:12px;">r/</span>
+                  <div class="mini-copy">
+                    <strong>Reddit</strong>
+                    <span>Solid write-up — one Safari edge case to note.</span>
+                  </div>
+                </div>
+                <span class="mini-pill">✓ Constructive</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="trust-badges-row">
+            <div class="trust-badge-card">
+              <div class="trust-icon ti-purple">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+              </div>
+              <div class="trust-copy">
+                <strong>On-Device Chrome AI</strong>
+                <span>Runs locally via Gemini Nano Prompt API</span>
+              </div>
+            </div>
+            <div class="trust-badge-card">
+              <div class="trust-icon ti-mint">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+              </div>
+              <div class="trust-copy">
+                <strong>Works Offline</strong>
+                <span>Instant tone checks with zero cloud roundtrips</span>
+              </div>
+            </div>
+            <div class="trust-badge-card">
+              <div class="trust-icon ti-gold">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9L12 2.5z"/></svg>
+              </div>
+              <div class="trust-copy">
+                <strong>Zero Tracking · ★ 5.0</strong>
+                <span>Your drafts never leave your browser</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 4: OUTRO SLAM -->
+  <div id="scene-outro" style="display:none;">
+    <div class="outro-card" id="outro-card">
+      <div class="outro-mark">
+        <svg viewBox="0 0 40 40" fill="none"><path d="M8 9.5C8 6.46 10.46 4 13.5 4h13C29.54 4 32 6.46 32 9.5v10c0 3.04-2.46 5.5-5.5 5.5H19l-6.6 7.2c-.76.83-2.15.29-2.15-.84V25.1A5.5 5.5 0 0 1 8 20.5v-11Z" fill="currentColor"/><path d="M14 14h12M14 18.5h8" stroke="#5c57d9" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </div>
+      <div class="outro-title">Comment Vibe</div>
+      <div class="outro-sub">
+        <span>Private AI Comment Rewriter</span>
+        <span>·</span>
+        <span class="outro-url">dzienko.dev/projects.html</span>
+      </div>
+      <div class="outro-pills">
+        <span class="outro-pill">On-Device Chrome AI</span>
+        <span class="outro-pill">Works Offline</span>
+        <span class="outro-pill">Zero Tracking · ★ 5.0</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screen-Studio Cursor & Click Ripple -->
+  <div id="click-ripple"></div>
+  <svg id="cursor" viewBox="0 0 28 28" fill="none">
+    <path d="M5 3L22 14.5L13.8 16.2L10.2 24L5 3Z" fill="#111827" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round"/>
+  </svg>
+</div>
+
+<script>
+(() => {
+  const DRAFT = "This take makes zero sense, did you even read the docs?";
+  const INITIAL_REWRITE = "I disagree with this take — have you seen the section in the docs?";
+  const FRIENDLIER_REWRITE = "Interesting angle — the docs actually point to a slightly different approach here.";
+
+  const PLATFORMS = {
+    linkedin: {
+      tabFavBg: "#0a66c2",
+      tabFavText: "in",
+      tabTitle: "LinkedIn Feed — Elena Vance",
+      url: "linkedin.com",
+      urlPath: "/feed/update/urn:li:activity:729104",
+      avatarBg: "#0a66c2",
+      avatarText: "in",
+      spotTitle: "Commenting on LinkedIn",
+      spotSub: "Elena Vance · Staff Systems Engineer · 2h",
+      spotHost: "linkedin.com/feed",
+      text: "Interesting angle — the docs actually point to a slightly different approach here.",
+      badge: "✓ Constructive",
+      cta: "Comment",
+      chip: "Friendlier",
+    },
+    x: {
+      tabFavBg: "#0f1419",
+      tabFavText: "𝕏",
+      tabTitle: "Post / X",
+      url: "x.com",
+      urlPath: "/alex_builds/status/1892410",
+      avatarBg: "#0f1419",
+      avatarText: "𝕏",
+      spotTitle: "Replying on X",
+      spotSub: "@alex_builds · 4m ago",
+      spotHost: "x.com/compose/post",
+      text: "Great point on edge caching — have you benchmarked cold starts on regional POPs?",
+      badge: "✓ Constructive",
+      cta: "Reply",
+      chip: "Friendlier",
+    },
+    youtube: {
+      tabFavBg: "#ff0033",
+      tabFavText: "▶",
+      tabTitle: "YouTube — Architecture Deep Dive",
+      url: "youtube.com",
+      urlPath: "/watch?v=cv_demo_94",
+      avatarBg: "#ff0033",
+      avatarText: "▶",
+      spotTitle: "Commenting on YouTube",
+      spotSub: "CodeCraft Studio · 14K views",
+      spotHost: "youtube.com/watch",
+      text: "Super helpful breakdown! Pinning the docs link at 04:12 would save folks a lot of time.",
+      badge: "✓ Positive",
+      cta: "Comment",
+      chip: "Clearer",
+    },
+    reddit: {
+      tabFavBg: "#ff4500",
+      tabFavText: "r/",
+      tabTitle: "r/webdev — Edge caching patterns",
+      url: "reddit.com",
+      urlPath: "/r/webdev/comments/1k9x2p",
+      avatarBg: "#ff4500",
+      avatarText: "r/",
+      spotTitle: "Replying on Reddit",
+      spotSub: "r/webdev · Posted by u/sys_dev",
+      spotHost: "reddit.com/r/webdev",
+      text: "Solid write-up. One edge case worth flagging is Safari's stricter storage quota in private tabs.",
+      badge: "✓ Constructive",
+      cta: "Comment",
+      chip: "More professional",
+    },
+  };
+
+  const cameraEl = document.getElementById("camera");
+  const sceneSocial = document.getElementById("scene-social");
+  const scenePlatforms = document.getElementById("scene-platforms");
+  const sceneOutro = document.getElementById("scene-outro");
+  const outroCard = document.getElementById("outro-card");
+
+  const tabFavicon = document.getElementById("tab-favicon");
+  const tabTitle = document.getElementById("tab-title");
+  const omniboxUrl = document.getElementById("omnibox-url");
+
+  const composerBox = document.getElementById("composer-box");
+  const composerText = document.getElementById("composer-text");
+  const composerCaret = document.getElementById("composer-caret");
+  const cvBadge = document.getElementById("cv-badge");
+  const cvTooltip = document.getElementById("cv-tooltip");
+  const liRightRail = document.getElementById("li-right-rail");
+  const cvSignal = document.getElementById("cv-signal");
+  const cvTitle = document.getElementById("cv-title");
+  const cvReason = document.getElementById("cv-reason");
+  const cvStreamPill = document.getElementById("cv-stream-pill");
+  const cvRewriteText = document.getElementById("cv-rewrite-text");
+  const btnApply = document.getElementById("btn-apply");
+  const chipFriendlier = document.getElementById("chip-friendlier");
+
+  const pillEls = {
+    linkedin: document.getElementById("pill-linkedin"),
+    x: document.getElementById("pill-x"),
+    youtube: document.getElementById("pill-youtube"),
+    reddit: document.getElementById("pill-reddit"),
+  };
+  const miniEls = {
+    linkedin: document.getElementById("mini-linkedin"),
+    x: document.getElementById("mini-x"),
+    youtube: document.getElementById("mini-youtube"),
+    reddit: document.getElementById("mini-reddit"),
+  };
+  const spotAvatar = document.getElementById("spot-avatar");
+  const spotTitle = document.getElementById("spot-title");
+  const spotSub = document.getElementById("spot-sub");
+  const spotHost = document.getElementById("spot-host");
+  const spotText = document.getElementById("spot-text");
+  const spotBadge = document.getElementById("spot-badge");
+  const spotChipActive = document.getElementById("spot-chip-active");
+  const spotCta = document.getElementById("spot-cta");
+
+  const cursorEl = document.getElementById("cursor");
+  const rippleEl = document.getElementById("click-ripple");
+
+  const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+  const lerp = (a, b, p) => a + (b - a) * p;
+  const easeOutCubic = (p) => 1 - Math.pow(1 - clamp01(p), 3);
+  const easeInOutCubic = (p) => {
+    const x = clamp01(p);
+    return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  };
+  const easeOutBack = (p) => {
+    const x = clamp01(p);
+    const c1 = 1.70158;
+    const c3 = c1 + 1;
+    return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+  };
+
+  function getCamLocalCenter(el) {
+    const camRect = cameraEl.getBoundingClientRect();
+    const scale = camRect.width / 1920 || 1;
+    const r = el.getBoundingClientRect();
+    return {
+      x: (r.left + r.width * 0.5 - camRect.left) / scale,
+      y: (r.top + r.height * 0.5 - camRect.top) / scale,
+    };
+  }
+
+  function applyCamera(scale, cx, cy, opacity = 1) {
+    const tx = 960 - cx * scale;
+    const ty = 540 - cy * scale;
+    cameraEl.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+    cameraEl.style.opacity = opacity.toFixed(3);
+    return { scale, tx, ty };
+  }
+
+  function updateClickEffect(t, clickTimestamps) {
+    let activeDt = null;
+    for (const ct of clickTimestamps) {
+      const dt = t - ct;
+      if (dt >= 0 && dt < 0.42) {
+        activeDt = dt;
+        break;
+      }
+    }
+    return activeDt;
+  }
+
+  function setHeaderContext(platKey) {
+    const p = PLATFORMS[platKey];
+    tabFavicon.style.background = p.tabFavBg;
+    tabFavicon.textContent = p.tabFavText;
+    tabTitle.textContent = p.tabTitle;
+    omniboxUrl.innerHTML = `${p.url}<span>${p.urlPath}</span>`;
+  }
+
+  window.renderAt = function (t) {
+    // 1. Visibility of main scenes
+    const isOutro = t >= 11.8;
+    const isPlatforms = t >= 8.6 && t < 11.8;
+
+    sceneSocial.style.display = t < 8.6 ? "block" : "none";
+    scenePlatforms.style.display = isPlatforms ? "block" : "none";
+    sceneOutro.style.display = isOutro ? "flex" : "none";
+
+    // 2. Scene 1 & 2 state (0.0 .. 8.6s)
+    if (t < 8.6) {
+      setHeaderContext("linkedin");
+
+      // Typing 0.2 .. 2.15s
+      if (t < 7.3) {
+        const typeProg = clamp01((t - 0.2) / 1.95);
+        const charCount = Math.floor(typeProg * DRAFT.length);
+        const typed = DRAFT.slice(0, charCount);
+        if (typed.length === 0) {
+          composerText.innerHTML = '<span class="composer-placeholder">Add a comment…</span>';
+        } else {
+          composerText.textContent = typed;
+        }
+        composerBox.classList.remove("swapped-flash");
+        composerCaret.style.display = Math.floor(t * 2.5) % 2 === 0 || t < 2.2 ? "inline-block" : "none";
+      } else {
+        // Swapped cleanly after Use this rewrite click at t=7.3
+        composerText.textContent = FRIENDLIER_REWRITE;
+        composerCaret.style.display = "none";
+        const flashP = clamp01((t - 7.3) / 0.65);
+        if (flashP < 1) {
+          composerBox.classList.add("swapped-flash");
+        } else {
+          composerBox.classList.remove("swapped-flash");
+        }
+      }
+
+      // Inline Badge state
+      if (t < 2.05) {
+        cvBadge.style.display = "none";
+      } else if (t < 2.32) {
+        cvBadge.style.display = "inline-flex";
+        cvBadge.className = "cv-badge cv-badge--analyzing";
+        cvBadge.innerHTML = '<span class="cv-spinner"></span><span>Checking tone…</span>';
+        const pop = easeOutCubic((t - 2.05) / 0.16);
+        cvBadge.style.transform = `scale(${lerp(0.85, 1, pop).toFixed(3)})`;
+      } else if (t < 7.3) {
+        cvBadge.style.display = "inline-flex";
+        cvBadge.className = "cv-badge cv-badge--warning";
+        cvBadge.textContent = "⚠ Sounds harsh · Check tone";
+        const pop = easeOutBack((t - 2.32) / 0.26);
+        const s = t < 2.65 ? lerp(0.86, 1, pop) : 1;
+        cvBadge.style.transform = `scale(${s.toFixed(3)})`;
+      } else {
+        cvBadge.style.display = "inline-flex";
+        cvBadge.className = "cv-badge cv-badge--positive";
+        cvBadge.textContent = "✓ Constructive";
+        const pop = easeOutBack((t - 7.3) / 0.28);
+        cvBadge.style.transform = `scale(${lerp(0.84, 1, pop).toFixed(3)})`;
+      }
+
+      // Right rail fades out cleanly before tooltip opens at 4.35s
+      if (t < 4.15) {
+        liRightRail.style.display = "flex";
+        liRightRail.style.opacity = "1";
+      } else if (t < 4.35) {
+        liRightRail.style.display = "flex";
+        liRightRail.style.opacity = (1 - clamp01((t - 4.15) / 0.20)).toFixed(3);
+      } else {
+        liRightRail.style.display = "none";
+      }
+
+      // Inline Tooltip card opens at t = 4.35s (smooth pop 4.35..4.58s)
+      if (t < 4.35) {
+        cvTooltip.style.display = "none";
+      } else {
+        cvTooltip.style.display = "block";
+        const cardPop = easeOutBack((t - 4.35) / 0.24);
+        const cardScale = t < 4.65 ? lerp(0.92, 1, cardPop) : 1;
+        cvTooltip.style.transform = `scale(${cardScale.toFixed(4)})`;
+        cvTooltip.style.opacity = clamp01((t - 4.35) / 0.14).toFixed(3);
+
+        // Friendlier chip clicked at t=4.9
+        const friendlierActive = t >= 4.9;
+        chipFriendlier.classList.toggle("is-active", friendlierActive);
+
+        // Rewrite text inside card
+        if (t < 4.9) {
+          cvStreamPill.style.display = "none";
+          cvRewriteText.textContent = INITIAL_REWRITE;
+          cvRewriteText.classList.remove("is-applied");
+        } else if (t < 6.12) {
+          // Stream Friendlier rewrite live (4.95 .. 6.10s)
+          cvStreamPill.style.display = "inline-block";
+          cvRewriteText.classList.remove("is-applied");
+          const sp = clamp01((t - 4.95) / 1.15);
+          const chars = Math.max(1, Math.floor(sp * FRIENDLIER_REWRITE.length));
+          cvRewriteText.innerHTML =
+            FRIENDLIER_REWRITE.slice(0, chars) + '<span class="cv-stream-caret"></span>';
+        } else {
+          cvStreamPill.style.display = "inline-block";
+          cvRewriteText.textContent = FRIENDLIER_REWRITE;
+          cvRewriteText.classList.toggle("is-applied", t >= 7.3);
+        }
+
+        // Card header & button states after Use this rewrite (t >= 7.3)
+        if (t >= 7.3) {
+          cvTooltip.classList.add("is-positive");
+          cvSignal.textContent = "✓";
+          cvTitle.textContent = "Constructive · Applied";
+          cvReason.textContent = "Calm, respectful phrasing that keeps your technical point intact.";
+          btnApply.textContent = "✓ Applied";
+          btnApply.classList.add("is-done");
+          btnApply.classList.toggle("is-pressed", t < 7.42);
+        } else {
+          cvTooltip.classList.remove("is-positive");
+          cvSignal.textContent = "⚠";
+          cvTitle.textContent = "Sounds harsh";
+          cvReason.textContent = "Dismissive phrasing can sound confrontational instead of clarifying your point.";
+          btnApply.textContent = "Use this rewrite";
+          btnApply.classList.remove("is-done", "is-pressed");
+        }
+      }
+    }
+
+    // 3. Scene 3: Platform Switcher (8.6 .. 11.8s)
+    if (isPlatforms) {
+      let activeKey = "linkedin";
+      if (t >= 9.5 && t < 10.35) activeKey = "x";
+      else if (t >= 10.35 && t < 11.1) activeKey = "youtube";
+      else if (t >= 11.1) activeKey = "reddit";
+
+      setHeaderContext(activeKey);
+      const p = PLATFORMS[activeKey];
+      for (const k of Object.keys(pillEls)) {
+        pillEls[k].classList.toggle("is-active", k === activeKey);
+        miniEls[k].classList.toggle("is-highlighted", k === activeKey);
+      }
+
+      spotAvatar.style.background = p.avatarBg;
+      spotAvatar.textContent = p.avatarText;
+      spotTitle.textContent = p.spotTitle;
+      spotSub.textContent = p.spotSub;
+      spotHost.textContent = p.spotHost;
+      spotText.textContent = p.text;
+      spotBadge.textContent = p.badge;
+      spotChipActive.textContent = p.chip;
+      spotCta.textContent = p.cta;
+    }
+
+    // 4. Camera Transform (Screen-Studio zoom & whip cuts)
+    let cam = { scale: 1, tx: 0, ty: 0 };
+    if (t < 4.15) {
+      // Scene 1: full sleek browser window with gentle push-in
+      const push = easeInOutCubic(t / 4.15);
+      const s = lerp(1.0, 1.05, push);
+      cam = applyCamera(s, 960, 540, 1);
+    } else if (t < 4.55) {
+      // Smooth Screen-Studio zoom into Comment Vibe card + composer
+      // Target bbox in stage coords: composer left ~485, tooltip right ~1567, top ~288, bottom ~790
+      // Center=(1026, 540), scale=1.44 -> 1082*1.44=1558px wide, 502*1.44=723px tall
+      const zp = easeInOutCubic((t - 4.15) / 0.40);
+      const s = lerp(1.05, 1.44, zp);
+      const cx = lerp(960, 1026, zp);
+      const cy = lerp(540, 548, zp);
+      cam = applyCamera(s, cx, cy, 1);
+    } else if (t < 8.45) {
+      // Hold zoomed on Comment Vibe inline card & composer
+      const drift = Math.sin(((t - 4.55) / 3.9) * Math.PI);
+      cam = applyCamera(1.44 + drift * 0.015, 1026, 548, 1);
+    } else if (t < 8.78) {
+      // Whip zoom out to Platform Switcher
+      const zp = easeInOutCubic((t - 8.45) / 0.33);
+      const s = lerp(1.44, 1.0, zp);
+      const cx = lerp(1026, 960, zp);
+      const cy = lerp(548, 540, zp);
+      cam = applyCamera(s, cx, cy, 1);
+    } else if (t < 11.65) {
+      // Platform switcher gentle motion
+      const push = easeInOutCubic((t - 8.78) / 2.87);
+      cam = applyCamera(lerp(1.0, 1.03, push), 960, 540, 1);
+    } else if (t < 11.8) {
+      // Quick whip exit into Outro
+      const ep = easeInOutCubic((t - 11.65) / 0.15);
+      cam = applyCamera(lerp(1.03, 0.94, ep), 960, 540, 1 - ep);
+    } else {
+      cameraEl.style.opacity = "0";
+    }
+
+    // 5. Scene 4 Outro Slam (11.8 .. 14.0s)
+    if (isOutro) {
+      const sp = easeOutBack((t - 11.8) / 0.32);
+      const op = easeOutCubic((t - 11.8) / 0.16);
+      const os = t < 12.14 ? lerp(1.14, 1.0, sp) : 1.0;
+      outroCard.style.transform = `scale(${os.toFixed(4)})`;
+      outroCard.style.opacity = op.toFixed(3);
+    }
+
+    // 6. Cursor trajectory & Click Ripples (clicks at 4.9, 7.3, 9.5)
+    let cursorVisible = true;
+    let lx = 1280;
+    let ly = 720;
+
+    if (t < 3.6) {
+      // Subtle resting cursor near bottom-right during typing
+      lx = 1320;
+      ly = 740;
+      cursorVisible = t >= 2.5;
+    } else if (t < 4.35) {
+      // Glide to Comment Vibe warning badge
+      const p = easeInOutCubic((t - 3.6) / 0.72);
+      const badgePt = getCamLocalCenter(cvBadge);
+      lx = lerp(1320, badgePt.x, p);
+      ly = lerp(740, badgePt.y, p);
+    } else if (t < 4.95) {
+      // Glide from badge to Friendlier chip for t=4.9 click
+      const p = easeInOutCubic((t - 4.35) / 0.52);
+      const fromPt = getCamLocalCenter(cvBadge);
+      const chipPt = getCamLocalCenter(chipFriendlier);
+      lx = lerp(fromPt.x, chipPt.x, p);
+      ly = lerp(fromPt.y, chipPt.y, p);
+    } else if (t < 6.45) {
+      // Rest briefly on Friendlier chip while rewrite streams
+      const chipPt = getCamLocalCenter(chipFriendlier);
+      lx = chipPt.x;
+      ly = chipPt.y;
+    } else if (t < 8.2) {
+      // Glide to Use this rewrite button for t=7.3 click
+      const p = easeInOutCubic((t - 6.45) / 0.78);
+      const chipPt = getCamLocalCenter(chipFriendlier);
+      const applyPt = getCamLocalCenter(btnApply);
+      lx = lerp(chipPt.x, applyPt.x, p);
+      ly = lerp(chipPt.y, applyPt.y, p);
+    } else if (t < 8.6) {
+      // Fade/park cursor across cut
+      const applyPt = getCamLocalCenter(btnApply);
+      lx = applyPt.x;
+      ly = applyPt.y;
+      cursorVisible = t < 8.45;
+    } else if (t < 11.4) {
+      // Platform switcher cursor moves to X pill for t=9.5 click
+      const xPt = getCamLocalCenter(pillEls.x);
+      const liPt = getCamLocalCenter(pillEls.linkedin);
+      if (t < 9.5) {
+        const p = easeInOutCubic((t - 8.75) / 0.70);
+        lx = lerp(liPt.x, xPt.x, p);
+        ly = lerp(liPt.y + 40, xPt.y, p);
+      } else {
+        const ytPt = getCamLocalCenter(pillEls.youtube);
+        const p = easeInOutCubic((t - 9.9) / 0.45);
+        lx = lerp(xPt.x, ytPt.x, p);
+        ly = lerp(xPt.y, ytPt.y, p);
+      }
+    } else {
+      cursorVisible = false;
+    }
+
+    const sx = lx * cam.scale + cam.tx;
+    const sy = ly * cam.scale + cam.ty;
+
+    const clickDt = updateClickEffect(t, [4.9, 7.3, 9.5]);
+    const pressScale = clickDt !== null && clickDt < 0.14 ? 0.84 : 1.0;
+
+    if (cursorVisible) {
+      cursorEl.style.display = "block";
+      cursorEl.style.transform = `translate3d(${(sx - 4).toFixed(2)}px, ${(sy - 3).toFixed(2)}px, 0) scale(${pressScale})`;
+    } else {
+      cursorEl.style.display = "none";
+    }
+
+    if (clickDt !== null) {
+      const rp = easeOutCubic(clickDt / 0.42);
+      const rScale = lerp(0.35, 1.55, rp);
+      const rOpacity = (1 - rp) * 0.85;
+      rippleEl.style.opacity = rOpacity.toFixed(3);
+      rippleEl.style.transform = `translate3d(${(sx - 28).toFixed(2)}px, ${(sy - 28).toFixed(2)}px, 0) scale(${rScale.toFixed(3)})`;
+    } else {
+      rippleEl.style.opacity = "0";
+    }
+  };
+
+  // Initial render at t=0 for direct browser inspection
+  window.renderAt(0);
+})();
+</script>
+</body>
+</html>
