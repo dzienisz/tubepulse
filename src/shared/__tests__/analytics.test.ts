@@ -1,0 +1,163 @@
+import { describe, expect, it } from 'vitest';
+import {
+  applyHeartbeat,
+  computeCategoryBreakdown,
+  computeContinueWatching,
+  computeHeatmap,
+  computeStreak,
+  computeVideoHealth,
+  computeViewerPersona,
+  formatCompactDuration,
+  formatCompactNumber,
+  formatDuration,
+  formatFinishTime,
+  getLocalDateKey,
+  inferCategory
+} from '../analytics';
+import { createEmptyStorage, generateDemoData } from '../storage';
+
+describe('TubePulse analytics engine', () => {
+  it('formats durations, numbers, and finish times accurately', () => {
+    expect(formatDuration(65)).toBe('1:05');
+    expect(formatDuration(3661)).toBe('1:01:01');
+    expect(formatCompactDuration(45)).toBe('45s');
+    expect(formatCompactDuration(3900)).toBe('1h 5m');
+    expect(formatCompactNumber(15400, 'en')).toBe('15.4K');
+    expect(formatCompactNumber(2_350_000, 'pl')).toBe('2.4M');
+
+    const base = new Date(2026, 5, 10, 14, 0, 0).getTime();
+    // 1800s video at 2x speed = 900s (15 min) real time -> 14:15
+    expect(formatFinishTime(1800, 2, base)).toBe('14:15');
+  });
+
+  it('tracks real watch time, speed time-saved, sessions, and Shorts separately', () => {
+    let state = createEmptyStorage();
+    const ts = new Date(2026, 11, 8, 21, 30, 0).getTime();
+    const dayKey = getLocalDateKey(ts);
+
+    // 10s real at 1.5x -> 15s content, 5s saved
+    state = applyHeartbeat(state, {
+      sessionId: 'sess_1',
+      videoId: 'vid_abc',
+      title: 'TypeScript Compiler Deep Dive',
+      channelName: 'CodeLab',
+      channelUrl: 'https://www.youtube.com/@CodeLab',
+      isShort: false,
+      category: '',
+      durationSec: 600,
+      deltaRealSec: 10,
+      playbackRate: 1.5,
+      currentTimeSec: 45,
+      ended: false,
+      tags: ['typescript', 'programming'],
+      timestampMs: ts
+    });
+
+    // Same session second heartbeat should not double-count videosWatched
+    state = applyHeartbeat(state, {
+      sessionId: 'sess_1',
+      videoId: 'vid_abc',
+      title: 'TypeScript Compiler Deep Dive',
+      channelName: 'CodeLab',
+      channelUrl: 'https://www.youtube.com/@CodeLab',
+      isShort: false,
+      category: '',
+      durationSec: 600,
+      deltaRealSec: 10,
+      playbackRate: 1.5,
+      currentTimeSec: 60,
+      ended: false,
+      tags: ['typescript'],
+      timestampMs: ts + 10_000
+    });
+
+    // Add a Short
+    state = applyHeartbeat(state, {
+      sessionId: 'sess_short_1',
+      videoId: 'short_1',
+      title: 'Quick Tip #shorts',
+      channelName: 'CodeLab',
+      channelUrl: 'https://www.youtube.com/@CodeLab',
+      isShort: true,
+      category: '',
+      durationSec: 30,
+      deltaRealSec: 12,
+      playbackRate: 1,
+      currentTimeSec: 28,
+      ended: true,
+      tags: [],
+      timestampMs: ts + 20_000
+    });
+
+    const daily = state.daily[dayKey];
+    expect(daily.realWatchSec).toBe(32);
+    expect(daily.contentWatchSec).toBe(42);
+    expect(daily.timeSavedSec).toBe(10);
+    expect(daily.videosWatched).toBe(1);
+    expect(daily.shortsWatched).toBe(1);
+    expect(daily.shortsWatchSec).toBe(12);
+    expect(daily.hourlySec[21]).toBe(32);
+
+    expect(state.videos['vid_abc'].category).toBe('Tech & Code');
+    expect(state.videos['vid_abc'].watchCount).toBe(1);
+    expect(state.channels['CodeLab'].videosCount).toBe(1);
+    expect(state.channels['CodeLab'].shortsCount).toBe(1);
+  });
+
+  it('respects trackShorts = false setting', () => {
+    let state = createEmptyStorage();
+    state = { ...state, settings: { ...state.settings, trackShorts: false } };
+    const next = applyHeartbeat(state, {
+      sessionId: 's1',
+      videoId: 'sh1',
+      title: 'Short',
+      channelName: 'Chan',
+      channelUrl: '',
+      isShort: true,
+      category: '',
+      durationSec: 30,
+      deltaRealSec: 10,
+      playbackRate: 1,
+      currentTimeSec: 10,
+      ended: false,
+      tags: []
+    });
+    expect(Object.keys(next.daily)).toHaveLength(0);
+  });
+
+  it('computes video health grades and RYD approval ratios', () => {
+    const now = new Date('2026-12-08T12:00:00Z').getTime();
+    const great = computeVideoHealth(100_000, 6500, 120, 900, '2026-12-03T12:00:00Z', now);
+    expect(great.grade).toBe('S+');
+    expect(great.approvalRatio).toBeGreaterThan(98);
+    expect(great.viewsPerDay).toBeCloseTo(20_000, 0);
+
+    const weak = computeVideoHealth(100_000, 500, 500, 20, '2026-12-03T12:00:00Z', now);
+    expect(weak.grade).toBe('C');
+    expect(weak.approvalRatio).toBeCloseTo(50, 1);
+  });
+
+  it('computes streaks, heatmaps, categories, continue-watching, and personas', () => {
+    const now = new Date(2026, 11, 8, 20, 0, 0).getTime();
+    const demo = generateDemoData(now);
+
+    const streak = computeStreak(demo.daily, getLocalDateKey(now));
+    expect(streak.current).toBeGreaterThanOrEqual(10);
+    expect(streak.best).toBeGreaterThanOrEqual(streak.current);
+    expect(streak.activeDays).toBeGreaterThan(50);
+
+    const grid = computeHeatmap(demo.daily, 16, new Date(now));
+    expect(grid).toHaveLength(16);
+    expect(grid[0]).toHaveLength(7);
+
+    const categories = computeCategoryBreakdown(demo.videos);
+    expect(categories.length).toBeGreaterThan(1);
+
+    const cont = computeContinueWatching(demo.videos);
+    expect(cont.some((v) => v.id === 'demo_pl_04')).toBe(true);
+
+    const persona = computeViewerPersona(demo, 'pl');
+    expect(persona.title.length).toBeGreaterThan(2);
+    expect(inferCategory('', 'React Tutorial', [])).toBe('Tech & Code');
+  });
+});

@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="0 0 1280 800">
+  <defs>
+    <linearGradient id="accentGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ff2e54"/>
+      <stop offset="100%" stop-color="#00e5ff"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="0.25" cy="0.2" r="0.6">
+      <stop offset="0%" stop-color="#ff2e54" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#090a0f" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="0.75" cy="0.8" r="0.6">
+      <stop offset="0%" stop-color="#00e5ff" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#090a0f" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1280" height="800" fill="#090a0f"/>
+  <rect width="1280" height="800" fill="url(#glow1)"/>
+  <rect width="1280" height="800" fill="url(#glow2)"/>
+
+  <!-- Left: Wrapped Card -->
+  <rect x="80" y="54" width="540" height="692" rx="28" fill="#0d0f17" stroke="#31364c" stroke-width="2"/>
+  <text x="122" y="114" fill="#f3f5fc" font-family="Inter, Arial, sans-serif" font-size="28" font-weight="900">TubePulse WRAPPED</text>
+  <text x="122" y="142" fill="#00e5ff" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700">LAST 30 DAYS · LOCAL TELEMETRY</text>
+
+  <rect x="122" y="172" width="456" height="86" rx="18" fill="#171926" stroke="#2c3148"/>
+  <text x="148" y="204" fill="#ff5a78" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700">⚡ 1.5x+ SPEEDRUNNER</text>
+  <text x="148" y="238" fill="#f3f5fc" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="800">Turbo Speedrunner</text>
+
+  <rect x="122" y="280" width="220" height="110" rx="18" fill="#121521" stroke="#252a3c"/>
+  <text x="144" y="312" fill="#8e96b3" font-family="Inter, Arial, sans-serif" font-size="13">Total Watch Time</text>
+  <text x="144" y="362" fill="#f3f5fc" font-family="Inter, Arial, sans-serif" font-size="32" font-weight="800">26h 40m</text>
+
+  <rect x="358" y="280" width="220" height="110" rx="18" fill="#121521" stroke="#252a3c"/>
+  <text x="380" y="312" fill="#8e96b3" font-family="Inter, Arial, sans-serif" font-size="13">Time Saved</text>
+  <text x="380" y="362" fill="#00e5ff" font-family="Inter, Arial, sans-serif" font-size="32" font-weight="800">+11h 12m</text>
+
+  <rect x="122" y="406" width="220" height="110" rx="18" fill="#121521" stroke="#252a3c"/>
+  <text x="144" y="438" fill="#8e96b3" font-family="Inter, Arial, sans-serif" font-size="13">Videos Watched</text>
+  <text x="144" y="488" fill="#f3f5fc" font-family="Inter, Arial, sans-serif" font-size="32" font-weight="800">184</text>
+
+  <rect x="358" y="406" width="220" height="110" rx="18" fill="#121521" stroke="#252a3c"/>
+  <text x="380" y="438" fill="#8e96b3" font-family="Inter, Arial, sans-serif" font-size="13">Avg Speed</text>
+  <text x="380" y="488" fill="#f3f5fc" font-family="Inter, Arial, sans-serif" font-size="32" font-weight="800">1.42x</text>
+
+  <text x="122" y="556" fill="#8e96b3" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700">TOP CHANNELS</text>
+  <rect x="122" y="572" width="456" height="44" rx="12" fill="#161a28"/>
+  <text x="144" y="599" fill="#00e5ff" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="800">#1</text>
+  <text x="180" y="599" fill="#f3f5fc" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700">Branch Education</text>
+  <text x="510" y="599" fill="#cbd5e1" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700">7h 15m</text>
+
+  <rect x="122" y="626" width="456" height="44" rx="12" fill="#161a28"/>
+  <text x="144" y="653" fill="#00e5ff" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="800">#2</text>
+  <text x="180" y="653" fill="#f3f5fc" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700">Veritasium</text>
+  <text x="510" y="653" fill="#cbd5e1" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700">5h 42m</text>
+
+  <text x="122" y="710" fill="#646c88" font-family="Inter, Arial, sans-serif" font-size="12.5">Export as 1080×1350 PNG · Zero third-party servers</text>
+
+  <!-- Right: Feature Highlights + Popup / Side Panel Mock -->
+  <text x="680" y="114" fill="#f3f5fc" font-family="Inter, Arial, sans-serif" font-size="30" font-weight="900">Shareable Wrapped Cards</text>
+  <text x="680" y="148" fill="#8e96b3" font-family="Inter, Arial, sans-serif" font-size="16">&amp; Chrome Side Panel Companion</text>
+
+  <!-- Popup Mock -->
+  <rect x="680" y="186" width="520" height="560" rx="22" fill="#10131d" stroke="#282d40" stroke-width="1.5"/>
+  <rect x="706" y="214" width="468" height="44" rx="12" fill="#161a28"/>
+  <text x="774" y="241" fill="#f3f5fc" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700">Live</text>
+  <text x="920" y="241" fill="#8e96b3" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700">Today</text>
+  <text x="1076" y="241" fill="#8e96b3" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700">Lounge</text>
+
+  <rect x="706" y="280" width="468" height="148" rx="16" fill="#171a29" stroke="#2c3148"/>
+  <text x="730" y="314" fill="#00e5ff" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="700">NOW WATCHING · 1.5x</text>
+  <text x="730" y="348" fill="#f3f5fc" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="800">Building a Zero-Latency Synth in WebAudio</text>
+  <text x="730" y="376" fill="#8e96b3" font-family="Inter, Arial, sans-serif" font-size="13.5">Fireship · Finishes at 23:52 · Grade S</text>
+  <rect x="730" y="396" width="420" height="7" rx="3.5" fill="#252a3d"/>
+  <rect x="730" y="396" width="275" height="7" rx="3.5" fill="url(#accentGrad)"/>
+
+  <rect x="706" y="448" width="224" height="114" rx="16" fill="#161a28" stroke="#272c40"/>
+  <text x="728" y="482" fill="#8e96b3" font-family="Inter, Arial, sans-serif" font-size="13">Daily Watch Goal</text>
+  <text x="728" y="528" fill="#f3f5fc" font-family="Inter, Arial, sans-serif" font-size="30" font-weight="800">74% · 67m</text>
+
+  <rect x="950" y="448" width="224" height="114" rx="16" fill="#161a28" stroke="#272c40"/>
+  <text x="972" y="482" fill="#8e96b3" font-family="Inter, Arial, sans-serif" font-size="13">Time Saved Today</text>
+  <text x="972" y="528" fill="#00e5ff" font-family="Inter, Arial, sans-serif" font-size="30" font-weight="800">+22m 10s</text>
+
+  <rect x="706" y="582" width="468" height="132" rx="16" fill="#141824" stroke="#272c40"/>
+  <text x="730" y="616" fill="#f3f5fc" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="700">Continue Watching — Resume Exactly Where You Left Off</text>
+  <text x="730" y="648" fill="#94a3b8" font-family="Inter, Arial, sans-serif" font-size="13">• AI &amp; Future of Software Engineering — Resume at 19:00 (33%)</text>
+  <text x="730" y="676" fill="#94a3b8" font-family="Inter, Arial, sans-serif" font-size="13">• Why Neutron Stars Spin 700 Times/Sec — Resume at 11:45 (45%)</text>
+</svg>

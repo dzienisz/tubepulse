@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="560" viewBox="0 0 1400 560">
+  <defs>
+    <linearGradient id="accentGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ff2e54"/>
+      <stop offset="100%" stop-color="#00e5ff"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="0.18" cy="0.2" r="0.6">
+      <stop offset="0%" stop-color="#ff2e54" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#090a0f" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="0.85" cy="0.85" r="0.6">
+      <stop offset="0%" stop-color="#00e5ff" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#090a0f" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1400" height="560" fill="#090a0f"/>
+  <rect width="1400" height="560" fill="url(#glow1)"/>
+  <rect width="1400" height="560" fill="url(#glow2)"/>
+
+  <!-- Left Brand & Value Prop -->
+  <rect x="76" y="72" width="76" height="76" rx="20" fill="#131724" stroke="url(#accentGrad)" stroke-width="3"/>
+  <path d="M90 112 H101 L107 94 L115 130 L123 89 L131 118 L137 105 H144" stroke="url(#accentGrad)" stroke-width="4.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="172" y="108" fill="#f3f5fc" font-family="Inter, Arial, sans-serif" font-size="38" font-weight="900">TubePulse</text>
+  <text x="174" y="138" fill="#00e5ff" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="700">YOUTUBE STATS &amp; LIVE TELEMETRY</text>
+
+  <text x="76" y="234" fill="#f3f5fc" font-family="Inter, Arial, sans-serif" font-size="48" font-weight="900">The Ultimate YouTube</text>
+  <text x="76" y="292" fill="#f3f5fc" font-family="Inter, Arial, sans-serif" font-size="48" font-weight="900">Stats &amp; Telemetry Cockpit.</text>
+  <text x="76" y="348" fill="#94a3b8" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="500">Video health grades, dislike ratios, playback time saved, 16-week</text>
+  <text x="76" y="378" fill="#94a3b8" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="500">heatmaps &amp; Wrapped PNG cards — 100% local with zero API keys.</text>
+
+  <rect x="76" y="424" width="166" height="44" rx="22" fill="#171b28" stroke="#2d3348"/>
+  <text x="159" y="452" text-anchor="middle" fill="#f3f5fc" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="700">Dislike Ratio</text>
+
+  <rect x="256" y="424" width="166" height="44" rx="22" fill="#171b28" stroke="#2d3348"/>
+  <text x="339" y="452" text-anchor="middle" fill="#00e5ff" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="700">Time Saved</text>
+
+  <rect x="436" y="424" width="190" height="44" rx="22" fill="#171b28" stroke="#2d3348"/>
+  <text x="531" y="452" text-anchor="middle" fill="#ff5a78" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="700">Wrapped PNG</text>
+
+  <rect x="640" y="424" width="166" height="44" rx="22" fill="#171b28" stroke="#2d3348"/>
+  <text x="723" y="452" text-anchor="middle" fill="#34d399" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="700">100% Local</text>
+
+  <!-- Right Telemetry Preview Card -->
+  <rect x="876" y="56" width="452" height="448" rx="24" fill="#0e111b" stroke="url(#accentGrad)" stroke-width="2.2"/>
+  <circle cx="914" cy="100" r="8" fill="#ff2e54"/>
+  <text x="934" y="107" fill="#f3f5fc" font-family="Inter, Arial, sans-serif" font-size="21" font-weight="800">TubePulse Live</text>
+  <rect x="1186" y="84" width="108" height="30" rx="15" fill="#103628" stroke="#22c55e" stroke-opacity="0.5"/>
+  <text x="1240" y="104" text-anchor="middle" fill="#34d399" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="800">S+ · 94</text>
+
+  <rect x="908" y="138" width="388" height="72" rx="14" fill="#1a1423" stroke="#39263a"/>
+  <text x="930" y="168" fill="#949cb8" font-family="Inter, Arial, sans-serif" font-size="15">Finishes at: <tspan fill="#ffffff" font-weight="800">23:55</tspan>   Saved: <tspan fill="#00e5ff" font-weight="800">+5m 14s</tspan></text>
+  <rect x="930" y="180" width="52" height="20" rx="6" fill="#12141e"/><text x="956" y="194" text-anchor="middle" fill="#949cb8" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="700">1x</text>
+  <rect x="990" y="180" width="60" height="20" rx="6" fill="#ff2e54"/><text x="1020" y="194" text-anchor="middle" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="800">1.5x</text>
+  <rect x="1058" y="180" width="52" height="20" rx="6" fill="#12141e"/><text x="1084" y="194" text-anchor="middle" fill="#949cb8" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="700">2x</text>
+
+  <rect x="908" y="226" width="186" height="106" rx="14" fill="#161a28" stroke="#262c40"/>
+  <text x="926" y="254" fill="#8e96b3" font-family="Inter, Arial, sans-serif" font-size="13.5">Approval (RYD)</text>
+  <text x="926" y="294" fill="#f3f5fc" font-family="Inter, Arial, sans-serif" font-size="30" font-weight="800">98.7%</text>
+  <rect x="926" y="308" width="150" height="6" rx="3" fill="#22c55e"/>
+
+  <rect x="1110" y="226" width="186" height="106" rx="14" fill="#161a28" stroke="#262c40"/>
+  <text x="1128" y="254" fill="#8e96b3" font-family="Inter, Arial, sans-serif" font-size="13.5">Velocity</text>
+  <text x="1128" y="294" fill="#00e5ff" font-family="Inter, Arial, sans-serif" font-size="28" font-weight="800">168K / d</text>
+  <text x="1128" y="318" fill="#8e96b3" font-family="Inter, Arial, sans-serif" font-size="12.5">7.42% engagement</text>
+
+  <rect x="908" y="350" width="388" height="122" rx="14" fill="#121521" stroke="#262c40"/>
+  <text x="930" y="380" fill="#8e96b3" font-family="Inter, Arial, sans-serif" font-size="13.5" font-weight="700">PERSONAL WATCH ANALYTICS</text>
+  <text x="930" y="416" fill="#f3f5fc" font-family="Inter, Arial, sans-serif" font-size="23" font-weight="800">48h 22m watched · 19d streak</text>
+  <text x="930" y="448" fill="#00e5ff" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="700">+19h 23m saved at 1.40x avg speed</text>
+</svg>
