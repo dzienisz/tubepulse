@@ -1,0 +1,11 @@
+{
+  "appName": {
+    "message": "TubePulse — Estatísticas do YouTube"
+  },
+  "appDesc": {
+    "message": "Telemetria ao vivo no YouTube, taxa de dislikes, tempo economizado na velocidade, análise pessoal, cards Wrapped e painel lateral."
+  },
+  "appDescFirefox": {
+    "message": "Telemetria ao vivo no YouTube, taxa de dislikes, tempo economizado na velocidade, análise pessoal, cards Wrapped e barra lateral."
+  }
+}

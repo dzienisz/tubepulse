@@ -1,0 +1,11 @@
+{
+  "appName": {
+    "message": "TubePulse — YouTube 统计与分析"
+  },
+  "appDesc": {
+    "message": "YouTube 实时视频遥测、点踩率、倍速节省时间、本地观看分析、Wrapped 卡片与侧边栏面板。"
+  },
+  "appDescFirefox": {
+    "message": "YouTube 实时视频遥测、点踩率、倍速节省时间、本地观看分析、Wrapped 卡片与侧边栏。"
+  }
+}

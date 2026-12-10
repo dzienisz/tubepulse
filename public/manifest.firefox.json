@@ -1,10 +1,11 @@
 {
   "manifest_version": 3,
-  "name": "TubePulse — YouTube Stats & Insights",
-  "version": "1.0.0",
+  "default_locale": "en",
+  "name": "__MSG_appName__",
+  "version": "1.1.0",
   "author": "Kamil Dzieniszewski",
   "homepage_url": "https://dzienko.dev/tubepulse.html",
-  "description": "Live YouTube video telemetry, dislike ratio, playback time-saved tracker, personal watch analytics, Wrapped cards & Sidebar.",
+  "description": "__MSG_appDescFirefox__",
   "browser_specific_settings": {
     "gecko": {
       "id": "tubepulse@dzienko.dev",

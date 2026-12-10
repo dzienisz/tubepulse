@@ -1,0 +1,11 @@
+{
+  "appName": {
+    "message": "TubePulse — YouTube-Statistiken"
+  },
+  "appDesc": {
+    "message": "Live-YouTube-Telemetrie, Dislike-Quote, gesparte Zeit durch Wiedergabetempo, private Analysen, Wrapped-Karten & Seitenleiste."
+  },
+  "appDescFirefox": {
+    "message": "Live-YouTube-Telemetrie, Dislike-Quote, gesparte Zeit durch Wiedergabetempo, private Analysen, Wrapped-Karten & Sidebar."
+  }
+}

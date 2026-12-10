@@ -1,0 +1,11 @@
+{
+  "appName": {
+    "message": "TubePulse — YouTube 통계 및 분석"
+  },
+  "appDesc": {
+    "message": "실시간 YouTube 영상 통계, 싫어요 비율, 배속 절약 시간, 로컬 시청 분석, Wrapped 카드 및 사이드 패널."
+  },
+  "appDescFirefox": {
+    "message": "실시간 YouTube 영상 통계, 싫어요 비율, 배속 절약 시간, 로컬 시청 분석, Wrapped 카드 및 사이드바."
+  }
+}

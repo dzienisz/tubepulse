@@ -1,0 +1,11 @@
+{
+  "appName": {
+    "message": "TubePulse — YouTube 統計＆分析"
+  },
+  "appDesc": {
+    "message": "YouTube動画のリアルタイム統計、低評価率、倍速での節約時間、ローカル視聴分析、Wrappedカード＆サイドパネル。"
+  },
+  "appDescFirefox": {
+    "message": "YouTube動画のリアルタイム統計、低評価率、倍速での節約時間、ローカル視聴分析、Wrappedカード＆サイドバー。"
+  }
+}

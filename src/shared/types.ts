@@ -1,4 +1,16 @@
-export type Language = 'pl' | 'en';
+export type Language =
+  | 'en'
+  | 'pl'
+  | 'es'
+  | 'pt'
+  | 'de'
+  | 'fr'
+  | 'it'
+  | 'ja'
+  | 'ko'
+  | 'zh'
+  | 'hi'
+  | 'id';
 export type AccentTheme = 'crimson' | 'cyber' | 'emerald';
 export type HealthGrade = 'S+' | 'S' | 'A' | 'B' | 'C';
 

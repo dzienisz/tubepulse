@@ -1,0 +1,14 @@
+{
+  "appName": {
+    "message": "TubePulse — YouTube Stats & Insights",
+    "description": "Extension name displayed in Chrome Web Store, Edge Add-ons, and Firefox Add-ons"
+  },
+  "appDesc": {
+    "message": "Live YouTube video telemetry, dislike ratio, time-saved tracker, personal watch analytics, Wrapped cards & Side Panel.",
+    "description": "Short description for Chrome and Edge stores (max 132 chars)"
+  },
+  "appDescFirefox": {
+    "message": "Live YouTube video telemetry, dislike ratio, time-saved tracker, personal watch analytics, Wrapped cards & Sidebar.",
+    "description": "Short description for Firefox Add-ons (max 132 chars)"
+  }
+}

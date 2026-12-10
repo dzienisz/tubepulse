@@ -67,13 +67,15 @@ export const WrappedView: React.FC<WrappedViewProps> = ({ data }) => {
     ctx.roundRect(42, 42, width - 84, height - 84, 40);
     ctx.stroke();
 
+    const uiFont = 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+
     // Header brand & period
     ctx.fillStyle = '#f3f5fc';
-    ctx.font = '800 42px Inter, -apple-system, sans-serif';
+    ctx.font = `800 42px ${uiFont}`;
     ctx.fillText('TubePulse WRAPPED', 96, 130);
 
     ctx.fillStyle = palette.c2;
-    ctx.font = '700 26px Inter, -apple-system, sans-serif';
+    ctx.font = `700 26px ${uiFont}`;
     ctx.fillText(periodLabel.toUpperCase(), 96, 174);
 
     // Persona badge
@@ -83,11 +85,11 @@ export const WrappedView: React.FC<WrappedViewProps> = ({ data }) => {
     ctx.fill();
 
     ctx.fillStyle = palette.c1;
-    ctx.font = '700 24px Inter, sans-serif';
+    ctx.font = `700 24px ${uiFont}`;
     ctx.fillText(persona.badge, 132, 276);
 
     ctx.fillStyle = '#f3f5fc';
-    ctx.font = '800 40px Inter, sans-serif';
+    ctx.font = `800 40px ${uiFont}`;
     ctx.fillText(persona.title, 132, 330);
 
     // 4 Stat Tiles
@@ -112,17 +114,17 @@ export const WrappedView: React.FC<WrappedViewProps> = ({ data }) => {
       ctx.stroke();
 
       ctx.fillStyle = '#8e96b3';
-      ctx.font = '600 24px Inter, sans-serif';
+      ctx.font = `600 24px ${uiFont}`;
       ctx.fillText(tile.label, x + 30, y + 54);
 
       ctx.fillStyle = idx === 1 ? palette.c2 : '#f3f5fc';
-      ctx.font = '800 52px Inter, sans-serif';
+      ctx.font = `800 52px ${uiFont}`;
       ctx.fillText(tile.value, x + 30, y + 126);
     });
 
     // Top Channels
     ctx.fillStyle = '#8e96b3';
-    ctx.font = '700 26px Inter, sans-serif';
+    ctx.font = `700 26px ${uiFont}`;
     ctx.fillText(t(lang, 'topChannels').toUpperCase(), 96, 845);
 
     const maxCh = Math.max(1, summary.topChannels[0]?.sec ?? 1);
@@ -143,15 +145,15 @@ export const WrappedView: React.FC<WrappedViewProps> = ({ data }) => {
       ctx.fill();
 
       ctx.fillStyle = palette.c2;
-      ctx.font = '800 26px Inter, sans-serif';
+      ctx.font = `800 26px ${uiFont}`;
       ctx.fillText(`#${idx + 1}`, 122, y + 40);
 
       ctx.fillStyle = '#f3f5fc';
-      ctx.font = '700 26px Inter, sans-serif';
+      ctx.font = `700 26px ${uiFont}`;
       ctx.fillText(ch.name.slice(0, 30), 188, y + 40);
 
       ctx.fillStyle = '#c4cbde';
-      ctx.font = '700 24px Inter, sans-serif';
+      ctx.font = `700 24px ${uiFont}`;
       const durText = formatCompactDuration(ch.sec);
       const tw = ctx.measureText(durText).width;
       ctx.fillText(durText, width - 126 - tw, y + 40);
@@ -159,9 +161,9 @@ export const WrappedView: React.FC<WrappedViewProps> = ({ data }) => {
 
     // Footer
     ctx.fillStyle = '#646c88';
-    ctx.font = '600 22px Inter, sans-serif';
+    ctx.font = `600 21px ${uiFont}`;
     ctx.fillText(
-      `Peak: ${String(summary.peakHour).padStart(2, '0')}:00  ·  Best Streak: ${streak.best} ${t(lang, 'days')}  ·  TubePulse Local Telemetry`,
+      `${t(lang, 'peakHour')}: ${String(summary.peakHour).padStart(2, '0')}:00  ·  ${t(lang, 'bestStreak')}: ${streak.best} ${t(lang, 'days')}  ·  TubePulse`,
       96,
       1265
     );
@@ -179,7 +181,7 @@ export const WrappedView: React.FC<WrappedViewProps> = ({ data }) => {
       `${t(lang, 'totalWatchTime')}: ${formatCompactDuration(summary.realWatchSec)}`,
       `${t(lang, 'timeSaved')}: +${formatCompactDuration(summary.timeSavedSec)} (${summary.avgSpeed.toFixed(2)}x)`,
       `${t(lang, 'videosCompleted')}: ${summary.videosWatched + summary.shortsWatched}`,
-      `Top Channels: ${summary.topChannels.map((c, i) => `#${i + 1} ${c.name} (${formatCompactDuration(c.sec)})`).join(', ')}`
+      `${t(lang, 'topChannels')}: ${summary.topChannels.map((c, i) => `#${i + 1} ${c.name} (${formatCompactDuration(c.sec)})`).join(', ')}`
     ];
     navigator.clipboard?.writeText(lines.join('\n')).catch(() => undefined);
     setCopied(true);
@@ -326,8 +328,8 @@ export const WrappedView: React.FC<WrappedViewProps> = ({ data }) => {
             {copied ? t(lang, 'copied') : t(lang, 'copySummary')}
           </button>
           <div style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.5, marginTop: 4 }}>
-            Peak hour: <strong>{String(summary.peakHour).padStart(2, '0')}:00</strong> · Active days:{' '}
-            <strong>{summary.activeDays}</strong> · Best streak: <strong>{streak.best}</strong>
+            {t(lang, 'peakHour')}: <strong>{String(summary.peakHour).padStart(2, '0')}:00</strong> · {t(lang, 'activeDays')}:{' '}
+            <strong>{summary.activeDays}</strong> · {t(lang, 'bestStreak')}: <strong>{streak.best}</strong>
           </div>
         </div>
       </div>

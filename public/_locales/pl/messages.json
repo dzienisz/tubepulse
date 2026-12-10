@@ -1,0 +1,11 @@
+{
+  "appName": {
+    "message": "TubePulse — Statystyki i Telemetria YouTube"
+  },
+  "appDesc": {
+    "message": "Telemetria YouTube na żywo, szacunki łapek w dół, zaoszczędzony czas prędkością, analityka, karty Wrapped i Panel Boczny."
+  },
+  "appDescFirefox": {
+    "message": "Telemetria YouTube na żywo, szacunki łapek w dół, zaoszczędzony czas prędkością, analityka, karty Wrapped i Pasek Boczny."
+  }
+}

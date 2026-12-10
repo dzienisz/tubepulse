@@ -1,3 +1,4 @@
+import { getIntlLocale, t } from './i18n';
 import type {
   ChannelStats,
   DailyStats,
@@ -40,9 +41,9 @@ export function formatCompactDuration(totalSec: number): string {
   return `${h}h ${m}m`;
 }
 
-export function formatCompactNumber(num: number, lang: Language = 'pl'): string {
+export function formatCompactNumber(num: number, lang: Language = 'en'): string {
   if (!Number.isFinite(num) || num < 0) return '0';
-  const locale = lang === 'pl' ? 'pl-PL' : 'en-US';
+  const locale = getIntlLocale(lang);
   if (num < 1000) return Math.round(num).toLocaleString(locale);
   if (num < 1_000_000) {
     const val = num / 1000;
@@ -417,66 +418,51 @@ export function computeViewerPersona(data: StorageSchema, lang: Language): Viewe
   if (avgSpeed >= 1.45) {
     return {
       key: 'speedrunner',
-      badge: '⚡ 1.5x+ Speedrunner',
-      title: lang === 'pl' ? 'Turbo Speedrunner' : 'Turbo Speedrunner',
-      subtitle:
-        lang === 'pl'
-          ? `Średnie tempo ${avgSpeed.toFixed(2)}x — pochłaniasz wiedzę szybciej niż czas płynie.`
-          : `Averaging ${avgSpeed.toFixed(2)}x playback — outrunning the clock.`
+      badge: t(lang, 'personaSpeedrunnerBadge'),
+      title: t(lang, 'personaSpeedrunnerTitle'),
+      subtitle: t(lang, 'personaSpeedrunnerSub', { speed: avgSpeed.toFixed(2) })
     };
   }
   if (nightShare >= 0.35) {
     return {
       key: 'nightOwl',
-      badge: '🦉 Nocny Marek',
-      title: lang === 'pl' ? 'Nocny Marek' : 'Midnight Owl',
-      subtitle:
-        lang === 'pl'
-          ? 'Ponad 1/3 Twoich sesji odbywa się po 22:00.'
-          : 'Over a third of your watch time happens after 10 PM.'
+      badge: t(lang, 'personaNightOwlBadge'),
+      title: t(lang, 'personaNightOwlTitle'),
+      subtitle: t(lang, 'personaNightOwlSub')
     };
   }
   if (shortsShare >= 0.45) {
     return {
       key: 'shortsSurfer',
-      badge: '📱 Shorts Surfer',
-      title: lang === 'pl' ? 'Surfer Shortsów' : 'Shorts Surfer',
-      subtitle:
-        lang === 'pl'
-          ? 'Szybkie strzały dopaminy i dynamiczne klipy to Twój żywioł.'
-          : 'Fast clips and rapid-fire discovery fuel your feed.'
+      badge: t(lang, 'personaShortsBadge'),
+      title: t(lang, 'personaShortsTitle'),
+      subtitle: t(lang, 'personaShortsSub')
     };
   }
   if (topChannelShare >= 0.35 && channels[0]) {
     return {
       key: 'loyalist',
-      badge: '👑 Wierny Fan',
-      title: lang === 'pl' ? 'Wierny Subskrybent' : 'Channel Loyalist',
-      subtitle:
-        lang === 'pl'
-          ? `${channels[0].name} zgarnia ${Math.round(topChannelShare * 100)}% Twojego czasu.`
-          : `${channels[0].name} commands ${Math.round(topChannelShare * 100)}% of your watch time.`
+      badge: t(lang, 'personaLoyalistBadge'),
+      title: t(lang, 'personaLoyalistTitle'),
+      subtitle: t(lang, 'personaLoyalistSub', {
+        channel: channels[0].name,
+        pct: Math.round(topChannelShare * 100)
+      })
     };
   }
   if (channels.length >= 12) {
     return {
       key: 'explorer',
-      badge: '🧭 Odkrywca',
-      title: lang === 'pl' ? 'Cyfrowy Odkrywca' : 'Feed Explorer',
-      subtitle:
-        lang === 'pl'
-          ? `Odwiedzasz już ${channels.length} różnych kanałów i stale poszerzasz horyzonty.`
-          : `Exploring ${channels.length} unique creators across your feed.`
+      badge: t(lang, 'personaExplorerBadge'),
+      title: t(lang, 'personaExplorerTitle'),
+      subtitle: t(lang, 'personaExplorerSub', { count: channels.length })
     };
   }
   return {
     key: 'deepDiver',
-    badge: '🎧 Deep Diver',
-    title: lang === 'pl' ? 'Świadomy Widz' : 'Deep Diver',
-    subtitle:
-      lang === 'pl'
-        ? 'Skupiasz się na wartościowych, dłuższych materiałach.'
-        : 'Focused on long-form, intentional watching.'
+    badge: t(lang, 'personaDeepDiverBadge'),
+    title: t(lang, 'personaDeepDiverTitle'),
+    subtitle: t(lang, 'personaDeepDiverSub')
   };
 }
 

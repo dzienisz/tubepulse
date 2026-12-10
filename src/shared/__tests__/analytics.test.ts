@@ -15,6 +15,13 @@ import {
   inferCategory
 } from '../analytics';
 import { createEmptyStorage, generateDemoData } from '../storage';
+import {
+  SUPPORTED_LANGUAGES,
+  getIntlLocale,
+  getTranslations,
+  normalizeLanguageTag,
+  type TranslationKey
+} from '../i18n';
 
 describe('TubePulse analytics engine', () => {
   it('formats durations, numbers, and finish times accurately', () => {
@@ -159,5 +166,54 @@ describe('TubePulse analytics engine', () => {
     const persona = computeViewerPersona(demo, 'pl');
     expect(persona.title.length).toBeGreaterThan(2);
     expect(inferCategory('', 'React Tutorial', [])).toBe('Tech & Code');
+  });
+});
+
+describe('TubePulse i18n localization', () => {
+  it('provides 100% key parity and preserves placeholders across all 12 languages', () => {
+    expect(SUPPORTED_LANGUAGES).toHaveLength(12);
+    const enDict = getTranslations('en');
+    const enKeys = Object.keys(enDict) as TranslationKey[];
+
+    for (const option of SUPPORTED_LANGUAGES) {
+      const dict = getTranslations(option.code);
+      for (const key of enKeys) {
+        expect(dict[key], `Missing translation ${option.code}.${key}`).toBeTruthy();
+        expect(dict[key].trim().length, `Empty translation ${option.code}.${key}`).toBeGreaterThan(0);
+
+        const expectedVars = enDict[key].match(/\{[a-z]+\}/g) ?? [];
+        for (const v of expectedVars) {
+          expect(dict[key], `Missing placeholder ${v} in ${option.code}.${key}`).toContain(v);
+        }
+      }
+      expect(getIntlLocale(option.code)).toBe(option.intlLocale);
+    }
+  });
+
+  it('normalizes browser locale tags and defaults unsupported locales to English', () => {
+    expect(normalizeLanguageTag('pl-PL')).toBe('pl');
+    expect(normalizeLanguageTag('pt-BR')).toBe('pt');
+    expect(normalizeLanguageTag('pt_PT')).toBe('pt');
+    expect(normalizeLanguageTag('es-MX')).toBe('es');
+    expect(normalizeLanguageTag('zh-CN')).toBe('zh');
+    expect(normalizeLanguageTag('zh_TW')).toBe('zh');
+    expect(normalizeLanguageTag('ja')).toBe('ja');
+    expect(normalizeLanguageTag('ko-KR')).toBe('ko');
+    expect(normalizeLanguageTag('hi-IN')).toBe('hi');
+    expect(normalizeLanguageTag('id-ID')).toBe('id');
+    expect(normalizeLanguageTag('sv-SE')).toBe('en');
+    expect(normalizeLanguageTag(undefined)).toBe('en');
+  });
+
+  it('computes localized viewer personas across multiple languages', () => {
+    const now = new Date(2026, 11, 8, 20, 0, 0).getTime();
+    const demo = generateDemoData(now);
+
+    for (const lang of ['en', 'pl', 'es', 'ja', 'hi', 'zh'] as const) {
+      const persona = computeViewerPersona(demo, lang);
+      expect(persona.badge.length).toBeGreaterThan(1);
+      expect(persona.title.length).toBeGreaterThan(1);
+      expect(persona.subtitle.length).toBeGreaterThan(5);
+    }
   });
 });

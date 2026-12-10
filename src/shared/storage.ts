@@ -1,4 +1,5 @@
 import { applyHeartbeat } from './analytics';
+import { detectDefaultLanguage, isSupportedLanguage } from './i18n';
 import type { StorageSchema, UserSettings } from './types';
 
 export const STORAGE_KEY = 'tubepulse_data_v1';
@@ -9,14 +10,17 @@ export const DEFAULT_SETTINGS: UserSettings = {
   overlayDefaultCollapsed: false,
   enableDislikeApi: true,
   trackShorts: true,
-  language: 'pl',
+  language: detectDefaultLanguage(),
   accentTheme: 'crimson'
 };
 
 export function createEmptyStorage(): StorageSchema {
   return {
     version: 1,
-    settings: { ...DEFAULT_SETTINGS },
+    settings: {
+      ...DEFAULT_SETTINGS,
+      language: detectDefaultLanguage()
+    },
     daily: {},
     channels: {},
     videos: {},
@@ -28,9 +32,14 @@ function normalizeStorage(raw: unknown): StorageSchema {
   const base = createEmptyStorage();
   if (!raw || typeof raw !== 'object') return base;
   const obj = raw as Partial<StorageSchema>;
+  const rawLang = obj.settings?.language;
   return {
     version: 1,
-    settings: { ...DEFAULT_SETTINGS, ...(obj.settings ?? {}) },
+    settings: {
+      ...base.settings,
+      ...(obj.settings ?? {}),
+      language: isSupportedLanguage(rawLang) ? rawLang : base.settings.language
+    },
     daily: obj.daily && typeof obj.daily === 'object' ? obj.daily : {},
     channels: obj.channels && typeof obj.channels === 'object' ? obj.channels : {},
     videos: obj.videos && typeof obj.videos === 'object' ? obj.videos : {},

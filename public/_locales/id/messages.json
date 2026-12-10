@@ -1,0 +1,11 @@
+{
+  "appName": {
+    "message": "TubePulse — Statistik & Analitik YouTube"
+  },
+  "appDesc": {
+    "message": "Telemetri video YouTube langsung, rasio dislike, waktu yang dihemat, analitik tontonan lokal, kartu Wrapped & Panel Samping."
+  },
+  "appDescFirefox": {
+    "message": "Telemetri video YouTube langsung, rasio dislike, waktu yang dihemat, analitik tontonan lokal, kartu Wrapped & Bilah Samping."
+  }
+}

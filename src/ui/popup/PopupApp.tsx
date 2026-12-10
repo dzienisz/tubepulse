@@ -7,7 +7,7 @@ import {
   formatFinishTime,
   getLocalDateKey
 } from '../../shared/analytics';
-import { t } from '../../shared/i18n';
+import { getIntlLocale, t } from '../../shared/i18n';
 import { openCompanionPanelFromPopup } from '../../shared/browser-panel';
 import { saveSettings } from '../../shared/storage';
 import { GoalRing, MiniBarChart } from '../components/Charts';
@@ -32,11 +32,11 @@ export const PopupApp: React.FC = () => {
   const last7Days = Array.from({ length: 7 }, (_, i) => {
     const dt = new Date(Date.now() - (6 - i) * 86_400_000);
     const key = getLocalDateKey(dt.getTime());
-    const label = dt.toLocaleDateString(lang === 'pl' ? 'pl-PL' : 'en-US', {
+    const label = dt.toLocaleDateString(getIntlLocale(lang), {
       weekday: 'short'
     });
     return {
-      label: label.slice(0, 3),
+      label: label.length > 3 ? label.slice(0, 3) : label,
       sec: data.daily[key]?.realWatchSec ?? 0
     };
   });

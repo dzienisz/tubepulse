@@ -1,0 +1,11 @@
+{
+  "appName": {
+    "message": "TubePulse — Statistiques YouTube"
+  },
+  "appDesc": {
+    "message": "Télémétrie YouTube en direct, ratio de dislikes, temps gagné, analytique privée de visionnage, cartes Wrapped et panneau latéral."
+  },
+  "appDescFirefox": {
+    "message": "Télémétrie YouTube en direct, ratio de dislikes, temps gagné, analytique privée de visionnage, cartes Wrapped et barre latérale."
+  }
+}

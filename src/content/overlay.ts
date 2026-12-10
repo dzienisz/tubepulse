@@ -5,8 +5,8 @@ import {
   formatFinishTime,
   inferCategory
 } from '../shared/analytics';
-import { t } from '../shared/i18n';
-import type { RydData, StorageSchema, UserSettings } from '../shared/types';
+import { getIntlLocale, t } from '../shared/i18n';
+import type { Language, RydData, StorageSchema, UserSettings } from '../shared/types';
 import type { VideoMetadata } from './metadata';
 import overlayCss from './overlay.css?inline';
 import type { TrackerStateSnapshot } from './tracker';
@@ -198,6 +198,7 @@ export class YouTubeOverlay {
         ? t(lang, 'watchNthTime', { n: vidStats.watchCount })
         : t(lang, 'firstTime');
 
+    const locale = getIntlLocale(lang);
     const approvalWidth = health.approvalRatio !== null ? Math.round(health.approvalRatio) : 0;
 
     container.innerHTML = `
@@ -277,10 +278,10 @@ export class YouTubeOverlay {
 
           <div class="tp-drawer ${this.drawerOpen ? '' : 'hidden'}">
             <div class="tp-exact-row">
-              <div class="tp-exact-cell"><span class="k">${t(lang, 'views')}</span><span class="v">${meta.views.toLocaleString()}</span></div>
-              <div class="tp-exact-cell"><span class="k">${t(lang, 'likes')}</span><span class="v">${likes.toLocaleString()}</span></div>
-              <div class="tp-exact-cell"><span class="k">${t(lang, 'dislikes')}</span><span class="v">${dislikes !== null ? dislikes.toLocaleString() : '—'}</span></div>
-              <div class="tp-exact-cell"><span class="k">${t(lang, 'comments')}</span><span class="v">${meta.comments.toLocaleString()}</span></div>
+              <div class="tp-exact-cell"><span class="k">${t(lang, 'views')}</span><span class="v">${meta.views.toLocaleString(locale)}</span></div>
+              <div class="tp-exact-cell"><span class="k">${t(lang, 'likes')}</span><span class="v">${likes.toLocaleString(locale)}</span></div>
+              <div class="tp-exact-cell"><span class="k">${t(lang, 'dislikes')}</span><span class="v">${dislikes !== null ? dislikes.toLocaleString(locale) : '—'}</span></div>
+              <div class="tp-exact-cell"><span class="k">${t(lang, 'comments')}</span><span class="v">${meta.comments.toLocaleString(locale)}</span></div>
             </div>
 
             ${
@@ -307,7 +308,7 @@ export class YouTubeOverlay {
     this.bindEvents(container, lang);
   }
 
-  private bindEvents(container: HTMLElement, lang: 'pl' | 'en'): void {
+  private bindEvents(container: HTMLElement, lang: Language): void {
     container.querySelectorAll<HTMLButtonElement>('[data-action]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const action = btn.dataset.action;

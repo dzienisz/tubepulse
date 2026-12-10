@@ -31,7 +31,7 @@ import {
   formatDuration,
   summarizePeriod
 } from '../../shared/analytics';
-import { t } from '../../shared/i18n';
+import { getIntlLocale, SUPPORTED_LANGUAGES, t } from '../../shared/i18n';
 import { EXTENSION_MODULES } from '../../shared/modules';
 import {
   exportBackupJson,
@@ -628,7 +628,7 @@ export const DashboardApp: React.FC = () => {
                         </a>
                       </div>
                       <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 3 }}>
-                        {v.channelName} · {v.category} · {new Date(v.lastWatchedAt).toLocaleDateString()}
+                        {v.channelName} · {v.category} · {new Date(v.lastWatchedAt).toLocaleDateString(getIntlLocale(lang))}
                       </div>
                     </div>
                     <div className="tabular" style={{ textAlign: 'right', flexShrink: 0 }}>
@@ -702,8 +702,11 @@ export const DashboardApp: React.FC = () => {
                   value={data.settings.language}
                   onChange={(e) => saveSettings({ language: e.target.value as Language })}
                 >
-                  <option value="pl">Polski</option>
-                  <option value="en">English</option>
+                  {SUPPORTED_LANGUAGES.map((opt) => (
+                    <option key={opt.code} value={opt.code}>
+                      {opt.nativeLabel}
+                    </option>
+                  ))}
                 </select>
               </div>
 
