@@ -166,6 +166,10 @@ describe('TubePulse analytics engine', () => {
     const persona = computeViewerPersona(demo, 'pl');
     expect(persona.title.length).toBeGreaterThan(2);
     expect(inferCategory('', 'React Tutorial', [])).toBe('Tech & Code');
+
+    const empty = createEmptyStorage();
+    expect(empty.settings.reviewPromptDismissed).toBe(false);
+    expect(empty.settings.hasExportedWrapped).toBe(false);
   });
 });
 

@@ -100,6 +100,8 @@ export interface UserSettings {
   trackShorts: boolean;
   language: Language;
   accentTheme: AccentTheme;
+  reviewPromptDismissed?: boolean;
+  hasExportedWrapped?: boolean;
 }
 
 export interface StorageSchema {

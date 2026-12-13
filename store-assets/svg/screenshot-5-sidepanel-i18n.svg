@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="0 0 1280 800">
+  <defs>
+    <linearGradient id="accentGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ff2e54"/>
+      <stop offset="100%" stop-color="#00e5ff"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="0.18" cy="0.22" r="0.65">
+      <stop offset="0%" stop-color="#ff2e54" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#090a0f" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="0.82" cy="0.78" r="0.65">
+      <stop offset="0%" stop-color="#00e5ff" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#090a0f" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1280" height="800" fill="#090a0f"/>
+  <rect width="1280" height="800" fill="url(#glow1)"/>
+  <rect width="1280" height="800" fill="url(#glow2)"/>
+
+  <!-- Left: Global Languages & Privacy Value Prop -->
+  <rect x="76" y="90" width="224" height="32" rx="16" fill="#181c2c" stroke="#2d344c"/>
+  <text x="188" y="111" text-anchor="middle" fill="#00e5ff" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700">12 LANGUAGES · 100% LOCAL</text>
+
+  <text x="76" y="190" fill="#f3f5fc" font-family="Inter, Arial, sans-serif" font-size="44" font-weight="900">Built for Global</text>
+  <text x="76" y="244" fill="#f3f5fc" font-family="Inter, Arial, sans-serif" font-size="44" font-weight="900">YouTube Viewers.</text>
+  <text x="76" y="298" fill="#00e5ff" font-family="Inter, Arial, sans-serif" font-size="44" font-weight="900">Zero API Keys.</text>
+
+  <text x="76" y="348" fill="#94a3b8" font-family="Inter, Arial, sans-serif" font-size="18">Auto-detects your browser language or switch anytime in Settings.</text>
+
+  <!-- 12 Language Pills Grid -->
+  <rect x="76" y="388" width="166" height="44" rx="12" fill="#141826" stroke="#2b3148"/>
+  <text x="159" y="415" text-anchor="middle" fill="#f3f5fc" font-family="Inter, Arial, sans-serif" font-size="13.5" font-weight="700"><tspan fill="#00e5ff">EN</tspan> · English</text>
+  <rect x="256" y="388" width="166" height="44" rx="12" fill="#141826" stroke="#ff2e54" stroke-opacity="0.55"/>
+  <text x="339" y="415" text-anchor="middle" fill="#f3f5fc" font-family="Inter, Arial, sans-serif" font-size="13.5" font-weight="700"><tspan fill="#ff5a78">PL</tspan> · Polski</text>
+  <rect x="436" y="388" width="166" height="44" rx="12" fill="#141826" stroke="#2b3148"/>
+  <text x="519" y="415" text-anchor="middle" fill="#f3f5fc" font-family="Inter, Arial, sans-serif" font-size="13.5" font-weight="700"><tspan fill="#00e5ff">ES</tspan> · Español</text>
+
+  <rect x="76" y="446" width="166" height="44" rx="12" fill="#141826" stroke="#2b3148"/>
+  <text x="159" y="473" text-anchor="middle" fill="#f3f5fc" font-family="Inter, Arial, sans-serif" font-size="13.5" font-weight="700"><tspan fill="#00e5ff">PT</tspan> · Português</text>
+  <rect x="256" y="446" width="166" height="44" rx="12" fill="#141826" stroke="#2b3148"/>
+  <text x="339" y="473" text-anchor="middle" fill="#f3f5fc" font-family="Inter, Arial, sans-serif" font-size="13.5" font-weight="700"><tspan fill="#00e5ff">DE</tspan> · Deutsch</text>
+  <rect x="436" y="446" width="166" height="44" rx="12" fill="#141826" stroke="#2b3148"/>
+  <text x="519" y="473" text-anchor="middle" fill="#f3f5fc" font-family="Inter, Arial, sans-serif" font-size="13.5" font-weight="700"><tspan fill="#00e5ff">FR</tspan> · Français</text>
+
+  <rect x="76" y="504" width="166" height="44" rx="12" fill="#141826" stroke="#2b3148"/>
+  <text x="159" y="531" text-anchor="middle" fill="#f3f5fc" font-family="Inter, Arial, sans-serif" font-size="13.5" font-weight="700"><tspan fill="#00e5ff">IT</tspan> · Italiano</text>
+  <rect x="256" y="504" width="166" height="44" rx="12" fill="#141826" stroke="#2b3148"/>
+  <text x="339" y="531" text-anchor="middle" fill="#f3f5fc" font-family="Inter, Arial, sans-serif" font-size="13.5" font-weight="700"><tspan fill="#00e5ff">JA</tspan> · 日本語</text>
+  <rect x="436" y="504" width="166" height="44" rx="12" fill="#141826" stroke="#2b3148"/>
+  <text x="519" y="531" text-anchor="middle" fill="#f3f5fc" font-family="Inter, Arial, sans-serif" font-size="13.5" font-weight="700"><tspan fill="#00e5ff">KO</tspan> · 한국어</text>
+
+  <rect x="76" y="562" width="166" height="44" rx="12" fill="#141826" stroke="#2b3148"/>
+  <text x="159" y="589" text-anchor="middle" fill="#f3f5fc" font-family="Inter, Arial, sans-serif" font-size="13.5" font-weight="700"><tspan fill="#00e5ff">ZH</tspan> · 简体中文</text>
+  <rect x="256" y="562" width="166" height="44" rx="12" fill="#141826" stroke="#2b3148"/>
+  <text x="339" y="589" text-anchor="middle" fill="#f3f5fc" font-family="Inter, Arial, sans-serif" font-size="13.5" font-weight="700"><tspan fill="#00e5ff">HI</tspan> · हिन्दी</text>
+  <rect x="436" y="562" width="166" height="44" rx="12" fill="#141826" stroke="#2b3148"/>
+  <text x="519" y="589" text-anchor="middle" fill="#f3f5fc" font-family="Inter, Arial, sans-serif" font-size="13.5" font-weight="700"><tspan fill="#00e5ff">ID</tspan> · Indonesia</text>
+
+  <rect x="76" y="636" width="526" height="68" rx="16" fill="#101a21" stroke="#00e5ff" stroke-opacity="0.35"/>
+  <text x="102" y="665" fill="#00e5ff" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="800">Chrome Local Storage Only + JSON Backup</text>
+  <text x="102" y="688" fill="#94a3b8" font-family="Inter, Arial, sans-serif" font-size="13">No accounts · No tracking servers · Export or reset your stats anytime</text>
+
+  <!-- Right: Docked Chrome Side Panel + Lounge Architecture -->
+  <rect x="688" y="56" width="516" height="688" rx="26" fill="#10131e" stroke="url(#accentGrad)" stroke-width="2"/>
+  <text x="720" y="106" fill="#f3f5fc" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="800">Side Panel Companion</text>
+  <rect x="1044" y="82" width="128" height="32" rx="10" fill="#181c2c" stroke="#2c324a"/>
+  <text x="1108" y="103" text-anchor="middle" fill="#cbd5e1" font-family="Inter, Arial, sans-serif" font-size="12.5" font-weight="700">Dashboard ↗</text>
+
+  <!-- 3 Tabs -->
+  <rect x="720" y="136" width="452" height="44" rx="12" fill="#161a28"/>
+  <rect x="726" y="141" width="142" height="34" rx="9" fill="#23283d"/>
+  <text x="797" y="163" text-anchor="middle" fill="#f3f5fc" font-family="Inter, Arial, sans-serif" font-size="13.5" font-weight="800">Live</text>
+  <text x="946" y="163" text-anchor="middle" fill="#8e96b3" font-family="Inter, Arial, sans-serif" font-size="13.5" font-weight="700">Today</text>
+  <text x="1096" y="163" text-anchor="middle" fill="#8e96b3" font-family="Inter, Arial, sans-serif" font-size="13.5" font-weight="700">Lounge</text>
+
+  <!-- Live Telemetry Card -->
+  <rect x="720" y="200" width="452" height="162" rx="16" fill="#141826" stroke="#272c40"/>
+  <rect x="742" y="220" width="110" height="24" rx="12" fill="#0d2936"/>
+  <text x="797" y="236" text-anchor="middle" fill="#00e5ff" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="700">Tech &amp; Code</text>
+  <rect x="1062" y="220" width="88" height="24" rx="12" fill="#103628"/>
+  <text x="1106" y="236" text-anchor="middle" fill="#34d399" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="800">S+ · 94/100</text>
+  <text x="742" y="276" fill="#f3f5fc" font-family="Inter, Arial, sans-serif" font-size="17" font-weight="800">How Modern GPUs Compute Shaders</text>
+  <text x="742" y="302" fill="#8e96b3" font-family="Inter, Arial, sans-serif" font-size="13">Branch Education</text>
+  <text x="742" y="340" fill="#cbd5e1" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700">Finishes at 23:55</text>
+  <text x="1044" y="340" fill="#00e5ff" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700">1.5x · 14:22 / 29:00</text>
+
+  <!-- Metrics 2x2 -->
+  <rect x="720" y="378" width="218" height="92" rx="14" fill="#141826" stroke="#272c40"/>
+  <text x="742" y="408" fill="#8e96b3" font-family="Inter, Arial, sans-serif" font-size="12">Engagement</text>
+  <text x="742" y="446" fill="#f3f5fc" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="800">7.42%</text>
+  <rect x="954" y="378" width="218" height="92" rx="14" fill="#141826" stroke="#272c40"/>
+  <text x="976" y="408" fill="#8e96b3" font-family="Inter, Arial, sans-serif" font-size="12">Approval (RYD)</text>
+  <text x="976" y="446" fill="#34d399" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="800">98.7%</text>
+
+  <!-- Future Lounge Preview -->
+  <rect x="720" y="490" width="452" height="222" rx="16" fill="#141522" stroke="#30364c"/>
+  <rect x="742" y="512" width="240" height="26" rx="13" fill="#0f2c3a"/>
+  <text x="862" y="529" text-anchor="middle" fill="#00e5ff" font-family="Inter, Arial, sans-serif" font-size="11.5" font-weight="700">COMING SOON • ARCHITECTURE READY</text>
+  <text x="742" y="570" fill="#f3f5fc" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="800">TubePulse Lounge — Private Chat</text>
+  <text x="742" y="604" fill="#94a3b8" font-family="Inter, Arial, sans-serif" font-size="13">✓ Per-video rooms synced with current Video ID</text>
+  <text x="742" y="632" fill="#94a3b8" font-family="Inter, Arial, sans-serif" font-size="13">✓ Share Wrapped badges &amp; timestamp reactions</text>
+  <text x="742" y="660" fill="#94a3b8" font-family="Inter, Arial, sans-serif" font-size="13">✓ End-to-end encrypted rooms for friends</text>
+  <text x="742" y="694" fill="#646c88" font-family="Inter, Arial, sans-serif" font-size="12">Chrome Side Panel · Edge Side Panel · Firefox Sidebar</text>
+</svg>

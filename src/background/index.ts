@@ -191,6 +191,13 @@ chrome.runtime.onMessage.addListener((message: RuntimeMessage, sender, sendRespo
   return false;
 });
 
+chrome.runtime.onInstalled.addListener((details) => {
+  if (details.reason === 'install') {
+    const welcomeUrl = `${chrome.runtime.getURL('dashboard.html')}?welcome=1`;
+    chrome.tabs.create({ url: welcomeUrl }).catch(() => undefined);
+  }
+});
+
 chrome.tabs.onRemoved.addListener((tabId) => {
   enqueueStorageTask(async (current) => {
     if (current.activeSession?.tabId === tabId) {

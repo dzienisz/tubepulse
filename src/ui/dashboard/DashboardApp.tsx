@@ -15,8 +15,10 @@ import {
   Settings,
   ShieldCheck,
   Sparkles,
+  Star,
   Tv,
   Upload,
+  X,
   Zap
 } from 'lucide-react';
 import React, { useMemo, useRef, useState } from 'react';
@@ -65,7 +67,23 @@ export const DashboardApp: React.FC = () => {
   const [historyQuery, setHistoryQuery] = useState('');
   const [historyFilter, setHistoryFilter] = useState<'all' | 'regular' | 'shorts'>('all');
   const [notice, setNotice] = useState<string | null>(null);
+  const [welcomeDismissed, setWelcomeDismissed] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const isWelcomeParam =
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('welcome') === '1';
+
+  const manifestVersion =
+    typeof chrome !== 'undefined' && chrome.runtime?.getManifest
+      ? chrome.runtime.getManifest().version
+      : '1.2.0';
+
+  const isFirefox =
+    typeof navigator !== 'undefined' && /firefox/i.test(navigator.userAgent);
+  const reviewUrl = isFirefox
+    ? 'https://addons.mozilla.org/firefox/addon/tubepulse/'
+    : 'https://chromewebstore.google.com/detail/tubepulse/hmafjlkbcklombchdmciohhcfkpmbeon/reviews';
 
   const showNotice = (msg: string) => {
     setNotice(msg);
@@ -182,7 +200,7 @@ export const DashboardApp: React.FC = () => {
           </div>
           <div>
             <div style={{ fontSize: 16, fontWeight: 900, letterSpacing: '-0.01em' }}>TubePulse</div>
-            <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>v1.0 · Local First</div>
+            <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>v{manifestVersion} · Local First</div>
           </div>
         </div>
 
@@ -251,7 +269,7 @@ export const DashboardApp: React.FC = () => {
           </div>
         )}
 
-        {!hasAnyData && tab !== 'settings' && tab !== 'lounge' && (
+        {((isWelcomeParam && !welcomeDismissed) || (!hasAnyData && tab !== 'settings' && tab !== 'lounge')) && (
           <div
             className="tp-card"
             style={{
@@ -265,19 +283,89 @@ export const DashboardApp: React.FC = () => {
               flexWrap: 'wrap'
             }}
           >
-            <div style={{ maxWidth: 640 }}>
+            <div style={{ maxWidth: 660 }}>
               <div style={{ fontSize: 17, fontWeight: 800, marginBottom: 4 }}>
                 {t(lang, 'welcomeTitle')}
               </div>
               <div style={{ fontSize: 13.5, color: 'var(--text-muted)', lineHeight: 1.5 }}>
                 {t(lang, 'welcomeDesc')}
               </div>
+              <div style={{ fontSize: 12.5, color: 'var(--text-main)', marginTop: 10, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                <span>1. {t(lang, 'onboardingStep1')}</span>
+                <span>2. {t(lang, 'onboardingStep2')}</span>
+              </div>
             </div>
-            <button className="tp-btn tp-btn-primary" onClick={handleLoadDemo}>
-              <Sparkles size={16} /> {t(lang, 'loadDemoBtn')}
-            </button>
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+              <a
+                className="tp-btn"
+                href="https://www.youtube.com/"
+                target="_blank"
+                rel="noreferrer"
+                style={{ textDecoration: 'none' }}
+              >
+                <ExternalLink size={15} /> {t(lang, 'openYoutubeBtn')}
+              </a>
+              <button className="tp-btn tp-btn-primary" onClick={handleLoadDemo}>
+                <Sparkles size={16} /> {t(lang, 'loadDemoBtn')}
+              </button>
+              {isWelcomeParam && hasAnyData && (
+                <button
+                  className="tp-btn"
+                  aria-label={t(lang, 'dismissBtn')}
+                  onClick={() => setWelcomeDismissed(true)}
+                >
+                  <X size={15} />
+                </button>
+              )}
+            </div>
           </div>
         )}
+
+        {!data.settings.reviewPromptDismissed &&
+          (streak.activeDays >= 5 || Boolean(data.settings.hasExportedWrapped)) &&
+          tab !== 'settings' && (
+            <div
+              className="tp-card"
+              style={{
+                marginBottom: 18,
+                padding: '12px 16px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 14,
+                flexWrap: 'wrap',
+                borderColor: 'rgba(255, 196, 61, 0.35)',
+                background: 'linear-gradient(90deg, rgba(255, 196, 61, 0.08), rgba(0, 229, 255, 0.04))'
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <Star size={18} color="#ffc43d" />
+                <div>
+                  <div style={{ fontSize: 13.5, fontWeight: 700 }}>{t(lang, 'reviewBannerTitle')}</div>
+                  <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{t(lang, 'reviewBannerDesc')}</div>
+                </div>
+              </div>
+              <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                <a
+                  className="tp-btn tp-btn-primary"
+                  href={reviewUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  style={{ textDecoration: 'none', padding: '7px 12px', fontSize: 12.5 }}
+                  onClick={() => void saveSettings({ reviewPromptDismissed: true })}
+                >
+                  <Star size={14} /> {t(lang, 'rateStoreBtn')}
+                </a>
+                <button
+                  className="tp-btn"
+                  style={{ padding: '7px 10px', fontSize: 12 }}
+                  onClick={() => void saveSettings({ reviewPromptDismissed: true })}
+                >
+                  {t(lang, 'dismissBtn')}
+                </button>
+              </div>
+            </div>
+          )}
 
         {/* OVERVIEW */}
         {tab === 'overview' && (
@@ -784,6 +872,41 @@ export const DashboardApp: React.FC = () => {
                   style={{ display: 'none' }}
                   onChange={handleImportFile}
                 />
+              </div>
+            </div>
+
+            <div className="tp-card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 15, fontWeight: 800 }}>
+                <Star size={16} color="#ffc43d" /> {t(lang, 'feedbackCardTitle')}
+              </div>
+              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                <a
+                  className="tp-btn tp-btn-primary"
+                  href={reviewUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  style={{ textDecoration: 'none' }}
+                >
+                  <Star size={15} /> {t(lang, 'rateStoreBtn')}
+                </a>
+                <a
+                  className="tp-btn"
+                  href="https://github.com/dzienisz/tubepulse/issues"
+                  target="_blank"
+                  rel="noreferrer"
+                  style={{ textDecoration: 'none' }}
+                >
+                  <ExternalLink size={15} /> {t(lang, 'reportBugBtn')}
+                </a>
+                <a
+                  className="tp-btn"
+                  href="https://dzienko.dev/tubepulse.html"
+                  target="_blank"
+                  rel="noreferrer"
+                  style={{ textDecoration: 'none' }}
+                >
+                  <ExternalLink size={15} /> {t(lang, 'visitWebsiteBtn')}
+                </a>
               </div>
             </div>
           </div>

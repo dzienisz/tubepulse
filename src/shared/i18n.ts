@@ -190,7 +190,17 @@ const EN_TRANSLATIONS = {
   personaExplorerSub: 'Exploring {count} unique creators across your feed.',
   personaDeepDiverBadge: '🎧 Deep Diver',
   personaDeepDiverTitle: 'Deep Diver',
-  personaDeepDiverSub: 'Focused on long-form, intentional watching.'
+  personaDeepDiverSub: 'Focused on long-form, intentional watching.',
+  onboardingStep1: 'Pin TubePulse to your browser toolbar (puzzle icon) for 1-click stats',
+  onboardingStep2: 'Open any YouTube video to see live telemetry, or load 90-day demo data below',
+  openYoutubeBtn: 'Open YouTube',
+  reviewBannerTitle: 'Enjoying TubePulse?',
+  reviewBannerDesc: 'A quick 5-star review helps other YouTube watchers discover a 100% local, zero-tracking extension.',
+  rateStoreBtn: 'Rate TubePulse',
+  dismissBtn: 'Dismiss',
+  feedbackCardTitle: 'Community & Feedback',
+  reportBugBtn: 'Request Feature / Report Bug',
+  visitWebsiteBtn: 'Website & Guide'
 } as const;
 
 export type TranslationKey = keyof typeof EN_TRANSLATIONS;
@@ -332,7 +342,17 @@ const TRANSLATIONS: Record<Language, Record<TranslationKey, string>> = {
     personaExplorerSub: 'Odwiedzasz już {count} różnych kanałów i stale poszerzasz horyzonty.',
     personaDeepDiverBadge: '🎧 Deep Diver',
     personaDeepDiverTitle: 'Świadomy Widz',
-    personaDeepDiverSub: 'Skupiasz się na wartościowych, dłuższych materiałach.'
+    personaDeepDiverSub: 'Skupiasz się na wartościowych, dłuższych materiałach.',
+    onboardingStep1: 'Przypnij TubePulse do paska przeglądarki (ikona puzzla), aby mieć statystyki pod ręką',
+    onboardingStep2: 'Otwórz dowolny film na YouTube lub załaduj poniżej 90-dniowe dane demo',
+    openYoutubeBtn: 'Otwórz YouTube',
+    reviewBannerTitle: 'Podoba Ci się TubePulse?',
+    reviewBannerDesc: 'Krótka ocena 5★ pomaga innym widzom znaleźć w 100% lokalną wtyczkę bez śledzenia.',
+    rateStoreBtn: 'Oceń w sklepie',
+    dismissBtn: 'Ukryj',
+    feedbackCardTitle: 'Społeczność i opinie',
+    reportBugBtn: 'Zgłoś błąd lub pomysł',
+    visitWebsiteBtn: 'Strona projektu'
   },
 
   es: {
@@ -469,7 +489,17 @@ const TRANSLATIONS: Record<Language, Record<TranslationKey, string>> = {
     personaExplorerSub: 'Explorando {count} creadores distintos en tu feed.',
     personaDeepDiverBadge: '🎧 Deep Diver',
     personaDeepDiverTitle: 'Espectador Profundo',
-    personaDeepDiverSub: 'Enfocado en contenido largo y visualización consciente.'
+    personaDeepDiverSub: 'Enfocado en contenido largo y visualización consciente.',
+    onboardingStep1: 'Fija TubePulse en la barra del navegador (icono de puzle) para ver estadísticas en 1 clic',
+    onboardingStep2: 'Abre cualquier video de YouTube o carga datos demo de 90 días abajo',
+    openYoutubeBtn: 'Abrir YouTube',
+    reviewBannerTitle: '¿Te gusta TubePulse?',
+    reviewBannerDesc: 'Una reseña rápida de 5★ ayuda a otros usuarios a descubrir una extensión 100 % local y sin rastreo.',
+    rateStoreBtn: 'Calificar TubePulse',
+    dismissBtn: 'Ocultar',
+    feedbackCardTitle: 'Comunidad y comentarios',
+    reportBugBtn: 'Sugerir mejora / Reportar error',
+    visitWebsiteBtn: 'Web y guía'
   },
 
   pt: {
@@ -606,7 +636,17 @@ const TRANSLATIONS: Record<Language, Record<TranslationKey, string>> = {
     personaExplorerSub: 'Explorando {count} criadores únicos no seu feed.',
     personaDeepDiverBadge: '🎧 Deep Diver',
     personaDeepDiverTitle: 'Espectador Imersivo',
-    personaDeepDiverSub: 'Focado em vídeos longos e conteúdo aprofundado.'
+    personaDeepDiverSub: 'Focado em vídeos longos e conteúdo aprofundado.',
+    onboardingStep1: 'Fixe o TubePulse na barra do navegador (ícone de quebra-cabeça) para acesso em 1 clique',
+    onboardingStep2: 'Abra qualquer vídeo no YouTube ou carregue os dados demo de 90 dias abaixo',
+    openYoutubeBtn: 'Abrir YouTube',
+    reviewBannerTitle: 'Curtindo o TubePulse?',
+    reviewBannerDesc: 'Uma avaliação rápida de 5★ ajuda outros usuários a descobrir uma extensão 100% local e sem rastreamento.',
+    rateStoreBtn: 'Avaliar TubePulse',
+    dismissBtn: 'Dispensar',
+    feedbackCardTitle: 'Comunidade e feedback',
+    reportBugBtn: 'Sugerir recurso / Relatar bug',
+    visitWebsiteBtn: 'Site e guia'
   },
 
   de: {
@@ -743,7 +783,17 @@ const TRANSLATIONS: Record<Language, Record<TranslationKey, string>> = {
     personaExplorerSub: 'Du erkundest bereits {count} verschiedene Kanäle.',
     personaDeepDiverBadge: '🎧 Deep Diver',
     personaDeepDiverTitle: 'Deep Diver',
-    personaDeepDiverSub: 'Fokussiert auf lange, bewusste Inhalte.'
+    personaDeepDiverSub: 'Fokussiert auf lange, bewusste Inhalte.',
+    onboardingStep1: 'Hefte TubePulse an deine Browser-Leiste (Puzzlesymbol) für Statistiken per 1-Klick',
+    onboardingStep2: 'Öffne ein beliebiges YouTube-Video oder lade unten die 90-Tage-Demodaten',
+    openYoutubeBtn: 'YouTube öffnen',
+    reviewBannerTitle: 'Gefällt dir TubePulse?',
+    reviewBannerDesc: 'Eine kurze 5★-Bewertung hilft anderen Nutzern, eine 100 % lokale Erweiterung ohne Tracking zu finden.',
+    rateStoreBtn: 'TubePulse bewerten',
+    dismissBtn: 'Ausblenden',
+    feedbackCardTitle: 'Community & Feedback',
+    reportBugBtn: 'Feature wünschen / Bug melden',
+    visitWebsiteBtn: 'Website & Guide'
   },
 
   fr: {
@@ -880,7 +930,17 @@ const TRANSLATIONS: Record<Language, Record<TranslationKey, string>> = {
     personaExplorerSub: 'Vous explorez déjà {count} chaînes différentes.',
     personaDeepDiverBadge: '🎧 Deep Diver',
     personaDeepDiverTitle: 'Spectateur Attentif',
-    personaDeepDiverSub: 'Axé sur les formats longs et le visionnage intentionnel.'
+    personaDeepDiverSub: 'Axé sur les formats longs et le visionnage intentionnel.',
+    onboardingStep1: 'Épinglez TubePulse dans la barre du navigateur (icône puzzle) pour vos stats en 1 clic',
+    onboardingStep2: 'Ouvrez une vidéo YouTube ou chargez les données démo de 90 jours ci-dessous',
+    openYoutubeBtn: 'Ouvrir YouTube',
+    reviewBannerTitle: 'Vous aimez TubePulse ?',
+    reviewBannerDesc: 'Une note 5★ rapide aide d’autres utilisateurs à découvrir une extension 100 % locale sans suivi.',
+    rateStoreBtn: 'Noter TubePulse',
+    dismissBtn: 'Masquer',
+    feedbackCardTitle: 'Communauté & retours',
+    reportBugBtn: 'Proposer une idée / Signaler un bug',
+    visitWebsiteBtn: 'Site web & guide'
   },
 
   it: {
@@ -1017,7 +1077,17 @@ const TRANSLATIONS: Record<Language, Record<TranslationKey, string>> = {
     personaExplorerSub: 'Stai esplorando {count} creator unici nel tuo feed.',
     personaDeepDiverBadge: '🎧 Deep Diver',
     personaDeepDiverTitle: 'Spettatore Profondo',
-    personaDeepDiverSub: 'Concentrato su video lunghi e visione consapevole.'
+    personaDeepDiverSub: 'Concentrato su video lunghi e visione consapevole.',
+    onboardingStep1: 'Fissa TubePulse nella barra del browser (icona puzzle) per accedere alle statistiche in 1 clic',
+    onboardingStep2: 'Apri qualsiasi video su YouTube oppure carica qui sotto i dati demo di 90 giorni',
+    openYoutubeBtn: 'Apri YouTube',
+    reviewBannerTitle: 'Ti piace TubePulse?',
+    reviewBannerDesc: 'Una recensione rapida a 5★ aiuta altri utenti a scoprire un’estensione 100% locale senza tracciamento.',
+    rateStoreBtn: 'Valuta TubePulse',
+    dismissBtn: 'Chiudi',
+    feedbackCardTitle: 'Community e feedback',
+    reportBugBtn: 'Richiedi funzione / Segnala bug',
+    visitWebsiteBtn: 'Sito e guida'
   },
 
   ja: {
@@ -1154,7 +1224,17 @@ const TRANSLATIONS: Record<Language, Record<TranslationKey, string>> = {
     personaExplorerSub: 'すでに {count} ものユニークなチャンネルを視聴しています。',
     personaDeepDiverBadge: '🎧 Deep Diver',
     personaDeepDiverTitle: 'ディープ・ダイバー',
-    personaDeepDiverSub: '長尺コンテンツをじっくり味わう集中視聴スタイルです。'
+    personaDeepDiverSub: '長尺コンテンツをじっくり味わう集中視聴スタイルです。',
+    onboardingStep1: 'ブラウザのツールバー（パズルアイコン）にTubePulseをピン留めするとワンクリックで確認できます',
+    onboardingStep2: 'YouTube動画を開くか、下から90日間のデモデータを読み込んでみてください',
+    openYoutubeBtn: 'YouTubeを開く',
+    reviewBannerTitle: 'TubePulseを気に入っていただけましたか？',
+    reviewBannerDesc: '5★レビューをいただくと、100%ローカルでトラッキングなしの拡張機能を探している方に見つけてもらいやすくなります。',
+    rateStoreBtn: 'ストアで評価する',
+    dismissBtn: '閉じる',
+    feedbackCardTitle: 'コミュニティ＆フィードバック',
+    reportBugBtn: '機能リクエスト / バグ報告',
+    visitWebsiteBtn: '公式サイト＆ガイド'
   },
 
   ko: {
@@ -1291,7 +1371,17 @@ const TRANSLATIONS: Record<Language, Record<TranslationKey, string>> = {
     personaExplorerSub: '이미 {count}개의 다양한 채널을 넘나들며 탐험 중입니다.',
     personaDeepDiverBadge: '🎧 Deep Diver',
     personaDeepDiverTitle: '딥 다이버',
-    personaDeepDiverSub: '긴 호흡의 깊이 있는 콘텐츠에 집중합니다.'
+    personaDeepDiverSub: '긴 호흡의 깊이 있는 콘텐츠에 집중합니다.',
+    onboardingStep1: '원클릭 통계를 위해 브라우저 툴바(퍼즐 아이콘)에 TubePulse를 고정하세요',
+    onboardingStep2: 'YouTube 동영상을 열거나 아래에서 90일 데모 데이터를 불러와 바로 살펴보세요',
+    openYoutubeBtn: 'YouTube 열기',
+    reviewBannerTitle: 'TubePulse가 마음에 드셨나요?',
+    reviewBannerDesc: '짧은 5★ 리뷰는 다른 시청자들이 추적 없는 100% 로컬 확장 프로그램을 찾는 데 큰 도움이 됩니다.',
+    rateStoreBtn: '스토어에서 평가하기',
+    dismissBtn: '닫기',
+    feedbackCardTitle: '커뮤니티 및 피드백',
+    reportBugBtn: '기능 제안 / 버그 제보',
+    visitWebsiteBtn: '웹사이트 및 가이드'
   },
 
   zh: {
@@ -1428,7 +1518,17 @@ const TRANSLATIONS: Record<Language, Record<TranslationKey, string>> = {
     personaExplorerSub: '你已经探索了 {count} 个不同创作者的频道。',
     personaDeepDiverBadge: '🎧 Deep Diver',
     personaDeepDiverTitle: '深度沉浸者',
-    personaDeepDiverSub: '专注于优质长视频与沉浸式深度观看。'
+    personaDeepDiverSub: '专注于优质长视频与沉浸式深度观看。',
+    onboardingStep1: '点击浏览器右上角拼图图标，将 TubePulse 固定到工具栏即可一键查看统计',
+    onboardingStep2: '打开任意 YouTube 视频查看实时数据，或点击下方加载 90 天演示数据',
+    openYoutubeBtn: '打开 YouTube',
+    reviewBannerTitle: '喜欢使用 TubePulse 吗？',
+    reviewBannerDesc: '简短的 5★ 好评能帮助更多用户发现这款 100% 本地、零追踪的扩展程序。',
+    rateStoreBtn: '去商店评分',
+    dismissBtn: '以后再说',
+    feedbackCardTitle: '社区与反馈',
+    reportBugBtn: '功能建议 / 问题反馈',
+    visitWebsiteBtn: '官网与使用指南'
   },
 
   hi: {
@@ -1565,7 +1665,17 @@ const TRANSLATIONS: Record<Language, Record<TranslationKey, string>> = {
     personaExplorerSub: 'आप पहले ही {count} अलग-अलग क्रिएटर्स को देख चुके हैं।',
     personaDeepDiverBadge: '🎧 Deep Diver',
     personaDeepDiverTitle: 'डीप डाइवर',
-    personaDeepDiverSub: 'गहन और लंबे वीडियो देखने पर केंद्रित।'
+    personaDeepDiverSub: 'गहन और लंबे वीडियो देखने पर केंद्रित।',
+    onboardingStep1: '1-क्लिक आंकड़ों के लिए ब्राउज़र टूलबार (पज़ल आइकन) में TubePulse पिन करें',
+    onboardingStep2: 'लाइव टेलीमेट्री देखने के लिए कोई YouTube वीडियो खोलें या नीचे 90 दिन का डेमो डेटा लोड करें',
+    openYoutubeBtn: 'YouTube खोलें',
+    reviewBannerTitle: 'क्या आपको TubePulse पसंद आ रहा है?',
+    reviewBannerDesc: 'एक त्वरित 5★ समीक्षा अन्य दर्शकों को 100% लोकल, ज़ीरो-ट्रैकिंग एक्सटेंशन खोजने में मदद करती है।',
+    rateStoreBtn: 'TubePulse को रेट करें',
+    dismissBtn: 'बंद करें',
+    feedbackCardTitle: 'समुदाय और फ़ीडबैक',
+    reportBugBtn: 'फ़ीचर अनुरोध / बग रिपोर्ट',
+    visitWebsiteBtn: 'वेबसाइट और गाइड'
   },
 
   id: {
@@ -1702,7 +1812,17 @@ const TRANSLATIONS: Record<Language, Record<TranslationKey, string>> = {
     personaExplorerSub: 'Menjelajahi {count} kreator unik di seluruh feed Anda.',
     personaDeepDiverBadge: '🎧 Deep Diver',
     personaDeepDiverTitle: 'Penikmat Mendalam',
-    personaDeepDiverSub: 'Fokus pada video panjang dan tontonan yang bermakna.'
+    personaDeepDiverSub: 'Fokus pada video panjang dan tontonan yang bermakna.',
+    onboardingStep1: 'Sematkan TubePulse ke bilah alat browser (ikon puzzle) untuk statistik 1-klik',
+    onboardingStep2: 'Buka video YouTube apa saja atau muat data demo 90 hari di bawah ini',
+    openYoutubeBtn: 'Buka YouTube',
+    reviewBannerTitle: 'Suka menggunakan TubePulse?',
+    reviewBannerDesc: 'Ulasan 5★ singkat membantu penonton lain menemukan ekstensi 100% lokal tanpa pelacakan ini.',
+    rateStoreBtn: 'Beri Rating TubePulse',
+    dismissBtn: 'Tutup',
+    feedbackCardTitle: 'Komunitas & Masukan',
+    reportBugBtn: 'Minta Fitur / Laporkan Bug',
+    visitWebsiteBtn: 'Situs & Panduan'
   }
 };
 

@@ -11,7 +11,9 @@ export const DEFAULT_SETTINGS: UserSettings = {
   enableDislikeApi: true,
   trackShorts: true,
   language: detectDefaultLanguage(),
-  accentTheme: 'crimson'
+  accentTheme: 'crimson',
+  reviewPromptDismissed: false,
+  hasExportedWrapped: false
 };
 
 export function createEmptyStorage(): StorageSchema {

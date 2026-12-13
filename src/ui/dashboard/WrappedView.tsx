@@ -7,6 +7,7 @@ import {
   summarizePeriod
 } from '../../shared/analytics';
 import { t } from '../../shared/i18n';
+import { saveSettings } from '../../shared/storage';
 import type { AccentTheme, StorageSchema } from '../../shared/types';
 
 interface WrappedViewProps {
@@ -163,7 +164,7 @@ export const WrappedView: React.FC<WrappedViewProps> = ({ data }) => {
     ctx.fillStyle = '#646c88';
     ctx.font = `600 21px ${uiFont}`;
     ctx.fillText(
-      `${t(lang, 'peakHour')}: ${String(summary.peakHour).padStart(2, '0')}:00  ·  ${t(lang, 'bestStreak')}: ${streak.best} ${t(lang, 'days')}  ·  TubePulse`,
+      `${t(lang, 'peakHour')}: ${String(summary.peakHour).padStart(2, '0')}:00  ·  ${t(lang, 'bestStreak')}: ${streak.best} ${t(lang, 'days')}  ·  dzienko.dev/tubepulse`,
       96,
       1265
     );
@@ -172,6 +173,7 @@ export const WrappedView: React.FC<WrappedViewProps> = ({ data }) => {
     link.download = `tubepulse-wrapped-${period}.png`;
     link.href = canvas.toDataURL('image/png');
     link.click();
+    void saveSettings({ hasExportedWrapped: true });
   };
 
   const copySummary = () => {
@@ -181,7 +183,8 @@ export const WrappedView: React.FC<WrappedViewProps> = ({ data }) => {
       `${t(lang, 'totalWatchTime')}: ${formatCompactDuration(summary.realWatchSec)}`,
       `${t(lang, 'timeSaved')}: +${formatCompactDuration(summary.timeSavedSec)} (${summary.avgSpeed.toFixed(2)}x)`,
       `${t(lang, 'videosCompleted')}: ${summary.videosWatched + summary.shortsWatched}`,
-      `${t(lang, 'topChannels')}: ${summary.topChannels.map((c, i) => `#${i + 1} ${c.name} (${formatCompactDuration(c.sec)})`).join(', ')}`
+      `${t(lang, 'topChannels')}: ${summary.topChannels.map((c, i) => `#${i + 1} ${c.name} (${formatCompactDuration(c.sec)})`).join(', ')}`,
+      'Generated locally with TubePulse — https://dzienko.dev/tubepulse.html'
     ];
     navigator.clipboard?.writeText(lines.join('\n')).catch(() => undefined);
     setCopied(true);
