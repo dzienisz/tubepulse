@@ -89,3 +89,4 @@ TubePulse transforms YouTube into a live video telemetry cockpit and personal wa
     - Do you sell user data to third parties? **No**
     - Do you use or transfer user data for purposes unrelated to the item's single purpose? **No**
     - Do you use or transfer user data to determine creditworthiness or for lending purposes? **No**
+- **Optional uninstall survey**: After uninstall, the browser opens a Google Form for voluntary feedback. Responses are anonymous and covered by Google's Privacy Policy; the link includes no video IDs, watch history, or identifiers.
