@@ -28,7 +28,7 @@ A privacy-first, zero-API-key **Manifest V3** browser extension (Chrome, Edge & 
 - **Shadow DOM On-Page Overlay**: Video Health Grade (`S+`–`C`), engagement rate, views/day velocity, optional Return YouTube Dislike approval bar, stream health, clickable tags, HD thumbnail link, live `Finishes at HH:MM` clock, 1-click speed pills (`1x`–`2x`), and personal channel watch history.
 - **Popup & Side Panel Companion**: Real-time "Now Watching" telemetry, daily goal ring, active streak, 7-day sparkline, Continue Watching `?t=Xs` resume list, and a modular `Lounge` tab ready for future extension-only video chat rooms.
 - **Full Analytics Dashboard**: 16-week watch heatmap, 24-hour chronotype chart, Long-form vs Shorts split, category breakdown, Viewer Persona badge, first-install onboarding & 90-day demo data loader, JSON export/import, and a pure Canvas 2D **Wrapped PNG Studio** (`1080×1350`).
-- **100% Local Privacy**: All personal watch history lives inside `chrome.storage.local` — zero accounts, zero API keys, and zero third-party tracking servers.
+- **Local-First Privacy**: All personal watch history lives inside `chrome.storage.local` — zero accounts, zero API keys, and zero third-party tracking servers. An optional anonymous Google Form opens after uninstall; no viewing data or identifiers are included with the link.
 
 ## 12 Global Languages
 

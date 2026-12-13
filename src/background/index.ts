@@ -2,9 +2,14 @@ import { applyHeartbeat } from '../shared/analytics';
 import { getFirefoxBrowser } from '../shared/browser-panel';
 import { loadStorage, saveStorage } from '../shared/storage';
 import type { RuntimeMessage, RydData, StorageSchema } from '../shared/types';
+import { registerUninstallSurvey } from '../shared/uninstall-survey';
 
 const MAX_STORED_VIDEOS = 2000;
 const RYD_CACHE_TTL_MS = 3_600_000; // 1 hour
+
+if (chrome.runtime?.setUninstallURL) {
+  registerUninstallSurvey(chrome.runtime);
+}
 
 const rydCache = new Map<string, { data: RydData | null; fetchedAt: number }>();
 
