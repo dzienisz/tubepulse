@@ -5,6 +5,7 @@ export interface BridgeVideoPayload {
   channelId: string;
   durationSec: number;
   views: number;
+  commentsText?: string;
   category: string;
   publishDate: string;
   tags: string[];
@@ -45,37 +46,48 @@ export function getRouteVideoInfo(href: string = window.location.href): { videoI
   }
 }
 
-function parseCompactCount(raw: string | null | undefined): number {
+export function parseCompactCount(raw: string | null | undefined): number {
   if (!raw) return 0;
   const cleaned = raw
-    .replace(/\u00a0/g, ' ')
+    .replace(/[\u00a0\u202f]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 
-  // Handle Polish & English shorthand e.g. "124 tys.", "1,4 mln", "45.2K", "1.2M"
-  const lower = cleaned.toLowerCase();
-  const match = lower.match(/(\d+(?:[.,]\d+)?)\s*(tys\.?|mln|mld|k|m|b)?/i);
-  if (!match) {
+  // Handle localized YouTube shorthands (EN, PL, ES/PT, DE/FR/IT, CJK, HI, ID)
+  const suffixMatch = cleaned.match(
+    /(\d+(?:[.,]\d+)?)\s*(tys\.?|mln|mld|mio\.?|mrd\.?|tsd\.?|mil|rb|jt|万|만|亿|억|लाख|करोड़|हज़ार|k|m|b)(?=$|[\s.,;:!?)]|[^\p{L}])/iu
+  );
+  if (!suffixMatch) {
     const digitsOnly = cleaned.replace(/[^\d]/g, '');
     return digitsOnly ? Number(digitsOnly) : 0;
   }
 
-  let numStr = match[1];
-  const suffix = (match[2] || '').toLowerCase();
-
-  // If no suffix and contains grouping commas/dots like "1,234,567" or "123 456"
-  if (!suffix) {
-    const digitsOnly = cleaned.replace(/[^\d]/g, '');
-    return digitsOnly ? Number(digitsOnly) : 0;
-  }
-
-  numStr = numStr.replace(',', '.');
+  const numStr = suffixMatch[1].replace(',', '.');
+  const suffix = suffixMatch[2].toLowerCase().replace(/\.$/, '');
   const val = parseFloat(numStr);
   if (!Number.isFinite(val)) return 0;
 
-  if (suffix.startsWith('tys') || suffix === 'k') return Math.round(val * 1000);
-  if (suffix === 'mln' || suffix === 'm') return Math.round(val * 1_000_000);
-  if (suffix === 'mld' || suffix === 'b') return Math.round(val * 1_000_000_000);
+  if (suffix === 'tys' || suffix === 'k' || suffix === 'tsd' || suffix === 'mil' || suffix === 'rb' || suffix === 'हज़ार') {
+    return Math.round(val * 1_000);
+  }
+  if (suffix === '万' || suffix === '만') {
+    return Math.round(val * 10_000);
+  }
+  if (suffix === 'लाख') {
+    return Math.round(val * 100_000);
+  }
+  if (suffix === 'mln' || suffix === 'mio' || suffix === 'm' || suffix === 'jt') {
+    return Math.round(val * 1_000_000);
+  }
+  if (suffix === 'करोड़') {
+    return Math.round(val * 10_000_000);
+  }
+  if (suffix === '억' || suffix === '亿') {
+    return Math.round(val * 100_000_000);
+  }
+  if (suffix === 'mld' || suffix === 'mrd' || suffix === 'b') {
+    return Math.round(val * 1_000_000_000);
+  }
   return Math.round(val);
 }
 
@@ -189,7 +201,7 @@ export function extractVideoMetadata(
     durationSec,
     views: matchingBridge?.views || readDomViews(isShort),
     likes: readDomLikes(isShort),
-    comments: readDomComments(),
+    comments: readDomComments() || parseCompactCount(matchingBridge?.commentsText),
     category: matchingBridge?.category || '',
     publishDate: matchingBridge?.publishDate || '',
     tags: matchingBridge?.tags || [],

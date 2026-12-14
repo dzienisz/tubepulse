@@ -14,6 +14,7 @@ import {
   getLocalDateKey,
   inferCategory
 } from '../analytics';
+import { parseCompactCount } from '../../content/metadata';
 import { createEmptyStorage, generateDemoData } from '../storage';
 import {
   SUPPORTED_LANGUAGES,
@@ -142,6 +143,25 @@ describe('TubePulse analytics engine', () => {
     const weak = computeVideoHealth(100_000, 500, 500, 20, '2026-12-03T12:00:00Z', now);
     expect(weak.grade).toBe('C');
     expect(weak.approvalRatio).toBeCloseTo(50, 1);
+
+    // Mega-viral high-approval classic should not be penalized for lower L/V %
+    const viral = computeVideoHealth(1_850_000_000, 19_500_000, 523_000, 2_400_000, '2009-10-24T00:00:00Z', now);
+    expect(viral.score).toBeGreaterThanOrEqual(80);
+    expect(['S+', 'S']).toContain(viral.grade);
+
+    // Heavily disliked high-velocity clickbait must still stay C
+    const clickbait = computeVideoHealth(1_000_000, 5_000, 15_000, 200, '2026-12-06T12:00:00Z', now);
+    expect(clickbait.grade).toBe('C');
+  });
+
+  it('parses localized compact YouTube counts accurately', () => {
+    expect(parseCompactCount('2,4 mln')).toBe(2_400_000);
+    expect(parseCompactCount('2.4M')).toBe(2_400_000);
+    expect(parseCompactCount('124 tys.')).toBe(124_000);
+    expect(parseCompactCount('240万')).toBe(2_400_000);
+    expect(parseCompactCount('1,846,892,664')).toBe(1_846_892_664);
+    expect(parseCompactCount('45.2K')).toBe(45_200);
+    expect(parseCompactCount('')).toBe(0);
   });
 
   it('computes streaks, heatmaps, categories, continue-watching, and personas', () => {

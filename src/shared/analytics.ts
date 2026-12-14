@@ -124,13 +124,26 @@ export function computeVideoHealth(
     }
   }
 
-  // Score out of 100 combining like ratio, engagement, and approval
-  const likePoints = Math.min(40, (likeViewRatio / 6) * 40);
-  const engPoints = Math.min(25, (engagementRate / 7) * 25);
-  const approvalPoints =
-    approvalRatio !== null ? Math.min(35, Math.max(0, ((approvalRatio - 70) / 30) * 35)) : 24;
+  // Score out of 100: logarithmically scale engagement expectations for viral reach, plus approval & velocity
+  const logExcess = safeViews > 100_000 ? Math.log10(safeViews / 100_000) : 0;
+  const targetLikeRatio = Math.max(1.2, 5.0 - logExcess * 0.9);
+  const targetEngRatio = Math.max(1.5, 6.0 - logExcess * 1.05);
 
-  const score = Math.round(Math.max(0, Math.min(100, likePoints + engPoints + approvalPoints)));
+  const likePoints = Math.min(35, (likeViewRatio / targetLikeRatio) * 35);
+  const engPoints = Math.min(20, (engagementRate / targetEngRatio) * 20);
+  const approvalPoints =
+    approvalRatio !== null
+      ? Math.min(35, Math.max(0, ((approvalRatio - 65) / 35) * 35))
+      : 24;
+  const velocityEligible = approvalRatio === null || approvalRatio >= 75;
+  const velocityPoints =
+    velocityEligible && viewsPerDay !== null && viewsPerDay > 0
+      ? Math.min(10, Math.max(0, (Math.log10(viewsPerDay) - 1) * 2.5))
+      : 0;
+
+  const score = Math.round(
+    Math.max(0, Math.min(100, likePoints + engPoints + approvalPoints + velocityPoints))
+  );
 
   let grade: HealthGrade = 'C';
   if (score >= 90) grade = 'S+';

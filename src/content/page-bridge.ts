@@ -7,6 +7,7 @@ interface BridgeVideoData {
   channelId: string;
   durationSec: number;
   views: number;
+  commentsText: string;
   category: string;
   publishDate: string;
   tags: string[];
@@ -66,17 +67,100 @@ function extractFromPlayerResponse(pr: YtPlayerResponse | undefined | null): Par
 }
 
 let cachedResponse: Partial<BridgeVideoData> | null = null;
+let cachedPageData: unknown = null;
+
+function readYtTextField(node: unknown): string {
+  if (!node || typeof node !== 'object') return '';
+  const obj = node as { simpleText?: unknown; runs?: Array<{ text?: unknown }> };
+  if (typeof obj.simpleText === 'string' && obj.simpleText.trim()) {
+    return obj.simpleText.trim();
+  }
+  if (Array.isArray(obj.runs)) {
+    const joined = obj.runs
+      .map((r) => (typeof r?.text === 'string' ? r.text : ''))
+      .join('')
+      .trim();
+    if (joined) return joined;
+  }
+  return '';
+}
+
+function findNestedCommentCount(node: unknown, depth: number = 0): string {
+  if (!node || typeof node !== 'object' || depth > 8) return '';
+  if (Array.isArray(node)) {
+    for (const item of node) {
+      const hit = findNestedCommentCount(item, depth + 1);
+      if (hit) return hit;
+    }
+    return '';
+  }
+  const obj = node as Record<string, unknown>;
+  const headerRenderer = obj.commentsEntryPointHeaderRenderer as { commentCount?: unknown } | undefined;
+  if (headerRenderer?.commentCount) {
+    const text = readYtTextField(headerRenderer.commentCount);
+    if (text) return text;
+  }
+  for (const [k, v] of Object.entries(obj)) {
+    if (k === 'engagementPanels') continue;
+    if (v && typeof v === 'object') {
+      const hit = findNestedCommentCount(v, depth + 1);
+      if (hit) return hit;
+    }
+  }
+  return '';
+}
+
+function extractCommentsText(ytData: unknown, expectedVideoId: string): string {
+  if (!ytData || typeof ytData !== 'object') return '';
+  const data = ytData as {
+    currentVideoEndpoint?: { watchEndpoint?: { videoId?: string } };
+    engagementPanels?: Array<{
+      engagementPanelSectionListRenderer?: {
+        panelIdentifier?: string;
+        targetId?: string;
+        header?: {
+          engagementPanelTitleHeaderRenderer?: {
+            contextualInfo?: unknown;
+          };
+        };
+      };
+    }>;
+  };
+
+  const dataVideoId = data.currentVideoEndpoint?.watchEndpoint?.videoId;
+  if (dataVideoId && dataVideoId !== expectedVideoId) {
+    return '';
+  }
+
+  if (Array.isArray(data.engagementPanels)) {
+    for (const panel of data.engagementPanels) {
+      const renderer = panel?.engagementPanelSectionListRenderer;
+      if (!renderer) continue;
+      const ident = `${renderer.panelIdentifier || ''} ${renderer.targetId || ''}`.toLowerCase();
+      if (ident.includes('comment')) {
+        const text = readYtTextField(renderer.header?.engagementPanelTitleHeaderRenderer?.contextualInfo);
+        if (text) return text;
+      }
+    }
+  }
+
+  return findNestedCommentCount(ytData);
+}
 
 function collectBridgeData(): BridgeVideoData | null {
   const urlVideoId = getCurrentVideoIdFromUrl();
   if (!urlVideoId) return null;
 
   const isShort = window.location.pathname.startsWith('/shorts/');
-  const flexy = document.querySelector('ytd-watch-flexy') as (HTMLElement & { playerData?: YtPlayerResponse }) | null;
+  const flexy = document.querySelector('ytd-watch-flexy') as (HTMLElement & {
+    playerData?: YtPlayerResponse;
+    data?: unknown;
+  }) | null;
   const flexyData = extractFromPlayerResponse(flexy?.playerData);
 
   const initialPr = (window as unknown as { ytInitialPlayerResponse?: YtPlayerResponse }).ytInitialPlayerResponse;
   const initialData = extractFromPlayerResponse(initialPr);
+  const initialYtData = (window as unknown as { ytInitialData?: unknown }).ytInitialData;
 
   const moviePlayer = document.getElementById('movie_player') as (HTMLElement & {
     getVideoData?: () => { video_id?: string; title?: string; author?: string };
@@ -95,6 +179,10 @@ function collectBridgeData(): BridgeVideoData | null {
     (initialData?.videoId === urlVideoId ? initialData : null);
 
   const mpMatches = mpData?.video_id === urlVideoId;
+  const commentsText =
+    extractCommentsText(cachedPageData, urlVideoId) ||
+    extractCommentsText(flexy?.data, urlVideoId) ||
+    extractCommentsText(initialYtData, urlVideoId);
 
   return {
     videoId: urlVideoId,
@@ -103,6 +191,7 @@ function collectBridgeData(): BridgeVideoData | null {
     channelId: chosen?.channelId || '',
     durationSec: chosen?.durationSec || (mpMatches ? mpDuration : 0) || 0,
     views: chosen?.views || 0,
+    commentsText,
     category: chosen?.category || '',
     publishDate: chosen?.publishDate || '',
     tags: chosen?.tags || [],
@@ -124,10 +213,13 @@ function emitBridgeData(): void {
 }
 
 window.addEventListener('yt-page-data-updated', (evt: Event) => {
-  const detail = (evt as CustomEvent<{ pageData?: { playerResponse?: YtPlayerResponse } }>).detail;
+  const detail = (evt as CustomEvent<{ pageData?: { playerResponse?: YtPlayerResponse; response?: unknown } }>).detail;
   const parsed = extractFromPlayerResponse(detail?.pageData?.playerResponse);
   if (parsed?.videoId) {
     cachedResponse = parsed;
+  }
+  if (detail?.pageData?.response) {
+    cachedPageData = detail.pageData.response;
   }
   emitBridgeData();
 });

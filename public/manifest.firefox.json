@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "default_locale": "en",
   "name": "__MSG_appName__",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "author": "Kamil Dzieniszewski",
   "homepage_url": "https://dzienko.dev/tubepulse.html",
   "description": "__MSG_appDescFirefox__",

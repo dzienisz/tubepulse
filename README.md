@@ -1,7 +1,7 @@
 # TubePulse — YouTube Watch Time, Live Telemetry & Wrapped Stats
 
 [![Chrome Web Store](https://img.shields.io/badge/Chrome%20Web%20Store-Install%20TubePulse-ff2e54?style=for-the-badge&logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/tubepulse/hmafjlkbcklombchdmciohhcfkpmbeon)
-[![Version](https://img.shields.io/badge/version-1.2.0-00e5ff?style=for-the-badge)](https://github.com/dzienisz/tubepulse/releases)
+[![Version](https://img.shields.io/badge/version-1.2.1-00e5ff?style=for-the-badge)](https://github.com/dzienisz/tubepulse/releases)
 [![Languages](https://img.shields.io/badge/languages-12-10b981?style=for-the-badge)](#12-global-languages)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=for-the-badge)](LICENSE)
 
@@ -56,6 +56,6 @@ npm run social-kit   # Generate social media graphics, PDF carousel & 9:16 Reel
 
 ## Release & Promotion Assets
 
-- `release/` — `tubepulse-v1.2.0.zip` (Chrome), `tubepulse-edge-v1.2.0.zip` (Edge), `tubepulse-firefox-v1.2.0.zip` (Firefox), and `tubepulse-firefox-source-v1.2.0.zip` (AMO source review archive)
+- `release/` — `tubepulse-v1.2.1.zip` (Chrome), `tubepulse-edge-v1.2.1.zip` (Edge), `tubepulse-firefox-v1.2.1.zip` (Firefox), and `tubepulse-firefox-source-v1.2.1.zip` (AMO source review archive)
 - `store-assets/` — 5 store screenshots (`1280×800`), `icon-128`, `440×280` & `1400×560` promo tiles, `STORE_LISTING.md`, `STORE_LISTING_I18N.md`, `EDGE_AND_FIREFOX_PUBLISHING.md`, `PRIVACY_POLICY.md`
 - `social-kit/` & `all-promos/` — `1200×675` hero, `1080×1080` square card, 4-slide LinkedIn PDF carousel, `1080×1920` 9:16 Reel, `1920×1080` 15s promo video, `POSTS.md`, and `DEVTO_ARTICLE.md`
