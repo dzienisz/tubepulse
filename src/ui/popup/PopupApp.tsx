@@ -1,4 +1,4 @@
-import { Activity, Flame, LayoutDashboard, PanelRightOpen, Play, Zap } from 'lucide-react';
+import { Activity, LayoutDashboard, Lock, PanelRightOpen, Pause, Play, Zap } from 'lucide-react';
 import React from 'react';
 import {
   computeStreak,
@@ -7,8 +7,8 @@ import {
   formatFinishTime,
   getLocalDateKey
 } from '../../shared/analytics';
-import { getIntlLocale, t } from '../../shared/i18n';
 import { openCompanionPanelFromPopup } from '../../shared/browser-panel';
+import { getIntlLocale, t } from '../../shared/i18n';
 import { saveSettings } from '../../shared/storage';
 import { GoalRing, MiniBarChart } from '../components/Charts';
 import { useTubePulseStorage } from '../hooks/useTubePulseStorage';
@@ -16,6 +16,7 @@ import { useTubePulseStorage } from '../hooks/useTubePulseStorage';
 export const PopupApp: React.FC = () => {
   const { data } = useTubePulseStorage();
   const lang = data.settings.language;
+  const isPro = data.settings.uiMode === 'pro';
   const todayKey = getLocalDateKey();
   const todayStats = data.daily[todayKey];
   const todaySec = todayStats?.realWatchSec ?? 0;
@@ -25,7 +26,11 @@ export const PopupApp: React.FC = () => {
 
   const streak = computeStreak(data.daily, todayKey);
   const active =
-    data.activeSession && Date.now() - data.activeSession.updatedAt < 30_000
+    isPro &&
+    !data.settings.trackingPaused &&
+    data.settings.saveVideoHistory !== false &&
+    data.activeSession &&
+    Date.now() - data.activeSession.updatedAt < 30_000
       ? data.activeSession
       : null;
 
@@ -45,8 +50,8 @@ export const PopupApp: React.FC = () => {
     .sort((a, b) => b.realWatchSec - a.realWatchSec)
     .slice(0, 3);
 
-  const openDashboard = () => {
-    chrome.runtime.sendMessage({ type: 'OPEN_DASHBOARD' });
+  const openDashboard = (tab?: string) => {
+    chrome.runtime.sendMessage({ type: 'OPEN_DASHBOARD', tab });
   };
 
   const openSidePanel = () => {
@@ -54,113 +59,216 @@ export const PopupApp: React.FC = () => {
   };
 
   return (
-    <div style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 12 }}>
+    <div style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 11 }}>
       {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
           <div
             style={{
-              width: 30,
-              height: 30,
-              borderRadius: 9,
-              background: 'linear-gradient(135deg, var(--accent), var(--accent-2))',
+              width: 28,
+              height: 28,
+              borderRadius: 8,
+              background: isPro
+                ? 'linear-gradient(135deg, var(--accent), var(--accent-2))'
+                : 'var(--bg-card)',
+              border: '1px solid var(--border-subtle)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center'
             }}
           >
-            <Activity size={17} color="#fff" />
+            <Activity size={16} color={isPro ? '#fff' : 'var(--accent)'} />
           </div>
           <div>
-            <div style={{ fontSize: 15, fontWeight: 800, letterSpacing: '-0.01em' }}>TubePulse</div>
-            <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{t(lang, 'brandTagline')}</div>
+            <div style={{ fontSize: 14.5, fontWeight: 800, letterSpacing: '-0.01em' }}>TubePulse</div>
+            <div style={{ fontSize: 10.5, color: 'var(--text-muted)' }}>{t(lang, 'brandTagline')}</div>
           </div>
         </div>
-        <span className="tp-badge tabular">
-          <Flame size={12} /> {streak.current} {t(lang, 'days')}
-        </span>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          <div className="tp-segmented" role="group" aria-label={t(lang, 'settingsMode')}>
+            <button
+              className={`tp-seg-btn ${!isPro ? 'active' : ''}`}
+              onClick={() => void saveSettings({ uiMode: 'simple' })}
+            >
+              {t(lang, 'modeSimple')}
+            </button>
+            <button
+              className={`tp-seg-btn ${isPro ? 'active' : ''}`}
+              onClick={() => void saveSettings({ uiMode: 'pro' })}
+            >
+              {t(lang, 'modePro')}
+            </button>
+          </div>
+
+          <button
+            className="tp-btn"
+            style={{ padding: '6px 8px' }}
+            title={data.settings.trackingPaused ? t(lang, 'resumeTracking') : t(lang, 'pauseTracking')}
+            aria-label={data.settings.trackingPaused ? t(lang, 'resumeTracking') : t(lang, 'pauseTracking')}
+            onClick={() => void saveSettings({ trackingPaused: !data.settings.trackingPaused })}
+          >
+            {data.settings.trackingPaused ? (
+              <Play size={13} color="var(--good)" />
+            ) : (
+              <Pause size={13} color="var(--text-muted)" />
+            )}
+          </button>
+        </div>
       </div>
 
-      {/* Live Now Watching */}
-      <div
-        className="tp-card"
-        style={{
-          padding: 12,
-          background: active
-            ? 'linear-gradient(135deg, rgba(255,46,84,0.12), rgba(0,229,255,0.08))'
-            : 'var(--bg-panel)'
-        }}
-      >
+      {/* Paused Banner */}
+      {data.settings.trackingPaused && (
         <div
+          className="tp-card"
           style={{
+            padding: '9px 12px',
             display: 'flex',
-            justifyContent: 'space-between',
             alignItems: 'center',
-            marginBottom: 6
+            justifyContent: 'space-between',
+            gap: 10,
+            background: 'var(--bg-card)'
           }}
         >
-          <span
+          <span style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600 }}>
+            {t(lang, 'trackingPaused')}
+          </span>
+          <button
+            className="tp-btn"
+            style={{ padding: '4px 10px', fontSize: 11.5 }}
+            onClick={() => void saveSettings({ trackingPaused: false })}
+          >
+            <Play size={11} /> {t(lang, 'resumeTracking')}
+          </button>
+        </div>
+      )}
+
+      {/* Live Now Watching (Pro mode only, when active & history enabled) */}
+      {isPro && !data.settings.trackingPaused && data.settings.saveVideoHistory !== false && (
+        <div
+          className="tp-card"
+          style={{
+            padding: 12,
+            background: active
+              ? 'linear-gradient(135deg, var(--accent-soft), var(--accent-2-soft))'
+              : 'var(--bg-panel)'
+          }}
+        >
+          <div
             style={{
-              fontSize: 10.5,
-              fontWeight: 700,
-              textTransform: 'uppercase',
-              letterSpacing: '0.06em',
-              color: active ? 'var(--accent-2)' : 'var(--text-dim)'
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              marginBottom: 6
             }}
           >
-            {t(lang, 'nowWatching')}
-            {active?.isMusic ? ' · YT Music' : ''}
-          </span>
-          {active && (
-            <span className="tp-badge tp-badge-cyan tabular">
-              <Play size={10} /> {active.playbackRate}x ·{' '}
-              {active.paused ? t(lang, 'paused') : formatFinishTime(Math.max(0, active.durationSec - active.currentTimeSec), active.playbackRate)}
+            <span
+              style={{
+                fontSize: 10.5,
+                fontWeight: 700,
+                textTransform: 'uppercase',
+                letterSpacing: '0.06em',
+                color: active ? 'var(--accent-2)' : 'var(--text-dim)'
+              }}
+            >
+              {t(lang, 'nowWatching')}
+              {active?.isMusic ? ' · YT Music' : ''}
             </span>
+            {active && (
+              <span className="tp-badge tp-badge-cyan tabular">
+                <Play size={10} /> {active.playbackRate}x ·{' '}
+                {active.paused
+                  ? t(lang, 'paused')
+                  : formatFinishTime(Math.max(0, active.durationSec - active.currentTimeSec), active.playbackRate)}
+              </span>
+            )}
+          </div>
+          {active ? (
+            <div>
+              <div
+                style={{
+                  fontSize: 13,
+                  fontWeight: 700,
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis'
+                }}
+              >
+                {active.title}
+              </div>
+              <div
+                className="tabular"
+                style={{
+                  fontSize: 11.5,
+                  color: 'var(--text-muted)',
+                  marginTop: 3,
+                  display: 'flex',
+                  justifyContent: 'space-between'
+                }}
+              >
+                <span>{active.channelName}</span>
+                <span>
+                  {formatDuration(active.currentTimeSec)} / {formatDuration(active.durationSec)}
+                </span>
+              </div>
+            </div>
+          ) : (
+            <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+              {t(lang, 'nothingPlaying')} — {t(lang, 'openYoutubeHint')}
+            </div>
           )}
         </div>
-        {active ? (
-          <div>
-            <div
-              style={{
-                fontSize: 13,
-                fontWeight: 700,
-                whiteSpace: 'nowrap',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis'
-              }}
-            >
-              {active.title}
-            </div>
-            <div
-              className="tabular"
-              style={{
-                fontSize: 11.5,
-                color: 'var(--text-muted)',
-                marginTop: 3,
-                display: 'flex',
-                justifyContent: 'space-between'
-              }}
-            >
-              <span>{active.channelName}</span>
-              <span>
-                {formatDuration(active.currentTimeSec)} / {formatDuration(active.durationSec)}
-              </span>
-            </div>
-          </div>
-        ) : (
-          <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-            {t(lang, 'nothingPlaying')} — {t(lang, 'openYoutubeHint')}
-          </div>
-        )}
-      </div>
+      )}
 
-      {/* Today Goal + Key KPIs */}
-      <div className="tp-card" style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-        <GoalRing currentSec={todaySec} goalMin={data.settings.dailyGoalMin} size={82} />
-        <div style={{ flex: 1, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+      {/* Today Summary + Optional Daily Limit */}
+      {data.settings.enableDailyLimit ? (
+        <div className="tp-card" style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+          <GoalRing currentSec={todaySec} goalMin={data.settings.dailyGoalMin} size={82} />
+          <div style={{ flex: 1, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+            <div style={{ background: 'var(--bg-card)', padding: '8px 10px', borderRadius: 10 }}>
+              <div style={{ fontSize: 10.5, color: 'var(--text-muted)' }}>{t(lang, 'today')}</div>
+              <div className="tabular" style={{ fontSize: 14, fontWeight: 800, marginTop: 2 }}>
+                {formatCompactDuration(todaySec)}
+              </div>
+            </div>
+            <div style={{ background: 'var(--bg-card)', padding: '8px 10px', borderRadius: 10 }}>
+              <div style={{ fontSize: 10.5, color: 'var(--text-muted)' }}>{t(lang, 'timeSaved')}</div>
+              <div
+                className="tabular"
+                style={{ fontSize: 14, fontWeight: 800, marginTop: 2, color: 'var(--accent-2)' }}
+              >
+                +{formatCompactDuration(todaySaved)}
+              </div>
+            </div>
+            <div style={{ background: 'var(--bg-card)', padding: '8px 10px', borderRadius: 10 }}>
+              <div style={{ fontSize: 10.5, color: 'var(--text-muted)' }}>{t(lang, 'dailyLimit')}</div>
+              <div className="tabular" style={{ fontSize: 13, fontWeight: 700, marginTop: 2 }}>
+                {data.settings.dailyGoalMin}m
+              </div>
+            </div>
+            <div style={{ background: 'var(--bg-card)', padding: '8px 10px', borderRadius: 10 }}>
+              <div style={{ fontSize: 10.5, color: 'var(--text-muted)' }}>
+                {isPro ? t(lang, 'shortsRatio') : t(lang, 'streak')}
+              </div>
+              <div className="tabular" style={{ fontSize: 13, fontWeight: 700, marginTop: 2 }}>
+                {isPro ? `${todayShortsPct}%` : `${streak.current} ${t(lang, 'days')}`}
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div
+          className="tp-card"
+          style={{
+            display: 'grid',
+            gridTemplateColumns: isPro ? '1fr 1fr' : 'repeat(3, minmax(0, 1fr))',
+            gap: 8,
+            padding: 12
+          }}
+        >
           <div style={{ background: 'var(--bg-card)', padding: '8px 10px', borderRadius: 10 }}>
             <div style={{ fontSize: 10.5, color: 'var(--text-muted)' }}>{t(lang, 'today')}</div>
-            <div className="tabular" style={{ fontSize: 14, fontWeight: 800, marginTop: 2 }}>
+            <div className="tabular" style={{ fontSize: 14.5, fontWeight: 800, marginTop: 2 }}>
               {formatCompactDuration(todaySec)}
             </div>
           </div>
@@ -168,25 +276,27 @@ export const PopupApp: React.FC = () => {
             <div style={{ fontSize: 10.5, color: 'var(--text-muted)' }}>{t(lang, 'timeSaved')}</div>
             <div
               className="tabular"
-              style={{ fontSize: 14, fontWeight: 800, marginTop: 2, color: 'var(--accent-2)' }}
+              style={{ fontSize: 14.5, fontWeight: 800, marginTop: 2, color: 'var(--accent-2)' }}
             >
               +{formatCompactDuration(todaySaved)}
             </div>
           </div>
           <div style={{ background: 'var(--bg-card)', padding: '8px 10px', borderRadius: 10 }}>
-            <div style={{ fontSize: 10.5, color: 'var(--text-muted)' }}>{t(lang, 'dailyGoal')}</div>
-            <div className="tabular" style={{ fontSize: 13, fontWeight: 700, marginTop: 2 }}>
-              {data.settings.dailyGoalMin}m
+            <div style={{ fontSize: 10.5, color: 'var(--text-muted)' }}>{t(lang, 'streak')}</div>
+            <div className="tabular" style={{ fontSize: 13.5, fontWeight: 700, marginTop: 2 }}>
+              {streak.current} {t(lang, 'days')}
             </div>
           </div>
-          <div style={{ background: 'var(--bg-card)', padding: '8px 10px', borderRadius: 10 }}>
-            <div style={{ fontSize: 10.5, color: 'var(--text-muted)' }}>{t(lang, 'shortsRatio')}</div>
-            <div className="tabular" style={{ fontSize: 13, fontWeight: 700, marginTop: 2 }}>
-              {todayShortsPct}%
+          {isPro && (
+            <div style={{ background: 'var(--bg-card)', padding: '8px 10px', borderRadius: 10 }}>
+              <div style={{ fontSize: 10.5, color: 'var(--text-muted)' }}>{t(lang, 'shortsRatio')}</div>
+              <div className="tabular" style={{ fontSize: 13.5, fontWeight: 700, marginTop: 2 }}>
+                {todayShortsPct}%
+              </div>
             </div>
-          </div>
+          )}
         </div>
-      </div>
+      )}
 
       {/* 7-Day Sparkline */}
       <div className="tp-card" style={{ padding: '12px 14px' }}>
@@ -268,14 +378,38 @@ export const PopupApp: React.FC = () => {
         </label>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-        <button className="tp-btn tp-btn-primary" onClick={openDashboard}>
+      <div style={{ display: 'grid', gridTemplateColumns: isPro ? '1fr 1fr' : '1fr', gap: 8 }}>
+        <button className="tp-btn tp-btn-primary" onClick={() => openDashboard()}>
           <LayoutDashboard size={15} /> {t(lang, 'openDashboard')}
         </button>
-        <button className="tp-btn" onClick={openSidePanel}>
-          <PanelRightOpen size={15} /> {t(lang, 'openSidePanel')}
-        </button>
+        {isPro && (
+          <button className="tp-btn" onClick={openSidePanel}>
+            <PanelRightOpen size={15} /> {t(lang, 'openSidePanel')}
+          </button>
+        )}
       </div>
+
+      {/* Quiet Privacy & Trust Footer */}
+      <button
+        type="button"
+        onClick={() => openDashboard('settings')}
+        style={{
+          appearance: 'none',
+          background: 'transparent',
+          border: 'none',
+          padding: '2px 4px',
+          color: 'var(--text-dim)',
+          fontSize: 11,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 5,
+          cursor: 'pointer'
+        }}
+      >
+        <Lock size={11} />
+        <span>{t(lang, 'trustFooter')}</span>
+      </button>
     </div>
   );
 };

@@ -11,7 +11,8 @@ export type Language =
   | 'zh'
   | 'hi'
   | 'id';
-export type AccentTheme = 'crimson' | 'cyber' | 'emerald';
+export type UiMode = 'simple' | 'pro';
+export type AccentTheme = 'slate' | 'crimson' | 'cyber' | 'emerald';
 export type HealthGrade = 'S+' | 'S' | 'A' | 'B' | 'C';
 
 export interface VideoRecord {
@@ -95,7 +96,11 @@ export interface RydData {
 }
 
 export interface UserSettings {
+  uiMode: UiMode;
   dailyGoalMin: number;
+  enableDailyLimit: boolean;
+  trackingPaused: boolean;
+  saveVideoHistory: boolean;
   showOverlay: boolean;
   overlayDefaultCollapsed: boolean;
   enableDislikeApi: boolean;
@@ -113,6 +118,7 @@ export interface StorageSchema {
   channels: Record<string, ChannelStats>;
   videos: Record<string, VideoRecord>;
   activeSession: ActiveSession | null;
+  lastTrackedSessionId?: string;
 }
 
 export interface HeartbeatPayload {

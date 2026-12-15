@@ -9,19 +9,21 @@ import {
   Flame,
   History,
   Lock,
-  MessageSquare,
+  Pause,
+  Play,
   RotateCcw,
   Search,
   Settings,
   ShieldCheck,
   Sparkles,
   Star,
+  Trash2,
   Tv,
   Upload,
   X,
   Zap
 } from 'lucide-react';
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   computeCategoryBreakdown,
   computeContinueWatching,
@@ -34,8 +36,10 @@ import {
   summarizePeriod
 } from '../../shared/analytics';
 import { getIntlLocale, SUPPORTED_LANGUAGES, t } from '../../shared/i18n';
-import { EXTENSION_MODULES } from '../../shared/modules';
 import {
+  clearTodayStats,
+  clearVideoHistoryOnly,
+  deleteVideoFromHistory,
   exportBackupJson,
   importBackupJson,
   loadDemoData,
@@ -47,15 +51,16 @@ import { HeatmapGrid, HourlyChart, SplitBar } from '../components/Charts';
 import { useTubePulseStorage } from '../hooks/useTubePulseStorage';
 import { WrappedView } from './WrappedView';
 
-type NavTab = 'overview' | 'channels' | 'history' | 'wrapped' | 'lounge' | 'settings';
+type NavTab = 'overview' | 'channels' | 'history' | 'wrapped' | 'settings';
 
 export const DashboardApp: React.FC = () => {
   const { data } = useTubePulseStorage();
   const lang = data.settings.language;
+  const isPro = data.settings.uiMode === 'pro';
 
   const initialTab = (() => {
     const hash = window.location.hash.replace('#', '');
-    if (['overview', 'channels', 'history', 'wrapped', 'lounge', 'settings'].includes(hash)) {
+    if (['overview', 'channels', 'history', 'wrapped', 'settings'].includes(hash)) {
       return hash as NavTab;
     }
     return 'overview';
@@ -69,6 +74,12 @@ export const DashboardApp: React.FC = () => {
   const [notice, setNotice] = useState<string | null>(null);
   const [welcomeDismissed, setWelcomeDismissed] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    if (!isPro && tab === 'history') {
+      setTab('overview');
+    }
+  }, [isPro, tab]);
 
   const isWelcomeParam =
     typeof window !== 'undefined' &&
@@ -164,7 +175,34 @@ export const DashboardApp: React.FC = () => {
     }
   };
 
+  const handleClearToday = async () => {
+    if (window.confirm(t(lang, 'clearTodayConfirm'))) {
+      await clearTodayStats();
+      showNotice(t(lang, 'clearTodayDone'));
+    }
+  };
+
+  const handleClearVideosOnly = async () => {
+    if (window.confirm(t(lang, 'clearVideosOnlyConfirm'))) {
+      await clearVideoHistoryOnly();
+      showNotice(t(lang, 'clearVideosOnlyDone'));
+    }
+  };
+
+  const handleDeleteVideo = async (videoId: string) => {
+    await deleteVideoFromHistory(videoId);
+    showNotice(t(lang, 'videoDeleted'));
+  };
+
   const regularSec = Math.max(0, allSummary.realWatchSec - allSummary.shortsWatchSec);
+
+  const navItems: ReadonlyArray<{ id: NavTab; label: string; icon: React.ComponentType<{ size?: number; color?: string }> }> = [
+    { id: 'overview', label: t(lang, 'navOverview'), icon: BarChart3 },
+    { id: 'channels', label: t(lang, 'navChannels'), icon: Tv },
+    ...(isPro ? [{ id: 'history' as const, label: t(lang, 'navHistory'), icon: History }] : []),
+    { id: 'wrapped', label: t(lang, 'navWrapped'), icon: Sparkles },
+    { id: 'settings', label: t(lang, 'navSettings'), icon: Settings }
+  ];
 
   return (
     <div style={{ display: 'flex', minHeight: '100vh' }}>
@@ -178,7 +216,7 @@ export const DashboardApp: React.FC = () => {
           padding: 18,
           display: 'flex',
           flexDirection: 'column',
-          gap: 18,
+          gap: 16,
           position: 'sticky',
           top: 0,
           height: '100vh'
@@ -190,13 +228,16 @@ export const DashboardApp: React.FC = () => {
               width: 34,
               height: 34,
               borderRadius: 10,
-              background: 'linear-gradient(135deg, var(--accent), var(--accent-2))',
+              background: isPro
+                ? 'linear-gradient(135deg, var(--accent), var(--accent-2))'
+                : 'var(--bg-card)',
+              border: '1px solid var(--border-subtle)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center'
             }}
           >
-            <Activity size={19} color="#fff" />
+            <Activity size={19} color={isPro ? '#fff' : 'var(--accent)'} />
           </div>
           <div>
             <div style={{ fontSize: 16, fontWeight: 900, letterSpacing: '-0.01em' }}>TubePulse</div>
@@ -204,17 +245,38 @@ export const DashboardApp: React.FC = () => {
           </div>
         </div>
 
+        {/* Simple / Pro Mode Switcher */}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+          <div className="tp-segmented" style={{ width: '100%', display: 'grid', gridTemplateColumns: '1fr 1fr' }}>
+            <button
+              className={`tp-seg-btn ${!isPro ? 'active' : ''}`}
+              onClick={() => void saveSettings({ uiMode: 'simple' })}
+            >
+              {t(lang, 'modeSimple')}
+            </button>
+            <button
+              className={`tp-seg-btn ${isPro ? 'active' : ''}`}
+              onClick={() => void saveSettings({ uiMode: 'pro' })}
+            >
+              {t(lang, 'modePro')}
+            </button>
+          </div>
+          <button
+            className="tp-btn"
+            style={{ padding: '7px 8px', flexShrink: 0 }}
+            title={data.settings.trackingPaused ? t(lang, 'resumeTracking') : t(lang, 'pauseTracking')}
+            onClick={() => void saveSettings({ trackingPaused: !data.settings.trackingPaused })}
+          >
+            {data.settings.trackingPaused ? (
+              <Play size={14} color="var(--good)" />
+            ) : (
+              <Pause size={14} color="var(--text-muted)" />
+            )}
+          </button>
+        </div>
+
         <nav style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-          {(
-            [
-              { id: 'overview', label: t(lang, 'navOverview'), icon: BarChart3 },
-              { id: 'channels', label: t(lang, 'navChannels'), icon: Tv },
-              { id: 'history', label: t(lang, 'navHistory'), icon: History },
-              { id: 'wrapped', label: t(lang, 'navWrapped'), icon: Sparkles },
-              { id: 'lounge', label: t(lang, 'navLounge'), icon: MessageSquare },
-              { id: 'settings', label: t(lang, 'navSettings'), icon: Settings }
-            ] as const
-          ).map((item) => {
+          {navItems.map((item) => {
             const Icon = item.icon;
             const active = tab === item.id;
             return (
@@ -269,13 +331,38 @@ export const DashboardApp: React.FC = () => {
           </div>
         )}
 
-        {((isWelcomeParam && !welcomeDismissed) || (!hasAnyData && tab !== 'settings' && tab !== 'lounge')) && (
+        {data.settings.trackingPaused && (
+          <div
+            className="tp-card"
+            style={{
+              marginBottom: 18,
+              padding: '11px 16px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 12
+            }}
+          >
+            <span style={{ fontSize: 13, color: 'var(--text-muted)', fontWeight: 600 }}>
+              {t(lang, 'trackingPaused')}
+            </span>
+            <button
+              className="tp-btn"
+              style={{ padding: '6px 12px', fontSize: 12.5 }}
+              onClick={() => void saveSettings({ trackingPaused: false })}
+            >
+              <Play size={13} /> {t(lang, 'resumeTracking')}
+            </button>
+          </div>
+        )}
+
+        {((isWelcomeParam && !welcomeDismissed) || (!hasAnyData && tab !== 'settings')) && (
           <div
             className="tp-card"
             style={{
               marginBottom: 22,
-              background: 'linear-gradient(135deg, rgba(255,46,84,0.14), rgba(0,229,255,0.09))',
-              borderColor: 'rgba(255,255,255,0.15)',
+              background: 'linear-gradient(135deg, var(--accent-soft), var(--accent-2-soft))',
+              borderColor: 'var(--border-strong)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
@@ -283,7 +370,7 @@ export const DashboardApp: React.FC = () => {
               flexWrap: 'wrap'
             }}
           >
-            <div style={{ maxWidth: 660 }}>
+            <div style={{ maxWidth: 640 }}>
               <div style={{ fontSize: 17, fontWeight: 800, marginBottom: 4 }}>
                 {t(lang, 'welcomeTitle')}
               </div>
@@ -295,7 +382,21 @@ export const DashboardApp: React.FC = () => {
                 <span>2. {t(lang, 'onboardingStep2')}</span>
               </div>
             </div>
-            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+              <div className="tp-segmented">
+                <button
+                  className={`tp-seg-btn ${!isPro ? 'active' : ''}`}
+                  onClick={() => void saveSettings({ uiMode: 'simple' })}
+                >
+                  {t(lang, 'modeSimple')}
+                </button>
+                <button
+                  className={`tp-seg-btn ${isPro ? 'active' : ''}`}
+                  onClick={() => void saveSettings({ uiMode: 'pro' })}
+                >
+                  {t(lang, 'modePro')}
+                </button>
+              </div>
               <a
                 className="tp-btn"
                 href="https://www.youtube.com/"
@@ -430,7 +531,7 @@ export const DashboardApp: React.FC = () => {
               <div
                 className="tp-card"
                 style={{
-                  background: 'linear-gradient(155deg, rgba(255,46,84,0.12), rgba(16,19,29,0.95) 60%)',
+                  background: 'linear-gradient(155deg, var(--accent-soft), var(--bg-panel) 65%)',
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'space-between'
@@ -466,7 +567,10 @@ export const DashboardApp: React.FC = () => {
                           width: 11,
                           height: 11,
                           borderRadius: 3,
-                          background: i === 0 ? 'rgba(255,255,255,0.06)' : `rgba(255, 46, 84, ${op})`
+                          background:
+                            i === 0
+                              ? 'rgba(255,255,255,0.06)'
+                              : `color-mix(in srgb, var(--accent) ${Math.round(op * 100)}%, #141824)`
                         }}
                       />
                     ))}
@@ -506,28 +610,32 @@ export const DashboardApp: React.FC = () => {
                   <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 10 }}>
                     {t(lang, 'categoriesTitle')}
                   </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                    {categories.slice(0, 4).map((cat) => (
-                      <div key={cat.category} style={{ fontSize: 12.5 }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 3 }}>
-                          <span>{cat.category}</span>
-                          <span className="tabular" style={{ color: 'var(--text-muted)' }}>
-                            {formatCompactDuration(cat.realWatchSec)} ({Math.round(cat.share * 100)}%)
-                          </span>
+                  {categories.length === 0 ? (
+                    <div style={{ fontSize: 12.5, color: 'var(--text-dim)' }}>{t(lang, 'noDataYet')}</div>
+                  ) : (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                      {categories.slice(0, 4).map((cat) => (
+                        <div key={cat.category} style={{ fontSize: 12.5 }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 3 }}>
+                            <span>{cat.category}</span>
+                            <span className="tabular" style={{ color: 'var(--text-muted)' }}>
+                              {formatCompactDuration(cat.realWatchSec)} ({Math.round(cat.share * 100)}%)
+                            </span>
+                          </div>
+                          <div style={{ height: 5, borderRadius: 999, background: 'rgba(255,255,255,0.06)' }}>
+                            <div
+                              style={{
+                                height: '100%',
+                                width: `${Math.round(cat.share * 100)}%`,
+                                borderRadius: 999,
+                                background: 'linear-gradient(90deg, var(--accent), var(--accent-2))'
+                              }}
+                            />
+                          </div>
                         </div>
-                        <div style={{ height: 5, borderRadius: 999, background: 'rgba(255,255,255,0.06)' }}>
-                          <div
-                            style={{
-                              height: '100%',
-                              width: `${Math.round(cat.share * 100)}%`,
-                              borderRadius: 999,
-                              background: 'linear-gradient(90deg, var(--accent), var(--accent-2))'
-                            }}
-                          />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -609,9 +717,32 @@ export const DashboardApp: React.FC = () => {
           </div>
         )}
 
-        {/* HISTORY & CONTINUE WATCHING */}
-        {tab === 'history' && (
+        {/* HISTORY & CONTINUE WATCHING (Pro Mode) */}
+        {tab === 'history' && isPro && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+            {data.settings.saveVideoHistory === false && (
+              <div
+                className="tp-card"
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 14,
+                  flexWrap: 'wrap'
+                }}
+              >
+                <div style={{ fontSize: 13.5, color: 'var(--text-muted)', lineHeight: 1.5, maxWidth: 620 }}>
+                  {t(lang, 'historyDisabledBanner')}
+                </div>
+                <button
+                  className="tp-btn tp-btn-primary"
+                  onClick={() => void saveSettings({ saveVideoHistory: true })}
+                >
+                  {t(lang, 'enableHistoryBtn')}
+                </button>
+              </div>
+            )}
+
             {continueList.length > 0 && (
               <div className="tp-card">
                 <div style={{ fontSize: 15, fontWeight: 800, marginBottom: 12 }}>
@@ -726,15 +857,25 @@ export const DashboardApp: React.FC = () => {
                         {v.channelName} · {v.category} · {new Date(v.lastWatchedAt).toLocaleDateString(getIntlLocale(lang))}
                       </div>
                     </div>
-                    <div className="tabular" style={{ textAlign: 'right', flexShrink: 0 }}>
-                      <div style={{ fontWeight: 700, fontSize: 13.5 }}>
-                        {formatCompactDuration(v.realWatchSec)}
-                      </div>
-                      {v.timeSavedSec >= 5 && (
-                        <div style={{ fontSize: 11, color: 'var(--accent-2)' }}>
-                          +{formatCompactDuration(v.timeSavedSec)} saved
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexShrink: 0 }}>
+                      <div className="tabular" style={{ textAlign: 'right' }}>
+                        <div style={{ fontWeight: 700, fontSize: 13.5 }}>
+                          {formatCompactDuration(v.realWatchSec)}
                         </div>
-                      )}
+                        {v.timeSavedSec >= 5 && (
+                          <div style={{ fontSize: 11, color: 'var(--accent-2)' }}>
+                            +{formatCompactDuration(v.timeSavedSec)} saved
+                          </div>
+                        )}
+                      </div>
+                      <button
+                        className="tp-btn"
+                        style={{ padding: '6px 8px' }}
+                        title={t(lang, 'dismissBtn')}
+                        onClick={() => void handleDeleteVideo(v.id)}
+                      >
+                        <Trash2 size={14} color="var(--text-muted)" />
+                      </button>
                     </div>
                   </div>
                 ))}
@@ -746,50 +887,34 @@ export const DashboardApp: React.FC = () => {
         {/* WRAPPED */}
         {tab === 'wrapped' && <WrappedView data={data} />}
 
-        {/* LOUNGE */}
-        {tab === 'lounge' && (
-          <div className="tp-card" style={{ maxWidth: 720, display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span className="tp-badge tp-badge-cyan">
-                <Sparkles size={13} /> {t(lang, 'loungeBadge')}
-              </span>
-              <Lock size={16} color="var(--text-muted)" />
-            </div>
-            <h2 style={{ margin: 0, fontSize: 22, fontWeight: 800 }}>{t(lang, 'loungeTitle')}</h2>
-            <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: 14, lineHeight: 1.6 }}>
-              {t(lang, 'loungeDesc')}
-            </p>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              {[t(lang, 'loungeFeature1'), t(lang, 'loungeFeature2'), t(lang, 'loungeFeature3')].map((f) => (
-                <div
-                  key={f}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 10,
-                    padding: 12,
-                    borderRadius: 12,
-                    background: 'var(--bg-card)',
-                    border: '1px solid var(--border-subtle)',
-                    fontSize: 13.5
-                  }}
-                >
-                  <ShieldCheck size={17} color="var(--good)" />
-                  {f}
-                </div>
-              ))}
-            </div>
-            <div style={{ fontSize: 12, color: 'var(--text-dim)' }}>
-              Active architecture modules:{' '}
-              {EXTENSION_MODULES.map((m) => `${m.name} (${m.status})`).join(' · ')}
-            </div>
-          </div>
-        )}
-
         {/* SETTINGS */}
         {tab === 'settings' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 760 }}>
+            {/* Mode & Appearance */}
             <div className="tp-card" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
+                <div>
+                  <div style={{ fontSize: 14, fontWeight: 700 }}>{t(lang, 'settingsMode')}</div>
+                  <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>
+                    {t(lang, 'settingsModeHint')}
+                  </div>
+                </div>
+                <div className="tp-segmented">
+                  <button
+                    className={`tp-seg-btn ${!isPro ? 'active' : ''}`}
+                    onClick={() => void saveSettings({ uiMode: 'simple' })}
+                  >
+                    {t(lang, 'modeSimple')}
+                  </button>
+                  <button
+                    className={`tp-seg-btn ${isPro ? 'active' : ''}`}
+                    onClick={() => void saveSettings({ uiMode: 'pro' })}
+                  >
+                    {t(lang, 'modePro')}
+                  </button>
+                </div>
+              </div>
+
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <span style={{ fontSize: 14, fontWeight: 600 }}>{t(lang, 'settingsLanguage')}</span>
                 <select
@@ -812,36 +937,91 @@ export const DashboardApp: React.FC = () => {
                   value={data.settings.accentTheme}
                   onChange={(e) => saveSettings({ accentTheme: e.target.value as AccentTheme })}
                 >
+                  <option value="slate">{t(lang, 'themeSlate')}</option>
                   <option value="crimson">Crimson Pulse</option>
                   <option value="cyber">Cyber Neon</option>
                   <option value="emerald">Emerald Telemetry</option>
                 </select>
               </div>
+            </div>
 
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16 }}>
-                <span style={{ fontSize: 14, fontWeight: 600 }}>
-                  {t(lang, 'settingsGoal')}:{' '}
-                  <strong className="tabular">{data.settings.dailyGoalMin}m</strong>
-                </span>
-                <input
-                  type="range"
-                  min={15}
-                  max={360}
-                  step={15}
-                  value={data.settings.dailyGoalMin}
-                  onChange={(e) => saveSettings({ dailyGoalMin: Number(e.target.value) })}
-                />
+            {/* Privacy & Tracking Controls */}
+            <div className="tp-card" style={{ display: 'flex', flexDirection: 'column', gap: 15 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 15, fontWeight: 800 }}>
+                <Lock size={16} color="var(--accent-2)" /> {t(lang, 'settingsPrivacyTitle')}
               </div>
+
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 14 }}>
+                <span style={{ fontSize: 14 }}>{t(lang, 'settingsPauseTracking')}</span>
+                <label className="tp-switch">
+                  <input
+                    type="checkbox"
+                    checked={data.settings.trackingPaused}
+                    onChange={(e) => saveSettings({ trackingPaused: e.target.checked })}
+                  />
+                  <span className="tp-slider" />
+                </label>
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 14 }}>
+                <div>
+                  <div style={{ fontSize: 14 }}>{t(lang, 'settingsSaveHistory')}</div>
+                  <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>
+                    {t(lang, 'settingsSaveHistoryHint')}
+                  </div>
+                </div>
+                <label className="tp-switch">
+                  <input
+                    type="checkbox"
+                    checked={data.settings.saveVideoHistory}
+                    onChange={(e) => saveSettings({ saveVideoHistory: e.target.checked })}
+                  />
+                  <span className="tp-slider" />
+                </label>
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 14 }}>
+                <div>
+                  <div style={{ fontSize: 14 }}>{t(lang, 'settingsEnableLimit')}</div>
+                  <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>
+                    {t(lang, 'settingsEnableLimitHint')}
+                  </div>
+                </div>
+                <label className="tp-switch">
+                  <input
+                    type="checkbox"
+                    checked={data.settings.enableDailyLimit}
+                    onChange={(e) => saveSettings({ enableDailyLimit: e.target.checked })}
+                  />
+                  <span className="tp-slider" />
+                </label>
+              </div>
+
+              {data.settings.enableDailyLimit && (
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16 }}>
+                  <span style={{ fontSize: 14, fontWeight: 600 }}>
+                    {t(lang, 'settingsGoal')}:{' '}
+                    <strong className="tabular">{data.settings.dailyGoalMin}m</strong>
+                  </span>
+                  <input
+                    type="range"
+                    min={15}
+                    max={360}
+                    step={15}
+                    value={data.settings.dailyGoalMin}
+                    onChange={(e) => saveSettings({ dailyGoalMin: Number(e.target.value) })}
+                  />
+                </div>
+              )}
 
               {(
                 [
                   ['showOverlay', t(lang, 'settingsOverlay')],
                   ['overlayDefaultCollapsed', t(lang, 'settingsCollapsed')],
-                  ['enableDislikeApi', t(lang, 'settingsRyd')],
                   ['trackShorts', t(lang, 'settingsShorts')]
                 ] as const
               ).map(([key, label]) => (
-                <div key={key} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div key={key} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 14 }}>
                   <span style={{ fontSize: 14 }}>{label}</span>
                   <label className="tp-switch">
                     <input
@@ -853,6 +1033,43 @@ export const DashboardApp: React.FC = () => {
                   </label>
                 </div>
               ))}
+            </div>
+
+            {/* Network Transparency & Open Source */}
+            <div className="tp-card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 15, fontWeight: 800 }}>
+                <ShieldCheck size={16} color="var(--good)" /> {t(lang, 'networkTransparencyTitle')}
+              </div>
+              <div style={{ fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.55 }}>
+                {t(lang, 'networkLocalOnlyDesc')}
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 14 }}>
+                <div>
+                  <div style={{ fontSize: 14 }}>{t(lang, 'settingsRyd')}</div>
+                  <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>
+                    {t(lang, 'settingsRydHint')}
+                  </div>
+                </div>
+                <label className="tp-switch">
+                  <input
+                    type="checkbox"
+                    checked={data.settings.enableDislikeApi}
+                    onChange={(e) => saveSettings({ enableDislikeApi: e.target.checked })}
+                  />
+                  <span className="tp-slider" />
+                </label>
+              </div>
+              <div>
+                <a
+                  className="tp-btn"
+                  href="https://github.com/dzienisz/tubepulse"
+                  target="_blank"
+                  rel="noreferrer"
+                  style={{ textDecoration: 'none' }}
+                >
+                  <ExternalLink size={15} /> {t(lang, 'openSourceBtn')}
+                </a>
+              </div>
             </div>
 
             <div className="tp-card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -868,6 +1085,12 @@ export const DashboardApp: React.FC = () => {
                 </button>
                 <button className="tp-btn" onClick={() => fileInputRef.current?.click()}>
                   <Upload size={15} /> {t(lang, 'importJson')}
+                </button>
+                <button className="tp-btn" onClick={handleClearToday}>
+                  <Trash2 size={15} /> {t(lang, 'clearTodayBtn')}
+                </button>
+                <button className="tp-btn" onClick={handleClearVideosOnly}>
+                  <Trash2 size={15} /> {t(lang, 'clearVideosOnlyBtn')}
                 </button>
                 <button className="tp-btn tp-btn-danger" onClick={handleReset}>
                   <RotateCcw size={15} /> {t(lang, 'resetData')}

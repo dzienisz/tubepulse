@@ -1,17 +1,23 @@
-import { applyHeartbeat } from './analytics';
+import { applyHeartbeat, getLocalDateKey } from './analytics';
 import { detectDefaultLanguage, isSupportedLanguage } from './i18n';
-import type { StorageSchema, UserSettings } from './types';
+import type { AccentTheme, StorageSchema, UiMode, UserSettings } from './types';
 
 export const STORAGE_KEY = 'tubepulse_data_v1';
 
+const VALID_ACCENTS = new Set<AccentTheme>(['slate', 'crimson', 'cyber', 'emerald']);
+
 export const DEFAULT_SETTINGS: UserSettings = {
+  uiMode: 'simple',
   dailyGoalMin: 90,
+  enableDailyLimit: false,
+  trackingPaused: false,
+  saveVideoHistory: true,
   showOverlay: true,
-  overlayDefaultCollapsed: false,
+  overlayDefaultCollapsed: true,
   enableDislikeApi: true,
   trackShorts: true,
   language: detectDefaultLanguage(),
-  accentTheme: 'crimson',
+  accentTheme: 'slate',
   reviewPromptDismissed: false,
   hasExportedWrapped: false
 };
@@ -35,17 +41,28 @@ function normalizeStorage(raw: unknown): StorageSchema {
   if (!raw || typeof raw !== 'object') return base;
   const obj = raw as Partial<StorageSchema>;
   const rawLang = obj.settings?.language;
+  const rawMode = obj.settings?.uiMode;
+  const rawAccent = obj.settings?.accentTheme;
+  const uiMode: UiMode = rawMode === 'simple' || rawMode === 'pro' ? rawMode : base.settings.uiMode;
+  const accentTheme: AccentTheme =
+    typeof rawAccent === 'string' && VALID_ACCENTS.has(rawAccent as AccentTheme)
+      ? (rawAccent as AccentTheme)
+      : base.settings.accentTheme;
   return {
     version: 1,
     settings: {
       ...base.settings,
       ...(obj.settings ?? {}),
+      uiMode,
+      accentTheme,
       language: isSupportedLanguage(rawLang) ? rawLang : base.settings.language
     },
     daily: obj.daily && typeof obj.daily === 'object' ? obj.daily : {},
     channels: obj.channels && typeof obj.channels === 'object' ? obj.channels : {},
     videos: obj.videos && typeof obj.videos === 'object' ? obj.videos : {},
-    activeSession: obj.activeSession ?? null
+    activeSession: obj.activeSession ?? null,
+    lastTrackedSessionId:
+      typeof obj.lastTrackedSessionId === 'string' ? obj.lastTrackedSessionId : undefined
   };
 }
 
@@ -60,9 +77,54 @@ export async function saveStorage(data: StorageSchema): Promise<void> {
 
 export async function saveSettings(partial: Partial<UserSettings>): Promise<StorageSchema> {
   const current = await loadStorage();
+  const clearActive = partial.trackingPaused === true || partial.saveVideoHistory === false;
   const next: StorageSchema = {
     ...current,
-    settings: { ...current.settings, ...partial }
+    settings: { ...current.settings, ...partial },
+    activeSession: clearActive ? null : current.activeSession
+  };
+  await saveStorage(next);
+  return next;
+}
+
+export async function deleteVideoFromHistory(videoId: string): Promise<StorageSchema> {
+  const current = await loadStorage();
+  const nextVideos = { ...current.videos };
+  delete nextVideos[videoId];
+  const next: StorageSchema = {
+    ...current,
+    videos: nextVideos,
+    activeSession:
+      current.activeSession?.videoId === videoId ? null : current.activeSession
+  };
+  await saveStorage(next);
+  return next;
+}
+
+export async function clearTodayStats(nowMs: number = Date.now()): Promise<StorageSchema> {
+  const current = await loadStorage();
+  const todayKey = getLocalDateKey(nowMs);
+  const nextDaily = { ...current.daily };
+  delete nextDaily[todayKey];
+  const nextVideos = Object.fromEntries(
+    Object.entries(current.videos).filter(([, v]) => getLocalDateKey(v.lastWatchedAt) !== todayKey)
+  );
+  const next: StorageSchema = {
+    ...current,
+    daily: nextDaily,
+    videos: nextVideos,
+    activeSession: null
+  };
+  await saveStorage(next);
+  return next;
+}
+
+export async function clearVideoHistoryOnly(): Promise<StorageSchema> {
+  const current = await loadStorage();
+  const next: StorageSchema = {
+    ...current,
+    videos: {},
+    activeSession: null
   };
   await saveStorage(next);
   return next;

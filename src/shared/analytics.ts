@@ -176,6 +176,9 @@ function emptyDaily(date: string): DailyStats {
 }
 
 export function applyHeartbeat(data: StorageSchema, payload: HeartbeatPayload): StorageSchema {
+  if (data.settings.trackingPaused) {
+    return data;
+  }
   if (payload.isShort && !data.settings.trackShorts) {
     return data;
   }
@@ -190,8 +193,11 @@ export function applyHeartbeat(data: StorageSchema, payload: HeartbeatPayload): 
   const dateKey = getLocalDateKey(ts);
   const hour = new Date(ts).getHours();
 
-  const existingVideo = data.videos[payload.videoId];
-  const isNewSession = !existingVideo || existingVideo.lastSessionId !== payload.sessionId;
+  const saveHistory = data.settings.saveVideoHistory !== false;
+  const existingVideo = saveHistory ? data.videos[payload.videoId] : undefined;
+  const isNewSession = saveHistory
+    ? !existingVideo || existingVideo.lastSessionId !== payload.sessionId
+    : data.lastTrackedSessionId !== payload.sessionId;
   const completedNow =
     payload.ended ||
     (payload.durationSec > 0 && payload.currentTimeSec / payload.durationSec >= 0.9);
@@ -199,58 +205,60 @@ export function applyHeartbeat(data: StorageSchema, payload: HeartbeatPayload): 
   const rawCategory = payload.isMusic && !payload.category ? 'Music' : payload.category;
   const nextCategory = inferCategory(rawCategory, payload.title, payload.tags);
 
-  const nextVideo: VideoRecord = existingVideo
-    ? {
-        ...existingVideo,
-        title: payload.title || existingVideo.title,
-        channelName: payload.channelName || existingVideo.channelName,
-        channelUrl: payload.channelUrl || existingVideo.channelUrl,
-        isShort: payload.isShort,
-        isMusic: Boolean(payload.isMusic || existingVideo.isMusic),
-        category: nextCategory || existingVideo.category,
-        durationSec: payload.durationSec || existingVideo.durationSec,
-        realWatchSec: existingVideo.realWatchSec + deltaReal,
-        contentWatchSec: existingVideo.contentWatchSec + deltaContent,
-        timeSavedSec: existingVideo.timeSavedSec + deltaSaved,
-        lastPositionSec: payload.currentTimeSec,
-        maxPositionSec: Math.max(existingVideo.maxPositionSec, payload.currentTimeSec),
-        completed: existingVideo.completed || completedNow,
-        watchCount: existingVideo.watchCount + (isNewSession ? 1 : 0),
-        lastSessionId: payload.sessionId,
-        lastWatchedAt: ts,
-        tags: payload.tags.length > 0 ? payload.tags : existingVideo.tags,
-        views: payload.views ?? existingVideo.views,
-        likes: payload.likes ?? existingVideo.likes,
-        dislikes: payload.dislikes ?? existingVideo.dislikes,
-        comments: payload.comments ?? existingVideo.comments,
-        publishDate: payload.publishDate || existingVideo.publishDate
-      }
-    : {
-        id: payload.videoId,
-        title: payload.title || 'YouTube Video',
-        channelName: payload.channelName || 'Unknown Channel',
-        channelUrl: payload.channelUrl || '',
-        isShort: payload.isShort,
-        isMusic: Boolean(payload.isMusic),
-        category: nextCategory,
-        durationSec: payload.durationSec,
-        realWatchSec: deltaReal,
-        contentWatchSec: deltaContent,
-        timeSavedSec: deltaSaved,
-        lastPositionSec: payload.currentTimeSec,
-        maxPositionSec: payload.currentTimeSec,
-        completed: completedNow,
-        watchCount: 1,
-        lastSessionId: payload.sessionId,
-        firstWatchedAt: ts,
-        lastWatchedAt: ts,
-        tags: payload.tags,
-        views: payload.views,
-        likes: payload.likes,
-        dislikes: payload.dislikes,
-        comments: payload.comments,
-        publishDate: payload.publishDate
-      };
+  const nextVideo: VideoRecord | null = saveHistory
+    ? existingVideo
+      ? {
+          ...existingVideo,
+          title: payload.title || existingVideo.title,
+          channelName: payload.channelName || existingVideo.channelName,
+          channelUrl: payload.channelUrl || existingVideo.channelUrl,
+          isShort: payload.isShort,
+          isMusic: Boolean(payload.isMusic || existingVideo.isMusic),
+          category: nextCategory || existingVideo.category,
+          durationSec: payload.durationSec || existingVideo.durationSec,
+          realWatchSec: existingVideo.realWatchSec + deltaReal,
+          contentWatchSec: existingVideo.contentWatchSec + deltaContent,
+          timeSavedSec: existingVideo.timeSavedSec + deltaSaved,
+          lastPositionSec: payload.currentTimeSec,
+          maxPositionSec: Math.max(existingVideo.maxPositionSec, payload.currentTimeSec),
+          completed: existingVideo.completed || completedNow,
+          watchCount: existingVideo.watchCount + (isNewSession ? 1 : 0),
+          lastSessionId: payload.sessionId,
+          lastWatchedAt: ts,
+          tags: payload.tags.length > 0 ? payload.tags : existingVideo.tags,
+          views: payload.views ?? existingVideo.views,
+          likes: payload.likes ?? existingVideo.likes,
+          dislikes: payload.dislikes ?? existingVideo.dislikes,
+          comments: payload.comments ?? existingVideo.comments,
+          publishDate: payload.publishDate || existingVideo.publishDate
+        }
+      : {
+          id: payload.videoId,
+          title: payload.title || 'YouTube Video',
+          channelName: payload.channelName || 'Unknown Channel',
+          channelUrl: payload.channelUrl || '',
+          isShort: payload.isShort,
+          isMusic: Boolean(payload.isMusic),
+          category: nextCategory,
+          durationSec: payload.durationSec,
+          realWatchSec: deltaReal,
+          contentWatchSec: deltaContent,
+          timeSavedSec: deltaSaved,
+          lastPositionSec: payload.currentTimeSec,
+          maxPositionSec: payload.currentTimeSec,
+          completed: completedNow,
+          watchCount: 1,
+          lastSessionId: payload.sessionId,
+          firstWatchedAt: ts,
+          lastWatchedAt: ts,
+          tags: payload.tags,
+          views: payload.views,
+          likes: payload.likes,
+          dislikes: payload.dislikes,
+          comments: payload.comments,
+          publishDate: payload.publishDate
+        }
+    : null;
 
   const prevDaily = data.daily[dateKey] ?? emptyDaily(dateKey);
   const nextHourly = [...prevDaily.hourlySec];
@@ -304,10 +312,13 @@ export function applyHeartbeat(data: StorageSchema, payload: HeartbeatPayload): 
       ...data.channels,
       [channelKey]: nextChannel
     },
-    videos: {
-      ...data.videos,
-      [payload.videoId]: nextVideo
-    }
+    videos: nextVideo
+      ? {
+          ...data.videos,
+          [payload.videoId]: nextVideo
+        }
+      : data.videos,
+    lastTrackedSessionId: payload.sessionId
   };
 }
 

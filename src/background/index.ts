@@ -110,6 +110,12 @@ chrome.runtime.onMessage.addListener((message: RuntimeMessage, sender, sendRespo
 
   if (message.type === 'UPDATE_ACTIVE_SESSION') {
     enqueueStorageTask(async (current) => {
+      if (current.settings.trackingPaused || !current.settings.saveVideoHistory) {
+        return {
+          next: current.activeSession ? { ...current, activeSession: null } : undefined,
+          result: true
+        };
+      }
       const session = {
         ...message.payload,
         tabId: sender.tab?.id ?? message.payload.tabId

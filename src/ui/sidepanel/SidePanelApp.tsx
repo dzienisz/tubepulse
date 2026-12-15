@@ -1,4 +1,4 @@
-import { Activity, Clock, LayoutDashboard, Lock, MessageSquare, Radio, ShieldCheck, Sparkles } from 'lucide-react';
+import { Activity, Clock, LayoutDashboard, Pause, Play, Radio } from 'lucide-react';
 import React, { useState } from 'react';
 import {
   computeContinueWatching,
@@ -10,11 +10,11 @@ import {
   getLocalDateKey
 } from '../../shared/analytics';
 import { t } from '../../shared/i18n';
-import { EXTENSION_MODULES } from '../../shared/modules';
+import { saveSettings } from '../../shared/storage';
 import { GoalRing } from '../components/Charts';
 import { useTubePulseStorage } from '../hooks/useTubePulseStorage';
 
-type PanelTab = 'live' | 'today' | 'lounge';
+type PanelTab = 'live' | 'today';
 
 export const SidePanelApp: React.FC = () => {
   const { data } = useTubePulseStorage();
@@ -22,7 +22,10 @@ export const SidePanelApp: React.FC = () => {
   const lang = data.settings.language;
 
   const active =
-    data.activeSession && Date.now() - data.activeSession.updatedAt < 45_000
+    !data.settings.trackingPaused &&
+    data.settings.saveVideoHistory !== false &&
+    data.activeSession &&
+    Date.now() - data.activeSession.updatedAt < 45_000
       ? data.activeSession
       : null;
 
@@ -55,7 +58,7 @@ export const SidePanelApp: React.FC = () => {
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(3, 1fr)',
+          gridTemplateColumns: 'repeat(2, 1fr)',
           gap: 6,
           padding: 4,
           background: 'var(--bg-panel)',
@@ -66,8 +69,7 @@ export const SidePanelApp: React.FC = () => {
         {(
           [
             { id: 'live', label: t(lang, 'liveTab'), icon: Radio },
-            { id: 'today', label: t(lang, 'todayTab'), icon: Clock },
-            { id: 'lounge', label: t(lang, 'loungeTab'), icon: MessageSquare }
+            { id: 'today', label: t(lang, 'todayTab'), icon: Clock }
           ] as const
         ).map((item) => {
           const Icon = item.icon;
@@ -101,7 +103,19 @@ export const SidePanelApp: React.FC = () => {
       {/* LIVE TAB */}
       {tab === 'live' && (
         <>
-          {!active ? (
+          {data.settings.trackingPaused ? (
+            <div className="tp-card" style={{ textAlign: 'center', padding: 24 }}>
+              <Pause size={26} color="var(--text-dim)" style={{ marginBottom: 8 }} />
+              <div style={{ fontWeight: 700, marginBottom: 10 }}>{t(lang, 'trackingPaused')}</div>
+              <button
+                className="tp-btn tp-btn-primary"
+                style={{ fontSize: 12.5 }}
+                onClick={() => void saveSettings({ trackingPaused: false })}
+              >
+                <Play size={13} /> {t(lang, 'resumeTracking')}
+              </button>
+            </div>
+          ) : !active ? (
             <div className="tp-card" style={{ textAlign: 'center', padding: 24 }}>
               <Radio size={28} color="var(--text-dim)" style={{ marginBottom: 8 }} />
               <div style={{ fontWeight: 700, marginBottom: 4 }}>{t(lang, 'nothingPlaying')}</div>
@@ -232,7 +246,9 @@ export const SidePanelApp: React.FC = () => {
       {tab === 'today' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <div className="tp-card" style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-            <GoalRing currentSec={todaySec} goalMin={data.settings.dailyGoalMin} size={78} />
+            {data.settings.enableDailyLimit && (
+              <GoalRing currentSec={todaySec} goalMin={data.settings.dailyGoalMin} size={78} />
+            )}
             <div>
               <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{t(lang, 'today')}</div>
               <div className="tabular" style={{ fontSize: 20, fontWeight: 800 }}>
@@ -244,139 +260,101 @@ export const SidePanelApp: React.FC = () => {
             </div>
           </div>
 
-          {continueList.length > 0 && (
-            <div className="tp-card">
-              <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 8 }}>
-                {t(lang, 'continueWatching')}
-              </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                {continueList.map((v) => {
-                  const pct =
-                    v.durationSec > 0 ? Math.min(100, Math.round((v.lastPositionSec / v.durationSec) * 100)) : 0;
-                  return (
-                    <a
-                      key={v.id}
-                      href={
-                        v.isMusic
-                          ? `https://music.youtube.com/watch?v=${encodeURIComponent(v.id)}&t=${Math.floor(v.lastPositionSec)}s`
-                          : `https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}&t=${Math.floor(v.lastPositionSec)}s`
-                      }
-                      target="_blank"
-                      rel="noreferrer"
-                      style={{
-                        textDecoration: 'none',
-                        color: 'inherit',
-                        background: 'var(--bg-card)',
-                        padding: 9,
-                        borderRadius: 10,
-                        border: '1px solid var(--border-subtle)'
-                      }}
-                    >
+          {data.settings.saveVideoHistory === false ? (
+            <div className="tp-card" style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.5 }}>
+              {t(lang, 'historyDisabledBanner')}
+            </div>
+          ) : (
+            <>
+              {continueList.length > 0 && (
+                <div className="tp-card">
+                  <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 8 }}>
+                    {t(lang, 'continueWatching')}
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    {continueList.map((v) => {
+                      const pct =
+                        v.durationSec > 0 ? Math.min(100, Math.round((v.lastPositionSec / v.durationSec) * 100)) : 0;
+                      return (
+                        <a
+                          key={v.id}
+                          href={
+                            v.isMusic
+                              ? `https://music.youtube.com/watch?v=${encodeURIComponent(v.id)}&t=${Math.floor(v.lastPositionSec)}s`
+                              : `https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}&t=${Math.floor(v.lastPositionSec)}s`
+                          }
+                          target="_blank"
+                          rel="noreferrer"
+                          style={{
+                            textDecoration: 'none',
+                            color: 'inherit',
+                            background: 'var(--bg-card)',
+                            padding: 9,
+                            borderRadius: 10,
+                            border: '1px solid var(--border-subtle)'
+                          }}
+                        >
+                          <div
+                            style={{
+                              fontSize: 12,
+                              fontWeight: 600,
+                              whiteSpace: 'nowrap',
+                              overflow: 'hidden',
+                              textOverflow: 'ellipsis'
+                            }}
+                          >
+                            {v.title}
+                          </div>
+                          <div
+                            className="tabular"
+                            style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}
+                          >
+                            {v.channelName} · {t(lang, 'resumeAt')} {formatDuration(v.lastPositionSec)} ({pct}%)
+                          </div>
+                        </a>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              <div className="tp-card">
+                <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 8 }}>
+                  {t(lang, 'navHistory')}
+                </div>
+                {recentVideos.length === 0 ? (
+                  <div style={{ fontSize: 12, color: 'var(--text-dim)' }}>{t(lang, 'noDataYet')}</div>
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
+                    {recentVideos.map((v) => (
                       <div
+                        key={v.id}
                         style={{
-                          fontSize: 12,
-                          fontWeight: 600,
-                          whiteSpace: 'nowrap',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis'
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          gap: 8,
+                          fontSize: 12
                         }}
                       >
-                        {v.title}
+                        <span
+                          style={{
+                            whiteSpace: 'nowrap',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis'
+                          }}
+                        >
+                          {v.title}
+                        </span>
+                        <span className="tabular" style={{ color: 'var(--text-muted)', flexShrink: 0 }}>
+                          {formatCompactDuration(v.realWatchSec)}
+                        </span>
                       </div>
-                      <div
-                        className="tabular"
-                        style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}
-                      >
-                        {v.channelName} · {t(lang, 'resumeAt')} {formatDuration(v.lastPositionSec)} ({pct}%)
-                      </div>
-                    </a>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          <div className="tp-card">
-            <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 8 }}>
-              {t(lang, 'navHistory')}
-            </div>
-            {recentVideos.length === 0 ? (
-              <div style={{ fontSize: 12, color: 'var(--text-dim)' }}>{t(lang, 'noDataYet')}</div>
-            ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
-                {recentVideos.map((v) => (
-                  <div
-                    key={v.id}
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      gap: 8,
-                      fontSize: 12
-                    }}
-                  >
-                    <span
-                      style={{
-                        whiteSpace: 'nowrap',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis'
-                      }}
-                    >
-                      {v.title}
-                    </span>
-                    <span className="tabular" style={{ color: 'var(--text-muted)', flexShrink: 0 }}>
-                      {formatCompactDuration(v.realWatchSec)}
-                    </span>
+                    ))}
                   </div>
-                ))}
+                )}
               </div>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* LOUNGE TAB (Prepared Future Slot) */}
-      {tab === 'lounge' && (
-        <div className="tp-card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span className="tp-badge tp-badge-cyan">
-              <Sparkles size={12} /> {t(lang, 'loungeBadge')}
-            </span>
-            <Lock size={14} color="var(--text-muted)" />
-          </div>
-          <div style={{ fontSize: 15, fontWeight: 800 }}>{t(lang, 'loungeTitle')}</div>
-          <p style={{ margin: 0, fontSize: 12.5, color: 'var(--text-muted)', lineHeight: 1.5 }}>
-            {t(lang, 'loungeDesc')}
-          </p>
-          {active && (
-            <div
-              style={{
-                padding: 10,
-                borderRadius: 10,
-                background: 'var(--bg-card)',
-                border: '1px solid var(--border-subtle)',
-                fontSize: 12
-              }}
-            >
-              <div style={{ color: 'var(--text-dim)', fontSize: 10.5 }}>Target Room ID</div>
-              <div className="tabular" style={{ fontWeight: 700, color: 'var(--accent-2)', marginTop: 2 }}>
-                video:{active.videoId}
-              </div>
-            </div>
+            </>
           )}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 7, fontSize: 12, color: 'var(--text-muted)' }}>
-            <div style={{ display: 'flex', gap: 7, alignItems: 'center' }}>
-              <ShieldCheck size={14} color="var(--good)" /> {t(lang, 'loungeFeature1')}
-            </div>
-            <div style={{ display: 'flex', gap: 7, alignItems: 'center' }}>
-              <ShieldCheck size={14} color="var(--good)" /> {t(lang, 'loungeFeature2')}
-            </div>
-            <div style={{ display: 'flex', gap: 7, alignItems: 'center' }}>
-              <ShieldCheck size={14} color="var(--good)" /> {t(lang, 'loungeFeature3')}
-            </div>
-          </div>
-          <div style={{ fontSize: 11, color: 'var(--text-dim)', borderTop: '1px solid var(--border-subtle)', paddingTop: 8 }}>
-            Modules registered: {EXTENSION_MODULES.map((m) => m.id).join(', ')}
-          </div>
         </div>
       )}
     </div>

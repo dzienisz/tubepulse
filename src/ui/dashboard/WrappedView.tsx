@@ -15,6 +15,7 @@ interface WrappedViewProps {
 }
 
 const THEME_PALETTES: Record<AccentTheme, { c1: string; c2: string; label: string }> = {
+  slate: { c1: '#5b8def', c2: '#38bdf8', label: 'Calm Slate' },
   crimson: { c1: '#ff2e54', c2: '#00e5ff', label: 'Crimson Pulse' },
   cyber: { c1: '#00e5ff', c2: '#a855f7', label: 'Cyber Neon' },
   emerald: { c1: '#10b981', c2: '#38bdf8', label: 'Emerald Telemetry' }

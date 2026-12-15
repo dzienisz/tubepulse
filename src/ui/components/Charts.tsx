@@ -10,22 +10,18 @@ interface GoalRingProps {
 
 export const GoalRing: React.FC<GoalRingProps> = ({ currentSec, goalMin, size = 86 }) => {
   const goalSec = Math.max(60, goalMin * 60);
-  const ratio = Math.min(1, currentSec / goalSec);
-  const pct = Math.round((currentSec / goalSec) * 100);
+  const rawRatio = currentSec / goalSec;
+  const ratio = Math.min(1, rawRatio);
   const stroke = 7;
   const radius = (size - stroke) / 2;
   const circumference = 2 * Math.PI * radius;
   const dashOffset = circumference * (1 - ratio);
+  const strokeColor =
+    rawRatio >= 1 ? 'var(--bad)' : rawRatio >= 0.8 ? 'var(--warn)' : 'var(--good)';
 
   return (
     <div style={{ position: 'relative', width: size, height: size, flexShrink: 0 }}>
       <svg width={size} height={size} style={{ transform: 'rotate(-90deg)' }}>
-        <defs>
-          <linearGradient id="tpGoalGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="var(--accent)" />
-            <stop offset="100%" stopColor="var(--accent-2)" />
-          </linearGradient>
-        </defs>
         <circle
           cx={size / 2}
           cy={size / 2}
@@ -39,12 +35,12 @@ export const GoalRing: React.FC<GoalRingProps> = ({ currentSec, goalMin, size = 
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="url(#tpGoalGrad)"
+          stroke={strokeColor}
           strokeWidth={stroke}
           strokeLinecap="round"
           strokeDasharray={circumference}
           strokeDashoffset={dashOffset}
-          style={{ transition: 'stroke-dashoffset 0.45s ease' }}
+          style={{ transition: 'stroke-dashoffset 0.45s ease, stroke 0.25s ease' }}
         />
       </svg>
       <div
@@ -56,13 +52,13 @@ export const GoalRing: React.FC<GoalRingProps> = ({ currentSec, goalMin, size = 
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          lineHeight: 1.1
+          lineHeight: 1.15
         }}
       >
-        <span style={{ fontSize: 15, fontWeight: 800 }}>{pct}%</span>
-        <span style={{ fontSize: 10, color: 'var(--text-muted)' }}>
+        <span style={{ fontSize: 13.5, fontWeight: 800 }}>
           {formatCompactDuration(currentSec)}
         </span>
+        <span style={{ fontSize: 10, color: 'var(--text-muted)' }}>/ {goalMin}m</span>
       </div>
     </div>
   );

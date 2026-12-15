@@ -222,8 +222,85 @@ describe('TubePulse analytics engine', () => {
     expect(inferCategory('', 'React Tutorial', [])).toBe('Tech & Code');
 
     const empty = createEmptyStorage();
+    expect(empty.settings.uiMode).toBe('simple');
+    expect(empty.settings.accentTheme).toBe('slate');
+    expect(empty.settings.enableDailyLimit).toBe(false);
+    expect(empty.settings.overlayDefaultCollapsed).toBe(true);
+    expect(empty.settings.trackingPaused).toBe(false);
+    expect(empty.settings.saveVideoHistory).toBe(true);
     expect(empty.settings.reviewPromptDismissed).toBe(false);
     expect(empty.settings.hasExportedWrapped).toBe(false);
+  });
+
+  it('respects trackingPaused = true and saveVideoHistory = false privacy controls', () => {
+    const ts = new Date(2026, 11, 15, 18, 0, 0).getTime();
+    const dayKey = getLocalDateKey(ts);
+
+    // trackingPaused = true skips recording completely
+    let pausedState = createEmptyStorage();
+    pausedState = { ...pausedState, settings: { ...pausedState.settings, trackingPaused: true } };
+    const afterPaused = applyHeartbeat(pausedState, {
+      sessionId: 'sess_paused',
+      videoId: 'vid_p',
+      title: 'Private Video',
+      channelName: 'Chan',
+      channelUrl: '',
+      isShort: false,
+      category: '',
+      durationSec: 120,
+      deltaRealSec: 15,
+      playbackRate: 1,
+      currentTimeSec: 15,
+      ended: false,
+      tags: [],
+      timestampMs: ts
+    });
+    expect(Object.keys(afterPaused.daily)).toHaveLength(0);
+    expect(Object.keys(afterPaused.channels)).toHaveLength(0);
+    expect(Object.keys(afterPaused.videos)).toHaveLength(0);
+
+    // saveVideoHistory = false tracks daily & channel totals cleanly without saving videos or double-counting
+    let noHistory = createEmptyStorage();
+    noHistory = { ...noHistory, settings: { ...noHistory.settings, saveVideoHistory: false } };
+    noHistory = applyHeartbeat(noHistory, {
+      sessionId: 'sess_priv_1',
+      videoId: 'vid_priv',
+      title: 'Secret Title',
+      channelName: 'TechChan',
+      channelUrl: '',
+      isShort: false,
+      category: '',
+      durationSec: 300,
+      deltaRealSec: 12,
+      playbackRate: 1,
+      currentTimeSec: 12,
+      ended: false,
+      tags: [],
+      timestampMs: ts
+    });
+    noHistory = applyHeartbeat(noHistory, {
+      sessionId: 'sess_priv_1',
+      videoId: 'vid_priv',
+      title: 'Secret Title',
+      channelName: 'TechChan',
+      channelUrl: '',
+      isShort: false,
+      category: '',
+      durationSec: 300,
+      deltaRealSec: 8,
+      playbackRate: 1,
+      currentTimeSec: 20,
+      ended: false,
+      tags: [],
+      timestampMs: ts + 8000
+    });
+
+    expect(Object.keys(noHistory.videos)).toHaveLength(0);
+    expect(noHistory.daily[dayKey].realWatchSec).toBe(20);
+    expect(noHistory.daily[dayKey].videosWatched).toBe(1);
+    expect(noHistory.channels['TechChan'].realWatchSec).toBe(20);
+    expect(noHistory.channels['TechChan'].videosCount).toBe(1);
+    expect(noHistory.lastTrackedSessionId).toBe('sess_priv_1');
   });
 });
 

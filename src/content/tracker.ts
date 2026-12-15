@@ -64,7 +64,7 @@ export class PlaybackTracker {
         this.clearActiveSession(this.videoId);
       }
       this.videoId = videoId;
-      this.sessionId = videoId ? `${videoId}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}` : '';
+      this.sessionId = videoId ? `sess_${Date.now()}_${Math.random().toString(36).slice(2, 7)}` : '';
       this.lastVideoTime = null;
       this.pendingRealSec = 0;
       this.sessionSavedSec = 0;

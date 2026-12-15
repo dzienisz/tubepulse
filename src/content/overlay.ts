@@ -52,7 +52,8 @@ export class YouTubeOverlay {
   }
 
   private applyHostAttributes(host: HTMLDivElement): void {
-    host.setAttribute('data-accent', this.settings?.accentTheme || 'crimson');
+    host.setAttribute('data-accent', this.settings?.accentTheme || 'slate');
+    host.setAttribute('data-mode', this.settings?.uiMode || 'simple');
     const mode = this.getMusicDockMode();
     if (mode === 'docked') {
       host.setAttribute('data-music-docked', 'true');
@@ -68,10 +69,18 @@ export class YouTubeOverlay {
 
   public syncSettings(storage: StorageSchema): void {
     const firstLoad = this.settings === null;
+    const prevMode = this.settings?.uiMode;
     this.storageData = storage;
     this.settings = storage.settings;
-    if (firstLoad) {
-      this.drawerOpen = !storage.settings.overlayDefaultCollapsed;
+    const isSimple = storage.settings.uiMode !== 'pro';
+    if (firstLoad || prevMode !== storage.settings.uiMode) {
+      if (isSimple) {
+        this.cardCollapsed = storage.settings.overlayDefaultCollapsed;
+        this.drawerOpen = false;
+      } else {
+        this.cardCollapsed = this.metadata?.isMusic ? this.getMusicDockMode() === 'floating' : false;
+        this.drawerOpen = !storage.settings.overlayDefaultCollapsed;
+      }
     }
     if (this.hostEl) {
       this.applyHostAttributes(this.hostEl);
@@ -99,9 +108,15 @@ export class YouTubeOverlay {
     }
 
     if (videoChanged && this.settings) {
-      this.drawerOpen = !this.settings.overlayDefaultCollapsed;
-      if (metadata.isMusic) {
-        this.cardCollapsed = this.getMusicDockMode() === 'floating';
+      const isSimple = this.settings.uiMode !== 'pro';
+      if (isSimple) {
+        this.cardCollapsed = this.settings.overlayDefaultCollapsed;
+        this.drawerOpen = false;
+      } else {
+        this.drawerOpen = !this.settings.overlayDefaultCollapsed;
+        if (metadata.isMusic) {
+          this.cardCollapsed = this.getMusicDockMode() === 'floating';
+        }
       }
     }
 
@@ -252,27 +267,50 @@ export class YouTubeOverlay {
 
     const locale = getIntlLocale(lang);
     const approvalWidth = health.approvalRatio !== null ? Math.round(health.approvalRatio) : 0;
+    const isPro = this.settings.uiMode === 'pro';
+    const showPersonalStrip = isPro && this.settings.saveVideoHistory !== false;
+    const dotClass = this.settings.trackingPaused ? 'tp-pulse-dot paused' : 'tp-pulse-dot';
 
     container.innerHTML = `
       <div class="tp-card">
-        <div class="tp-header">
-          <div class="tp-brand">
-            <span class="tp-pulse-dot"></span>
-            <span class="tp-title">TubePulse</span>
-            ${meta.isMusic ? '<span class="tp-music-badge">YT Music</span>' : ''}
-            <span class="tp-grade ${gradeClass}" title="${t(lang, 'healthScore')}: ${health.score}/100">${health.grade} · ${health.score}</span>
-          </div>
-          <div class="tp-actions">
-            <button class="tp-icon-btn" data-action="sidepanel" title="${t(lang, 'openSidePanel')}">Panel</button>
-            <button class="tp-icon-btn" data-action="dashboard" title="${t(lang, 'openDashboard')}">Dashboard</button>
-            <button class="tp-icon-btn" data-action="collapse">${this.cardCollapsed ? '▼' : '▲'}</button>
-          </div>
-        </div>
-
         ${
           this.cardCollapsed
-            ? ''
+            ? `
+          <div class="tp-compact-row">
+            <div class="tp-compact-left">
+              <span class="${dotClass}"></span>
+              <span class="tp-title">TubePulse</span>
+              ${meta.isMusic ? '<span class="tp-music-badge">YT Music</span>' : ''}
+              <span class="tp-grade ${gradeClass}" title="${t(lang, 'healthScore')}: ${health.score}/100">${health.grade} · ${health.score}</span>
+              <span class="tp-compact-meta">${finishTime}</span>
+            </div>
+            <div class="tp-compact-right">
+              ${SPEED_PRESETS.filter((r) => r !== 1.75)
+                .map(
+                  (rate) =>
+                    `<button class="tp-pill ${Math.abs(snap.playbackRate - rate) < 0.05 ? 'active' : ''}" data-speed="${rate}">${rate}x</button>`
+                )
+                .join('')}
+              <button class="tp-icon-btn" data-action="collapse" title="${t(lang, 'moreDetails')}">▼</button>
+            </div>
+          </div>
+        `
             : `
+          <div class="tp-header">
+            <div class="tp-brand">
+              <span class="${dotClass}"></span>
+              <span class="tp-title">TubePulse</span>
+              ${meta.isMusic ? '<span class="tp-music-badge">YT Music</span>' : ''}
+              ${this.settings.trackingPaused ? `<span class="tp-paused-pill">${t(lang, 'paused')}</span>` : ''}
+              <span class="tp-grade ${gradeClass}" title="${t(lang, 'healthScore')}: ${health.score}/100">${health.grade} · ${health.score}</span>
+            </div>
+            <div class="tp-actions">
+              ${isPro ? `<button class="tp-icon-btn" data-action="sidepanel" title="${t(lang, 'openSidePanel')}">Panel</button>` : ''}
+              <button class="tp-icon-btn" data-action="dashboard" title="${t(lang, 'openDashboard')}">Dashboard</button>
+              <button class="tp-icon-btn" data-action="collapse">${this.cardCollapsed ? '▼' : '▲'}</button>
+            </div>
+          </div>
+
           <div class="tp-speed-bar">
             <div class="tp-finish-meta">
               <div class="tp-finish-item"><span>${t(lang, 'finishAt')}:</span><strong>${finishTime}</strong></div>
@@ -320,10 +358,14 @@ export class YouTubeOverlay {
             </div>
           </div>
 
-          <div class="tp-personal">
+          ${
+            showPersonalStrip
+              ? `<div class="tp-personal">
             <span>${t(lang, 'thisChannel')}: <strong>${this.escapeHtml(channelTimeText)}</strong></span>
             <span>${t(lang, 'thisVideo')}: <strong>${watchNthText}</strong></span>
-          </div>
+          </div>`
+              : ''
+          }
 
           <button class="tp-drawer-toggle" data-action="drawer">
             ${this.drawerOpen ? t(lang, 'lessDetails') + ' ▲' : t(lang, 'moreDetails') + ' ▼'}
