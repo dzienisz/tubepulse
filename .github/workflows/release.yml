@@ -144,6 +144,7 @@ jobs:
             --source-dir dist-firefox \
             --upload-source-code "release/tubepulse-firefox-source-v${VER}.zip" \
             --channel listed \
+            --amo-metadata amo-metadata.json \
             --approval-timeout 0
 
       - name: Submit to Microsoft Edge Add-ons
