@@ -26,6 +26,32 @@
   --tp-accent-2: #38bdf8;
 }
 
+:host([data-music-docked="true"]) {
+  margin: 0 0 12px 0;
+}
+
+:host([data-music-floating="true"]) {
+  position: fixed;
+  right: 16px;
+  bottom: 88px;
+  width: 356px;
+  max-width: calc(100vw - 32px);
+  z-index: 2147483000;
+  margin: 0;
+}
+
+.tp-music-badge {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(255, 46, 84, 0.16);
+  color: #ff6b86;
+  border: 1px solid rgba(255, 46, 84, 0.35);
+}
+
 * {
   box-sizing: border-box;
 }

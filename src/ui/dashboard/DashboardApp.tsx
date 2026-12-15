@@ -623,7 +623,11 @@ export const DashboardApp: React.FC = () => {
                     return (
                       <a
                         key={v.id}
-                        href={`https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}&t=${Math.floor(v.lastPositionSec)}s`}
+                        href={
+                          v.isMusic
+                            ? `https://music.youtube.com/watch?v=${encodeURIComponent(v.id)}&t=${Math.floor(v.lastPositionSec)}s`
+                            : `https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}&t=${Math.floor(v.lastPositionSec)}s`
+                        }
                         target="_blank"
                         rel="noreferrer"
                         style={{
@@ -697,11 +701,14 @@ export const DashboardApp: React.FC = () => {
                     <div style={{ minWidth: 0 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                         {v.isShort && <span className="tp-badge">Shorts</span>}
+                        {v.isMusic && <span className="tp-badge tp-badge-cyan">YT Music</span>}
                         <a
                           href={
                             v.isShort
                               ? `https://www.youtube.com/shorts/${encodeURIComponent(v.id)}`
-                              : `https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}`
+                              : v.isMusic
+                                ? `https://music.youtube.com/watch?v=${encodeURIComponent(v.id)}`
+                                : `https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}`
                           }
                           target="_blank"
                           rel="noreferrer"

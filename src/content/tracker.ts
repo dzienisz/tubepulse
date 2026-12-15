@@ -109,7 +109,9 @@ export class PlaybackTracker {
     }
     const primary = document.querySelector('#movie_player video.html5-main-video') as HTMLVideoElement | null;
     if (primary) return primary;
-    return document.querySelector('video.html5-main-video') as HTMLVideoElement | null;
+    const html5Main = document.querySelector('video.html5-main-video') as HTMLVideoElement | null;
+    if (html5Main) return html5Main;
+    return document.querySelector('ytmusic-player video, video') as HTMLVideoElement | null;
   }
 
   private ensureVideoBound(): void {
@@ -194,6 +196,7 @@ export class PlaybackTracker {
       channelName: this.lastMetadata.channelName,
       channelUrl: this.lastMetadata.channelUrl,
       isShort: this.lastMetadata.isShort,
+      isMusic: this.lastMetadata.isMusic,
       category: this.lastMetadata.category,
       durationSec: snap.durationSec || this.lastMetadata.durationSec,
       deltaRealSec,
@@ -230,6 +233,7 @@ export class PlaybackTracker {
       channelName: this.lastMetadata.channelName,
       channelUrl: this.lastMetadata.channelUrl,
       isShort: this.lastMetadata.isShort,
+      isMusic: this.lastMetadata.isMusic,
       category: this.lastMetadata.category || 'General',
       durationSec: snap.durationSec || this.lastMetadata.durationSec,
       currentTimeSec: snap.currentTimeSec,

@@ -36,6 +36,36 @@ export class YouTubeOverlay {
     this.getVideoEl = getVideoEl;
   }
 
+  private getMusicDockMode(): 'docked' | 'floating' | null {
+    if (!this.metadata?.isMusic) return null;
+    const openPanel = document.querySelector('ytmusic-player-page[player-page-open] #side-panel');
+    if (openPanel) {
+      const rect = openPanel.getBoundingClientRect();
+      if (rect.width > 120 && rect.height > 80) return 'docked';
+    }
+    const sidePanel = document.querySelector('ytmusic-player-page #side-panel');
+    if (sidePanel) {
+      const rect = sidePanel.getBoundingClientRect();
+      if (rect.width > 200 && rect.height > 120) return 'docked';
+    }
+    return 'floating';
+  }
+
+  private applyHostAttributes(host: HTMLDivElement): void {
+    host.setAttribute('data-accent', this.settings?.accentTheme || 'crimson');
+    const mode = this.getMusicDockMode();
+    if (mode === 'docked') {
+      host.setAttribute('data-music-docked', 'true');
+      host.removeAttribute('data-music-floating');
+    } else if (mode === 'floating') {
+      host.setAttribute('data-music-floating', 'true');
+      host.removeAttribute('data-music-docked');
+    } else {
+      host.removeAttribute('data-music-docked');
+      host.removeAttribute('data-music-floating');
+    }
+  }
+
   public syncSettings(storage: StorageSchema): void {
     const firstLoad = this.settings === null;
     this.storageData = storage;
@@ -44,7 +74,7 @@ export class YouTubeOverlay {
       this.drawerOpen = !storage.settings.overlayDefaultCollapsed;
     }
     if (this.hostEl) {
-      this.hostEl.setAttribute('data-accent', storage.settings.accentTheme);
+      this.applyHostAttributes(this.hostEl);
       if (!storage.settings.showOverlay) {
         this.unmount();
         return;
@@ -70,6 +100,9 @@ export class YouTubeOverlay {
 
     if (videoChanged && this.settings) {
       this.drawerOpen = !this.settings.overlayDefaultCollapsed;
+      if (metadata.isMusic) {
+        this.cardCollapsed = this.getMusicDockMode() === 'floating';
+      }
     }
 
     this.ensureMounted();
@@ -93,21 +126,27 @@ export class YouTubeOverlay {
       return;
     }
 
-    const existing = document.getElementById(ROOT_ID) as HTMLDivElement | null;
-    if (existing && existing.isConnected) {
-      this.hostEl = existing;
-      if (!this.shadow && existing.shadowRoot) {
-        this.shadow = existing.shadowRoot;
-      }
-      return;
-    }
-
     const anchor = this.findMountTarget();
     if (!anchor) return;
 
+    const existing = document.getElementById(ROOT_ID) as HTMLDivElement | null;
+    if (existing && existing.isConnected) {
+      if (existing.parentElement === anchor.parent) {
+        this.hostEl = existing;
+        if (!this.shadow && existing.shadowRoot) {
+          this.shadow = existing.shadowRoot;
+        }
+        this.applyHostAttributes(existing);
+        return;
+      }
+      existing.remove();
+      this.hostEl = null;
+      this.shadow = null;
+    }
+
     const host = document.createElement('div');
     host.id = ROOT_ID;
-    host.setAttribute('data-accent', this.settings?.accentTheme || 'crimson');
+    this.applyHostAttributes(host);
 
     const shadow = host.attachShadow({ mode: 'open' });
     const style = document.createElement('style');
@@ -143,6 +182,19 @@ export class YouTubeOverlay {
   }
 
   private findMountTarget(): { parent: Element; before: Element | null } | null {
+    if (this.metadata?.isMusic) {
+      const mode = this.getMusicDockMode();
+      if (mode === 'docked') {
+        const musicSidePanel = document.querySelector('ytmusic-player-page #side-panel');
+        if (musicSidePanel) {
+          return { parent: musicSidePanel, before: musicSidePanel.firstElementChild };
+        }
+      }
+      if (document.body) {
+        return { parent: document.body, before: null };
+      }
+      return null;
+    }
     const secondaryInner = document.querySelector('#secondary #secondary-inner');
     if (secondaryInner) {
       return { parent: secondaryInner, before: secondaryInner.firstElementChild };
@@ -207,6 +259,7 @@ export class YouTubeOverlay {
           <div class="tp-brand">
             <span class="tp-pulse-dot"></span>
             <span class="tp-title">TubePulse</span>
+            ${meta.isMusic ? '<span class="tp-music-badge">YT Music</span>' : ''}
             <span class="tp-grade ${gradeClass}" title="${t(lang, 'healthScore')}: ${health.score}/100">${health.grade} · ${health.score}</span>
           </div>
           <div class="tp-actions">

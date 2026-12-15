@@ -14,7 +14,7 @@ import {
   getLocalDateKey,
   inferCategory
 } from '../analytics';
-import { parseCompactCount } from '../../content/metadata';
+import { getRouteVideoInfo, parseCompactCount } from '../../content/metadata';
 import { createEmptyStorage, generateDemoData } from '../storage';
 import {
   SUPPORTED_LANGUAGES,
@@ -162,6 +162,40 @@ describe('TubePulse analytics engine', () => {
     expect(parseCompactCount('1,846,892,664')).toBe(1_846_892_664);
     expect(parseCompactCount('45.2K')).toBe(45_200);
     expect(parseCompactCount('')).toBe(0);
+  });
+
+  it('supports YouTube Music routes, background playback bridge IDs, and Music defaults', () => {
+    expect(getRouteVideoInfo('https://music.youtube.com/watch?v=dQw4w9WgXcQ')).toEqual({
+      videoId: 'dQw4w9WgXcQ',
+      isShort: false,
+      isMusic: true
+    });
+    expect(getRouteVideoInfo('https://music.youtube.com/library', 'track_123')).toEqual({
+      videoId: 'track_123',
+      isShort: false,
+      isMusic: true
+    });
+    expect(getRouteVideoInfo('https://music.youtube.com/library')).toBeNull();
+
+    let state = createEmptyStorage();
+    state = applyHeartbeat(state, {
+      sessionId: 'ytm_1',
+      videoId: 'track_123',
+      title: 'Midnight City',
+      channelName: 'M83',
+      channelUrl: '',
+      isShort: false,
+      isMusic: true,
+      category: '',
+      durationSec: 243,
+      deltaRealSec: 15,
+      playbackRate: 1,
+      currentTimeSec: 15,
+      ended: false,
+      tags: []
+    });
+    expect(state.videos['track_123'].isMusic).toBe(true);
+    expect(state.videos['track_123'].category).toBe('Music');
   });
 
   it('computes streaks, heatmaps, categories, continue-watching, and personas', () => {

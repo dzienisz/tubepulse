@@ -124,7 +124,10 @@ export const SidePanelApp: React.FC = () => {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                   <div className="tp-card">
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
-                      <span className="tp-badge tp-badge-cyan">{active.category}</span>
+                      <span className="tp-badge tp-badge-cyan">
+                        {active.isMusic ? 'YT Music · ' : ''}
+                        {active.category}
+                      </span>
                       <span className="tp-badge tabular">
                         {health.grade} · {health.score}/100
                       </span>
@@ -253,7 +256,11 @@ export const SidePanelApp: React.FC = () => {
                   return (
                     <a
                       key={v.id}
-                      href={`https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}&t=${Math.floor(v.lastPositionSec)}s`}
+                      href={
+                        v.isMusic
+                          ? `https://music.youtube.com/watch?v=${encodeURIComponent(v.id)}&t=${Math.floor(v.lastPositionSec)}s`
+                          : `https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}&t=${Math.floor(v.lastPositionSec)}s`
+                      }
                       target="_blank"
                       rel="noreferrer"
                       style={{

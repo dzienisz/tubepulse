@@ -109,6 +109,7 @@ export const PopupApp: React.FC = () => {
             }}
           >
             {t(lang, 'nowWatching')}
+            {active?.isMusic ? ' · YT Music' : ''}
           </span>
           {active && (
             <span className="tp-badge tp-badge-cyan tabular">

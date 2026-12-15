@@ -196,7 +196,8 @@ export function applyHeartbeat(data: StorageSchema, payload: HeartbeatPayload): 
     payload.ended ||
     (payload.durationSec > 0 && payload.currentTimeSec / payload.durationSec >= 0.9);
 
-  const nextCategory = inferCategory(payload.category, payload.title, payload.tags);
+  const rawCategory = payload.isMusic && !payload.category ? 'Music' : payload.category;
+  const nextCategory = inferCategory(rawCategory, payload.title, payload.tags);
 
   const nextVideo: VideoRecord = existingVideo
     ? {
@@ -205,6 +206,7 @@ export function applyHeartbeat(data: StorageSchema, payload: HeartbeatPayload): 
         channelName: payload.channelName || existingVideo.channelName,
         channelUrl: payload.channelUrl || existingVideo.channelUrl,
         isShort: payload.isShort,
+        isMusic: Boolean(payload.isMusic || existingVideo.isMusic),
         category: nextCategory || existingVideo.category,
         durationSec: payload.durationSec || existingVideo.durationSec,
         realWatchSec: existingVideo.realWatchSec + deltaReal,
@@ -229,6 +231,7 @@ export function applyHeartbeat(data: StorageSchema, payload: HeartbeatPayload): 
         channelName: payload.channelName || 'Unknown Channel',
         channelUrl: payload.channelUrl || '',
         isShort: payload.isShort,
+        isMusic: Boolean(payload.isMusic),
         category: nextCategory,
         durationSec: payload.durationSec,
         realWatchSec: deltaReal,

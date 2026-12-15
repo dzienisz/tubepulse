@@ -1,6 +1,6 @@
 # Privacy Policy — TubePulse
 
-**Last updated:** December 13, 2026
+**Last updated:** December 15, 2026
 
 TubePulse ("the Extension") is a privacy-first browser extension designed to provide YouTube video telemetry and personal watch-time analytics.
 
@@ -22,7 +22,7 @@ When TubePulse is uninstalled, your browser opens an optional Google Form. Answe
 ## 4. Permissions Used
 - **`storage`**: Saves your personal statistics and preferences locally on your device.
 - **`sidePanel`**: Displays the optional live telemetry companion panel in Chrome's Side Panel.
-- **`https://www.youtube.com/*` (Content Scripts)**: Reads active video playback state and public video metadata on YouTube pages to calculate watch statistics and render the on-page overlay.
+- **`https://www.youtube.com/*` & `https://music.youtube.com/*` (Content Scripts)**: Reads active playback state and public video/track metadata on YouTube and YouTube Music pages to calculate watch statistics and render the on-page overlay.
 - **`https://returnyoutubedislikeapi.com/*` (Host Permission)**: Fetches public crowd-sourced dislike statistics for the currently viewed video when enabled.
 
 ## 5. Data Control & Deletion

@@ -1,6 +1,11 @@
 import { loadStorage, STORAGE_KEY } from '../shared/storage';
 import type { RydData, StorageSchema } from '../shared/types';
-import { extractVideoMetadata, getRouteVideoInfo, type BridgeVideoPayload } from './metadata';
+import {
+  extractVideoMetadata,
+  getRouteVideoInfo,
+  isYouTubeMusicHost,
+  type BridgeVideoPayload
+} from './metadata';
 import { YouTubeOverlay } from './overlay';
 import { PlaybackTracker } from './tracker';
 
@@ -50,7 +55,7 @@ function requestRyd(videoId: string): void {
 }
 
 function refreshRoute(): void {
-  const route = getRouteVideoInfo();
+  const route = getRouteVideoInfo(window.location.href, latestBridge?.videoId ?? null);
   if (!route) {
     currentVideoId = null;
     tracker.setVideo(null, null);
@@ -62,7 +67,13 @@ function refreshRoute(): void {
   currentVideoId = route.videoId;
 
   const videoEl = tracker.findVideoElement();
-  const metadata = extractVideoMetadata(route.videoId, route.isShort, latestBridge, videoEl);
+  const metadata = extractVideoMetadata(
+    route.videoId,
+    route.isShort,
+    latestBridge,
+    videoEl,
+    route.isMusic
+  );
 
   tracker.setVideo(route.videoId, metadata);
   const cachedRyd = rydCacheForPage.get(route.videoId) ?? null;
@@ -77,10 +88,16 @@ function refreshRoute(): void {
 }
 
 function refreshMetadataOnly(): void {
-  const route = getRouteVideoInfo();
+  const route = getRouteVideoInfo(window.location.href, latestBridge?.videoId ?? null);
   if (!route || route.videoId !== currentVideoId) return;
   const videoEl = tracker.findVideoElement();
-  const metadata = extractVideoMetadata(route.videoId, route.isShort, latestBridge, videoEl);
+  const metadata = extractVideoMetadata(
+    route.videoId,
+    route.isShort,
+    latestBridge,
+    videoEl,
+    route.isMusic
+  );
   tracker.updateMetadata(metadata);
   overlay.updateMetadata(metadata);
   overlay.ensureMounted();
@@ -89,8 +106,17 @@ function refreshMetadataOnly(): void {
 window.addEventListener('message', (evt: MessageEvent) => {
   if (evt.source !== window) return;
   if (evt.data?.source === 'TUBEPULSE_PAGE_BRIDGE' && evt.data.payload) {
-    latestBridge = evt.data.payload as BridgeVideoPayload;
-    refreshMetadataOnly();
+    const incoming = evt.data.payload as BridgeVideoPayload;
+    latestBridge = incoming;
+    if (
+      incoming.videoId &&
+      incoming.videoId !== currentVideoId &&
+      (incoming.isMusic || getRouteVideoInfo(window.location.href, incoming.videoId)?.videoId === incoming.videoId)
+    ) {
+      refreshRoute();
+    } else {
+      refreshMetadataOnly();
+    }
   }
 });
 
@@ -124,11 +150,13 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
   }
 });
 
-// Fallback URL observer for Shorts scroll transitions & dynamic SPA replacements
+// Fallback URL observer for Shorts scroll transitions, YT Music playback & dynamic SPA replacements
 setInterval(() => {
   if (window.location.href !== lastUrl) {
     lastUrl = window.location.href;
     refreshRoute();
+  } else if (isYouTubeMusicHost() && !currentVideoId) {
+    window.postMessage({ source: 'TUBEPULSE_REQUEST_BRIDGE_DATA' }, window.location.origin);
   } else if (currentVideoId) {
     overlay.ensureMounted();
   }

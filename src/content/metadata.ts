@@ -11,11 +11,13 @@ export interface BridgeVideoPayload {
   tags: string[];
   qualityLabel: string;
   isShort: boolean;
+  isMusic?: boolean;
 }
 
 export interface VideoMetadata {
   videoId: string;
   isShort: boolean;
+  isMusic: boolean;
   title: string;
   channelName: string;
   channelUrl: string;
@@ -29,16 +31,29 @@ export interface VideoMetadata {
   qualityLabel: string;
 }
 
-export function getRouteVideoInfo(href: string = window.location.href): { videoId: string; isShort: boolean } | null {
+export function isYouTubeMusicHost(hostname: string = window.location.hostname): boolean {
+  return hostname.toLowerCase() === 'music.youtube.com';
+}
+
+export function getRouteVideoInfo(
+  href: string = window.location.href,
+  bridgeVideoId?: string | null
+): { videoId: string; isShort: boolean; isMusic: boolean } | null {
   try {
     const url = new URL(href);
+    const isMusic = isYouTubeMusicHost(url.hostname);
     if (url.pathname === '/watch') {
       const id = url.searchParams.get('v');
-      return id ? { videoId: id, isShort: false } : null;
+      return id ? { videoId: id, isShort: false, isMusic } : null;
     }
-    const shortsMatch = url.pathname.match(/^\/shorts\/([a-zA-Z0-9_-]+)/);
-    if (shortsMatch) {
-      return { videoId: shortsMatch[1], isShort: true };
+    if (!isMusic) {
+      const shortsMatch = url.pathname.match(/^\/shorts\/([a-zA-Z0-9_-]+)/);
+      if (shortsMatch) {
+        return { videoId: shortsMatch[1], isShort: true, isMusic: false };
+      }
+    }
+    if (isMusic && bridgeVideoId) {
+      return { videoId: bridgeVideoId, isShort: false, isMusic: true };
     }
     return null;
   } catch {
@@ -91,7 +106,22 @@ export function parseCompactCount(raw: string | null | undefined): number {
   return Math.round(val);
 }
 
-function readDomLikes(isShort: boolean): number {
+function readDomLikes(isShort: boolean, isMusic: boolean): number {
+  if (isMusic) {
+    const musicSelectors = [
+      'ytmusic-player-bar ytmusic-like-button-renderer #button-shape-like button[aria-label]',
+      'ytmusic-player-bar like-button-view-model button[aria-label]',
+      'ytmusic-like-button-renderer #button-shape-like button[aria-label]'
+    ];
+    for (const sel of musicSelectors) {
+      const el = document.querySelector(sel);
+      if (el) {
+        const count = parseCompactCount(el.getAttribute('aria-label') || el.textContent);
+        if (count > 0) return count;
+      }
+    }
+    return 0;
+  }
   if (isShort) {
     const activeReel = document.querySelector('ytd-reel-video-renderer[is-active]');
     const likeEl = activeReel?.querySelector('#like-button button[aria-label], like-button-view-model button[aria-label]');
@@ -136,7 +166,14 @@ function readDomComments(): number {
   return parseCompactCount(countText);
 }
 
-function readDomTitle(isShort: boolean): string {
+function readDomTitle(isShort: boolean, isMusic: boolean): string {
+  if (isMusic) {
+    const barTitle = document
+      .querySelector('ytmusic-player-bar .title.ytmusic-player-bar, ytmusic-player-bar yt-formatted-string.title')
+      ?.textContent?.trim();
+    if (barTitle) return barTitle;
+    return document.title.replace(/\s*-\s*YouTube Music$/, '').trim();
+  }
   if (isShort) {
     const activeReel = document.querySelector('ytd-reel-video-renderer[is-active]');
     const reelTitle = activeReel?.querySelector('h2.title yt-formatted-string, .ytShortsVideoTitleViewModelShortsVideoTitle')?.textContent?.trim();
@@ -149,7 +186,22 @@ function readDomTitle(isShort: boolean): string {
   return watchTitle || '';
 }
 
-function readDomChannel(isShort: boolean): { name: string; url: string } {
+function readDomChannel(isShort: boolean, isMusic: boolean): { name: string; url: string } {
+  if (isMusic) {
+    const artistLink = document.querySelector(
+      'ytmusic-player-bar .byline.ytmusic-player-bar a, ytmusic-player-bar .subtitle.ytmusic-player-bar a'
+    ) as HTMLAnchorElement | null;
+    if (artistLink?.textContent?.trim()) {
+      return { name: artistLink.textContent.trim(), url: artistLink.href || '' };
+    }
+    const byline = document
+      .querySelector('ytmusic-player-bar .byline.ytmusic-player-bar, ytmusic-player-bar .subtitle.ytmusic-player-bar')
+      ?.textContent?.trim();
+    if (byline) {
+      return { name: byline.split('•')[0].trim(), url: '' };
+    }
+    return { name: '', url: '' };
+  }
   if (isShort) {
     const activeReel = document.querySelector('ytd-reel-video-renderer[is-active]');
     const a = activeReel?.querySelector('ytd-channel-name a, a[href*="/@"], a[href*="/channel/"]') as HTMLAnchorElement | null;
@@ -173,10 +225,12 @@ export function extractVideoMetadata(
   videoId: string,
   isShort: boolean,
   bridge: BridgeVideoPayload | null,
-  videoEl: HTMLVideoElement | null
+  videoEl: HTMLVideoElement | null,
+  isMusic: boolean = isYouTubeMusicHost()
 ): VideoMetadata {
   const matchingBridge = bridge && bridge.videoId === videoId ? bridge : null;
-  const domChan = readDomChannel(isShort);
+  const domChan = readDomChannel(isShort, isMusic);
+  const resolvedIsMusic = Boolean(isMusic || matchingBridge?.isMusic);
 
   const channelName = matchingBridge?.channelName || domChan.name || 'YouTube Creator';
   const channelUrl =
@@ -195,14 +249,15 @@ export function extractVideoMetadata(
   return {
     videoId,
     isShort,
-    title: matchingBridge?.title || readDomTitle(isShort) || 'YouTube Video',
+    isMusic: resolvedIsMusic,
+    title: matchingBridge?.title || readDomTitle(isShort, resolvedIsMusic) || 'YouTube Video',
     channelName,
     channelUrl,
     durationSec,
     views: matchingBridge?.views || readDomViews(isShort),
-    likes: readDomLikes(isShort),
+    likes: readDomLikes(isShort, resolvedIsMusic),
     comments: readDomComments() || parseCompactCount(matchingBridge?.commentsText),
-    category: matchingBridge?.category || '',
+    category: matchingBridge?.category || (resolvedIsMusic ? 'Music' : ''),
     publishDate: matchingBridge?.publishDate || '',
     tags: matchingBridge?.tags || [],
     qualityLabel: matchingBridge?.qualityLabel || ''

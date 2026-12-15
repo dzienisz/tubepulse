@@ -20,6 +20,7 @@ export interface VideoRecord {
   channelName: string;
   channelUrl: string;
   isShort: boolean;
+  isMusic?: boolean;
   category: string;
   durationSec: number;
   realWatchSec: number;
@@ -69,6 +70,7 @@ export interface ActiveSession {
   channelName: string;
   channelUrl: string;
   isShort: boolean;
+  isMusic?: boolean;
   category: string;
   durationSec: number;
   currentTimeSec: number;
@@ -120,6 +122,7 @@ export interface HeartbeatPayload {
   channelName: string;
   channelUrl: string;
   isShort: boolean;
+  isMusic?: boolean;
   category: string;
   durationSec: number;
   deltaRealSec: number;

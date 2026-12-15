@@ -13,6 +13,7 @@ interface BridgeVideoData {
   tags: string[];
   qualityLabel: string;
   isShort: boolean;
+  isMusic: boolean;
 }
 
 interface YtPlayerResponse {
@@ -147,11 +148,15 @@ function extractCommentsText(ytData: unknown, expectedVideoId: string): string {
   return findNestedCommentCount(ytData);
 }
 
-function collectBridgeData(): BridgeVideoData | null {
-  const urlVideoId = getCurrentVideoIdFromUrl();
-  if (!urlVideoId) return null;
+function isMusicHost(): boolean {
+  return window.location.hostname === 'music.youtube.com';
+}
 
-  const isShort = window.location.pathname.startsWith('/shorts/');
+function collectBridgeData(): BridgeVideoData | null {
+  const isMusic = isMusicHost();
+  const urlVideoId = getCurrentVideoIdFromUrl();
+
+  const isShort = !isMusic && window.location.pathname.startsWith('/shorts/');
   const flexy = document.querySelector('ytd-watch-flexy') as (HTMLElement & {
     playerData?: YtPlayerResponse;
     data?: unknown;
@@ -164,45 +169,55 @@ function collectBridgeData(): BridgeVideoData | null {
 
   const moviePlayer = document.getElementById('movie_player') as (HTMLElement & {
     getVideoData?: () => { video_id?: string; title?: string; author?: string };
+    getPlayerResponse?: () => YtPlayerResponse;
     getPlaybackQualityLabel?: () => string;
     getDuration?: () => number;
   }) | null;
 
   const mpData = moviePlayer?.getVideoData?.();
+  const mpPrData = extractFromPlayerResponse(moviePlayer?.getPlayerResponse?.());
   const qualityLabel = moviePlayer?.getPlaybackQualityLabel?.() || '';
   const mpDuration = moviePlayer?.getDuration?.() || 0;
 
-  // Prefer data whose videoId matches the current URL to avoid stale globals after SPA navigation
-  const chosen =
-    (cachedResponse?.videoId === urlVideoId ? cachedResponse : null) ??
-    (flexyData?.videoId === urlVideoId ? flexyData : null) ??
-    (initialData?.videoId === urlVideoId ? initialData : null);
+  const activeVideoId = urlVideoId || (isMusic && mpData?.video_id ? mpData.video_id : null);
+  if (!activeVideoId) return null;
 
-  const mpMatches = mpData?.video_id === urlVideoId;
+  // Prefer live playerResponse matching the active videoId to avoid stale globals across SPA navigation / Music auto-next
+  const chosen =
+    (mpPrData?.videoId === activeVideoId ? mpPrData : null) ??
+    (cachedResponse?.videoId === activeVideoId ? cachedResponse : null) ??
+    (flexyData?.videoId === activeVideoId ? flexyData : null) ??
+    (initialData?.videoId === activeVideoId ? initialData : null);
+
+  const mpMatches = mpData?.video_id === activeVideoId;
   const commentsText =
-    extractCommentsText(cachedPageData, urlVideoId) ||
-    extractCommentsText(flexy?.data, urlVideoId) ||
-    extractCommentsText(initialYtData, urlVideoId);
+    extractCommentsText(cachedPageData, activeVideoId) ||
+    extractCommentsText(flexy?.data, activeVideoId) ||
+    extractCommentsText(initialYtData, activeVideoId);
 
   return {
-    videoId: urlVideoId,
+    videoId: activeVideoId,
     title: chosen?.title || (mpMatches ? mpData?.title : '') || '',
     channelName: chosen?.channelName || (mpMatches ? mpData?.author : '') || '',
     channelId: chosen?.channelId || '',
     durationSec: chosen?.durationSec || (mpMatches ? mpDuration : 0) || 0,
     views: chosen?.views || 0,
     commentsText,
-    category: chosen?.category || '',
+    category: chosen?.category || (isMusic ? 'Music' : ''),
     publishDate: chosen?.publishDate || '',
     tags: chosen?.tags || [],
     qualityLabel,
-    isShort
+    isShort,
+    isMusic
   };
 }
+
+let lastEmittedVideoId: string | null = null;
 
 function emitBridgeData(): void {
   const payload = collectBridgeData();
   if (!payload) return;
+  lastEmittedVideoId = payload.videoId;
   window.postMessage(
     {
       source: 'TUBEPULSE_PAGE_BRIDGE',
@@ -235,6 +250,19 @@ window.addEventListener('message', (evt: MessageEvent) => {
     emitBridgeData();
   }
 });
+
+// Detect YouTube Music auto-next track changes (which may not fire yt-navigate-finish)
+if (isMusicHost()) {
+  setInterval(() => {
+    const mp = document.getElementById('movie_player') as (HTMLElement & {
+      getVideoData?: () => { video_id?: string };
+    }) | null;
+    const vid = mp?.getVideoData?.()?.video_id || getCurrentVideoIdFromUrl();
+    if (vid && vid !== lastEmittedVideoId) {
+      emitBridgeData();
+    }
+  }, 1500);
+}
 
 // Initial emit
 setTimeout(emitBridgeData, 200);
