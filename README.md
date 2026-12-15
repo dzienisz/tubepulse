@@ -59,3 +59,7 @@ npm run social-kit   # Generate social media graphics, PDF carousel & 9:16 Reel
 - `release/` — `tubepulse-v1.3.0.zip` (Chrome), `tubepulse-edge-v1.3.0.zip` (Edge), `tubepulse-firefox-v1.3.0.zip` (Firefox), and `tubepulse-firefox-source-v1.3.0.zip` (AMO source review archive)
 - `store-assets/` — 5 store screenshots (`1280×800`), `icon-128`, `440×280` & `1400×560` promo tiles, `STORE_LISTING.md`, `STORE_LISTING_I18N.md`, `EDGE_AND_FIREFOX_PUBLISHING.md`, `PRIVACY_POLICY.md`
 - `social-kit/` & `all-promos/` — `1200×675` hero, `1080×1080` square card, 4-slide LinkedIn PDF carousel, `1080×1920` 9:16 Reel, `1920×1080` 15s promo video, `POSTS.md`, and `DEVTO_ARTICLE.md`
+
+## Automated Store Publishing (CI/CD)
+
+Pushing a tag (`vX.Y.Z`) or dispatching `.github/workflows/release.yml` automatically tests, builds Chrome/Edge/Firefox packages, attaches zips to the GitHub Release, and submits updates to **Chrome Web Store**, **Firefox Add-ons (AMO)**, and **Microsoft Edge Add-ons** (see `store-secrets.tpl`).

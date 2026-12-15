@@ -4,3 +4,4 @@ dist-edge/
 dist-firefox/
 .DS_Store
 *.log
+store-secrets.env

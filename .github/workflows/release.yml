@@ -1,0 +1,160 @@
+name: Extension Release
+
+# Push a version tag like `v1.4.0` (matching package.json & manifests) or trigger
+# manually via workflow_dispatch to test, package, release on GitHub, and submit
+# to Chrome Web Store, Firefox Add-ons (AMO), and Microsoft Edge Add-ons.
+#
+# Required repository secrets (see store-secrets.tpl):
+#   Chrome Web Store : CWS_EXTENSION_ID, CWS_PUBLISHER_ID, CWS_CLIENT_ID, CWS_CLIENT_SECRET, CWS_REFRESH_TOKEN
+#   Firefox AMO      : AMO_JWT_ISSUER, AMO_JWT_SECRET
+#   Microsoft Edge   : EDGE_PRODUCT_ID, EDGE_CLIENT_ID, EDGE_API_KEY (optional: EDGE_CERTIFICATION_NOTES)
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Optional version tag to verify & publish (defaults to package.json version)"
+        required: false
+        type: string
+      target:
+        description: "Store target to publish"
+        required: false
+        default: all
+        type: choice
+        options:
+          - all
+          - chrome
+          - firefox
+          - edge
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      HAS_CHROME_SECRETS: ${{ (secrets.CWS_EXTENSION_ID || secrets.CHROME_EXTENSION_ID) != '' && (secrets.CWS_CLIENT_ID || secrets.CLIENT_ID) != '' && (secrets.CWS_CLIENT_SECRET || secrets.CLIENT_SECRET) != '' && (secrets.CWS_REFRESH_TOKEN || secrets.REFRESH_TOKEN) != '' }}
+      HAS_AMO_SECRETS: ${{ secrets.AMO_JWT_ISSUER != '' && secrets.AMO_JWT_SECRET != '' }}
+      HAS_EDGE_SECRETS: ${{ secrets.EDGE_PRODUCT_ID != '' && secrets.EDGE_CLIENT_ID != '' && secrets.EDGE_API_KEY != '' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Verify version across package and manifests
+        id: meta
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          PKG_VER="$(node -p "require('./package.json').version")"
+          C_VER="$(node -p "require('./public/manifest.json').version")"
+          E_VER="$(node -p "require('./public/manifest.edge.json').version")"
+          F_VER="$(node -p "require('./public/manifest.firefox.json').version")"
+          if [ "$PKG_VER" != "$C_VER" ] || [ "$PKG_VER" != "$E_VER" ] || [ "$PKG_VER" != "$F_VER" ]; then
+            echo "Version mismatch: package=$PKG_VER chrome=$C_VER edge=$E_VER firefox=$F_VER" >&2
+            exit 1
+          fi
+          if [ "${{ github.event_name }}" = "push" ]; then
+            TAG_VER="${GITHUB_REF_NAME#v}"
+            if [ "$TAG_VER" != "$PKG_VER" ]; then
+              echo "Tag ($TAG_VER) must match package.json ($PKG_VER)" >&2
+              exit 1
+            fi
+          elif [ -n "$INPUT_TAG" ]; then
+            TAG_VER="${INPUT_TAG#v}"
+            if [ "$TAG_VER" != "$PKG_VER" ]; then
+              echo "Requested tag ($TAG_VER) must match package.json ($PKG_VER)" >&2
+              exit 1
+            fi
+          fi
+          echo "version=$PKG_VER" >> "$GITHUB_OUTPUT"
+          echo "tag=v$PKG_VER" >> "$GITHUB_OUTPUT"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit tests
+        id: unit_tests
+        run: npm test
+
+      - name: Build & package all browser zips
+        run: npm run package
+
+      - name: Create or update GitHub Release
+        if: ${{ github.event_name == 'push' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VER="${{ steps.meta.outputs.version }}"
+          TAG="${{ steps.meta.outputs.tag }}"
+          C_ZIP="release/tubepulse-v${VER}.zip"
+          E_ZIP="release/tubepulse-edge-v${VER}.zip"
+          F_ZIP="release/tubepulse-firefox-v${VER}.zip"
+          S_ZIP="release/tubepulse-firefox-source-v${VER}.zip"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$C_ZIP" "$E_ZIP" "$F_ZIP" "$S_ZIP" --clobber
+          else
+            gh release create "$TAG" "$C_ZIP" "$E_ZIP" "$F_ZIP" "$S_ZIP" \
+              --title "TubePulse $TAG" \
+              --generate-notes
+          fi
+
+      - name: Publish to Chrome Web Store
+        if: ${{ env.HAS_CHROME_SECRETS == 'true' && (inputs.target == 'all' || inputs.target == 'chrome' || github.event_name == 'push') }}
+        env:
+          EXTENSION_ID: ${{ secrets.CWS_EXTENSION_ID || secrets.CHROME_EXTENSION_ID }}
+          CLIENT_ID: ${{ secrets.CWS_CLIENT_ID || secrets.CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET || secrets.CLIENT_SECRET }}
+          REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN || secrets.REFRESH_TOKEN }}
+          PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
+        run: |
+          if [ -z "$PUBLISHER_ID" ]; then
+            echo "::error::CWS_PUBLISHER_ID is not set - the Chrome Web Store v2 API requires it"
+            exit 1
+          fi
+          VER="${{ steps.meta.outputs.version }}"
+          out=$(npx --yes chrome-webstore-upload-cli@4 --source "release/tubepulse-v${VER}.zip" 2>&1) && status=0 || status=$?
+          echo "$out"
+          if [ "$status" -ne 0 ] && echo "$out" | grep -q "ITEM_NOT_UPDATABLE"; then
+            echo "::warning::Chrome Web Store still has a previous version in review — v${VER} skipped."
+            exit 0
+          fi
+          exit "$status"
+
+      - name: Submit to Firefox Add-ons (AMO)
+        if: ${{ !cancelled() && steps.unit_tests.outcome == 'success' && env.HAS_AMO_SECRETS == 'true' && (inputs.target == 'all' || inputs.target == 'firefox' || github.event_name == 'push') }}
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: |
+          VER="${{ steps.meta.outputs.version }}"
+          npx --yes web-ext@10 sign \
+            --source-dir dist-firefox \
+            --upload-source-code "release/tubepulse-firefox-source-v${VER}.zip" \
+            --channel listed \
+            --approval-timeout 0
+
+      - name: Submit to Microsoft Edge Add-ons
+        if: ${{ !cancelled() && steps.unit_tests.outcome == 'success' && env.HAS_EDGE_SECRETS == 'true' && (inputs.target == 'all' || inputs.target == 'edge' || github.event_name == 'push') }}
+        env:
+          EDGE_PRODUCT_ID: ${{ secrets.EDGE_PRODUCT_ID }}
+          EDGE_CLIENT_ID: ${{ secrets.EDGE_CLIENT_ID }}
+          EDGE_API_KEY: ${{ secrets.EDGE_API_KEY }}
+          EDGE_CERTIFICATION_NOTES: ${{ secrets.EDGE_CERTIFICATION_NOTES }}
+        run: |
+          VER="${{ steps.meta.outputs.version }}"
+          TAG="${{ steps.meta.outputs.tag }}"
+          node scripts/publish-edge.mjs "release/tubepulse-edge-v${VER}.zip" \
+            "Release ${TAG}: https://github.com/${GITHUB_REPOSITORY}/releases/tag/${TAG}"
