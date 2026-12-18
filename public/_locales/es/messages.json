@@ -3,9 +3,9 @@
     "message": "TubePulse: Tiempo y Estadísticas de YouTube"
   },
   "appDesc": {
-    "message": "Telemetría en vivo de YouTube, tasa de dislikes, tiempo ahorrado por velocidad, analítica privada, tarjetas Wrapped y panel lateral."
+    "message": "Analítica 100 % local para YouTube y YT Music: tiempo visto, racha de días, top canales, mapa de calor y tarjetas Wrapped."
   },
   "appDescFirefox": {
-    "message": "Telemetría en vivo de YouTube, tasa de dislikes, tiempo ahorrado por velocidad, analítica privada, tarjetas Wrapped y barra lateral."
+    "message": "Analítica 100 % local para YouTube y YT Music: tiempo visto, racha de días, top canales, mapa de calor y tarjetas Wrapped."
   }
 }

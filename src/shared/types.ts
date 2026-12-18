@@ -89,21 +89,12 @@ export interface ActiveSession {
   updatedAt: number;
 }
 
-export interface RydData {
-  dislikes: number;
-  likes: number;
-  rating: number;
-}
-
 export interface UserSettings {
   uiMode: UiMode;
   dailyGoalMin: number;
   enableDailyLimit: boolean;
   trackingPaused: boolean;
   saveVideoHistory: boolean;
-  showOverlay: boolean;
-  overlayDefaultCollapsed: boolean;
-  enableDislikeApi: boolean;
   trackShorts: boolean;
   language: Language;
   accentTheme: AccentTheme;
@@ -170,6 +161,5 @@ export type RuntimeMessage =
   | { type: 'RECORD_HEARTBEAT'; payload: HeartbeatPayload }
   | { type: 'UPDATE_ACTIVE_SESSION'; payload: ActiveSession }
   | { type: 'CLEAR_ACTIVE_SESSION'; videoId?: string }
-  | { type: 'FETCH_RYD'; videoId: string }
   | { type: 'OPEN_DASHBOARD'; tab?: string }
   | { type: 'OPEN_SIDEPANEL' };

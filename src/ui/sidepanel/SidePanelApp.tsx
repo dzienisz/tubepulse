@@ -2,9 +2,11 @@ import { Activity, Clock, LayoutDashboard, Pause, Play, Radio } from 'lucide-rea
 import React, { useState } from 'react';
 import {
   computeContinueWatching,
+  computeStreak,
   computeVideoHealth,
   formatCompactDuration,
   formatCompactNumber,
+  formatDetailedDuration,
   formatDuration,
   formatFinishTime,
   getLocalDateKey
@@ -32,6 +34,7 @@ export const SidePanelApp: React.FC = () => {
   const todayKey = getLocalDateKey();
   const todayStats = data.daily[todayKey];
   const todaySec = todayStats?.realWatchSec ?? 0;
+  const streak = computeStreak(data.daily, todayKey);
   const continueList = computeContinueWatching(data.videos, 5);
   const recentVideos = Object.values(data.videos)
     .sort((a, b) => b.lastWatchedAt - a.lastWatchedAt)
@@ -177,18 +180,18 @@ export const SidePanelApp: React.FC = () => {
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
                     <div className="tp-card" style={{ padding: 12 }}>
                       <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
-                        {t(lang, 'engagement')}
+                        {t(lang, 'views')}
                       </div>
                       <div className="tabular" style={{ fontSize: 18, fontWeight: 800, marginTop: 3 }}>
-                        {health.engagementRate.toFixed(2)}%
+                        {formatCompactNumber(active.views, lang)}
                       </div>
                     </div>
                     <div className="tp-card" style={{ padding: 12 }}>
                       <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
-                        {t(lang, 'approval')}
+                        {t(lang, 'engagement')}
                       </div>
                       <div className="tabular" style={{ fontSize: 18, fontWeight: 800, marginTop: 3 }}>
-                        {health.approvalRatio !== null ? `${health.approvalRatio.toFixed(1)}%` : '—'}
+                        {health.engagementRate.toFixed(2)}%
                       </div>
                     </div>
                     <div className="tp-card" style={{ padding: 12 }}>
@@ -251,11 +254,11 @@ export const SidePanelApp: React.FC = () => {
             )}
             <div>
               <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{t(lang, 'today')}</div>
-              <div className="tabular" style={{ fontSize: 20, fontWeight: 800 }}>
-                {formatCompactDuration(todaySec)}
+              <div className="tabular" style={{ fontSize: 22, fontWeight: 800 }}>
+                {formatDetailedDuration(todaySec)}
               </div>
-              <div className="tabular" style={{ fontSize: 11.5, color: 'var(--accent-2)' }}>
-                {t(lang, 'timeSaved')}: +{formatCompactDuration(todayStats?.timeSavedSec ?? 0)}
+              <div className="tabular" style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 2 }}>
+                {t(lang, 'streak')}: {streak.current} {t(lang, 'days')}
               </div>
             </div>
           </div>

@@ -3,9 +3,9 @@
     "message": "TubePulse: YouTube 시청 시간 및 Wrapped 통계"
   },
   "appDesc": {
-    "message": "실시간 YouTube 영상 통계, 싫어요 비율, 배속 절약 시간, 로컬 시청 분석, Wrapped 카드 및 사이드 패널."
+    "message": "100% 로컬 YouTube·YT Music 시청 시간 분석: 연속 기록, 상위 채널, 16주 히트맵, Wrapped 카드. 외부 전송 없음."
   },
   "appDescFirefox": {
-    "message": "실시간 YouTube 영상 통계, 싫어요 비율, 배속 절약 시간, 로컬 시청 분석, Wrapped 카드 및 사이드바."
+    "message": "100% 로컬 YouTube·YT Music 시청 시간 분석: 연속 기록, 상위 채널, 16주 히트맵, Wrapped 카드. 외부 전송 없음."
   }
 }

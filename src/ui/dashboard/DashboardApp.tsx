@@ -20,8 +20,7 @@ import {
   Trash2,
   Tv,
   Upload,
-  X,
-  Zap
+  X
 } from 'lucide-react';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -472,7 +471,7 @@ export const DashboardApp: React.FC = () => {
         {tab === 'overview' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
             {/* Top KPI row */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 14 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 14 }}>
               <div className="tp-card">
                 <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-muted)', fontSize: 12 }}>
                   <span>{t(lang, 'totalWatchTime')}</span>
@@ -482,27 +481,14 @@ export const DashboardApp: React.FC = () => {
                   {formatCompactDuration(allSummary.realWatchSec)}
                 </div>
                 <div className="tabular" style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 4 }}>
-                  {t(lang, 'contentConsumed')}: {formatCompactDuration(allSummary.contentWatchSec)}
-                </div>
-              </div>
-
-              <div className="tp-card">
-                <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-muted)', fontSize: 12 }}>
-                  <span>{t(lang, 'timeSaved')}</span>
-                  <Zap size={15} color="var(--accent-2)" />
-                </div>
-                <div className="tabular" style={{ fontSize: 26, fontWeight: 900, marginTop: 8, color: 'var(--accent-2)' }}>
-                  +{formatCompactDuration(allSummary.timeSavedSec)}
-                </div>
-                <div className="tabular" style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 4 }}>
-                  {t(lang, 'avgSpeed')}: {allSummary.avgSpeed.toFixed(2)}x
+                  {t(lang, 'activeDays')}: {streak.activeDays}
                 </div>
               </div>
 
               <div className="tp-card">
                 <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-muted)', fontSize: 12 }}>
                   <span>{t(lang, 'videosCompleted')}</span>
-                  <Tv size={15} color="var(--accent)" />
+                  <Tv size={15} color="var(--accent-2)" />
                 </div>
                 <div className="tabular" style={{ fontSize: 26, fontWeight: 900, marginTop: 8 }}>
                   {allSummary.videosWatched + allSummary.shortsWatched}
@@ -521,7 +507,7 @@ export const DashboardApp: React.FC = () => {
                   {streak.current} {t(lang, 'days')}
                 </div>
                 <div className="tabular" style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 4 }}>
-                  {t(lang, 'bestStreak')}: {streak.best} · {t(lang, 'activeDays')}: {streak.activeDays}
+                  {t(lang, 'bestStreak')}: {streak.best} {t(lang, 'days')}
                 </div>
               </div>
             </div>
@@ -862,11 +848,6 @@ export const DashboardApp: React.FC = () => {
                         <div style={{ fontWeight: 700, fontSize: 13.5 }}>
                           {formatCompactDuration(v.realWatchSec)}
                         </div>
-                        {v.timeSavedSec >= 5 && (
-                          <div style={{ fontSize: 11, color: 'var(--accent-2)' }}>
-                            +{formatCompactDuration(v.timeSavedSec)} saved
-                          </div>
-                        )}
                       </div>
                       <button
                         className="tp-btn"
@@ -1014,25 +995,17 @@ export const DashboardApp: React.FC = () => {
                 </div>
               )}
 
-              {(
-                [
-                  ['showOverlay', t(lang, 'settingsOverlay')],
-                  ['overlayDefaultCollapsed', t(lang, 'settingsCollapsed')],
-                  ['trackShorts', t(lang, 'settingsShorts')]
-                ] as const
-              ).map(([key, label]) => (
-                <div key={key} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 14 }}>
-                  <span style={{ fontSize: 14 }}>{label}</span>
-                  <label className="tp-switch">
-                    <input
-                      type="checkbox"
-                      checked={data.settings[key]}
-                      onChange={(e) => saveSettings({ [key]: e.target.checked })}
-                    />
-                    <span className="tp-slider" />
-                  </label>
-                </div>
-              ))}
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 14 }}>
+                <span style={{ fontSize: 14 }}>{t(lang, 'settingsShorts')}</span>
+                <label className="tp-switch">
+                  <input
+                    type="checkbox"
+                    checked={data.settings.trackShorts}
+                    onChange={(e) => saveSettings({ trackShorts: e.target.checked })}
+                  />
+                  <span className="tp-slider" />
+                </label>
+              </div>
             </div>
 
             {/* Network Transparency & Open Source */}
@@ -1042,22 +1015,6 @@ export const DashboardApp: React.FC = () => {
               </div>
               <div style={{ fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.55 }}>
                 {t(lang, 'networkLocalOnlyDesc')}
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 14 }}>
-                <div>
-                  <div style={{ fontSize: 14 }}>{t(lang, 'settingsRyd')}</div>
-                  <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>
-                    {t(lang, 'settingsRydHint')}
-                  </div>
-                </div>
-                <label className="tp-switch">
-                  <input
-                    type="checkbox"
-                    checked={data.settings.enableDislikeApi}
-                    onChange={(e) => saveSettings({ enableDislikeApi: e.target.checked })}
-                  />
-                  <span className="tp-slider" />
-                </label>
               </div>
               <div>
                 <a

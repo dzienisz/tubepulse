@@ -1,15 +1,12 @@
 import { applyHeartbeat } from '../shared/analytics';
 import { getFirefoxBrowser } from '../shared/browser-panel';
 import { loadStorage, saveStorage } from '../shared/storage';
-import type { RuntimeMessage, RydData, StorageSchema } from '../shared/types';
+import type { RuntimeMessage, StorageSchema } from '../shared/types';
 import { registerUninstallSurvey } from '../shared/uninstall-survey';
 
 const MAX_STORED_VIDEOS = 2000;
-const RYD_CACHE_TTL_MS = 3_600_000; // 1 hour
 
 registerUninstallSurvey(typeof chrome !== 'undefined' ? chrome.runtime : undefined);
-
-const rydCache = new Map<string, { data: RydData | null; fetchedAt: number }>();
 
 // Serialized storage queue prevents race conditions across multiple YouTube tabs
 let storageQueue: Promise<unknown> = Promise.resolve();
@@ -32,49 +29,6 @@ function pruneVideos(videos: StorageSchema['videos']): StorageSchema['videos'] {
   if (entries.length <= MAX_STORED_VIDEOS) return videos;
   entries.sort((a, b) => b[1].lastWatchedAt - a[1].lastWatchedAt);
   return Object.fromEntries(entries.slice(0, MAX_STORED_VIDEOS));
-}
-
-async function fetchRydData(videoId: string): Promise<RydData | null> {
-  const cached = rydCache.get(videoId);
-  if (cached && Date.now() - cached.fetchedAt < RYD_CACHE_TTL_MS) {
-    return cached.data;
-  }
-
-  const storage = await loadStorage();
-  if (!storage.settings.enableDislikeApi) {
-    return null;
-  }
-
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 5000);
-
-  try {
-    const res = await fetch(
-      `https://returnyoutubedislikeapi.com/votes?videoId=${encodeURIComponent(videoId)}`,
-      { signal: controller.signal }
-    );
-    if (!res.ok) {
-      rydCache.set(videoId, { data: null, fetchedAt: Date.now() });
-      return null;
-    }
-    const json = (await res.json()) as {
-      dislikes?: number;
-      likes?: number;
-      rating?: number;
-    };
-    const data: RydData = {
-      dislikes: typeof json.dislikes === 'number' ? json.dislikes : 0,
-      likes: typeof json.likes === 'number' ? json.likes : 0,
-      rating: typeof json.rating === 'number' ? json.rating : 0
-    };
-    rydCache.set(videoId, { data, fetchedAt: Date.now() });
-    return data;
-  } catch {
-    rydCache.set(videoId, { data: null, fetchedAt: Date.now() });
-    return null;
-  } finally {
-    clearTimeout(timer);
-  }
 }
 
 async function openDashboardTab(tab?: string): Promise<void> {
@@ -145,13 +99,6 @@ chrome.runtime.onMessage.addListener((message: RuntimeMessage, sender, sendRespo
     })
       .then((ok) => sendResponse({ ok }))
       .catch(() => sendResponse({ ok: false }));
-    return true;
-  }
-
-  if (message.type === 'FETCH_RYD') {
-    fetchRydData(message.videoId)
-      .then((data) => sendResponse({ data }))
-      .catch(() => sendResponse({ data: null }));
     return true;
   }
 

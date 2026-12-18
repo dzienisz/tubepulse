@@ -3,9 +3,9 @@
     "message": "TubePulse: YouTube 观看时长与 Wrapped 统计"
   },
   "appDesc": {
-    "message": "YouTube 实时视频遥测、点踩率、倍速节省时间、本地观看分析、Wrapped 卡片与侧边栏面板。"
+    "message": "100% 本地运行的 YouTube 与 YT Music 观看时长统计：连续天数、热门频道、热力图与 Wrapped 卡片，零外部追踪。"
   },
   "appDescFirefox": {
-    "message": "YouTube 实时视频遥测、点踩率、倍速节省时间、本地观看分析、Wrapped 卡片与侧边栏。"
+    "message": "100% 本地运行的 YouTube 与 YT Music 观看时长统计：连续天数、热门频道、热力图与 Wrapped 卡片，零外部追踪。"
   }
 }

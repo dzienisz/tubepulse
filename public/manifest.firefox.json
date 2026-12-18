@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "default_locale": "en",
   "name": "__MSG_appName__",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "author": "Kamil Dzieniszewski",
   "homepage_url": "https://dzienko.dev/tubepulse.html",
   "description": "__MSG_appDescFirefox__",
@@ -17,9 +17,6 @@
   },
   "permissions": [
     "storage"
-  ],
-  "host_permissions": [
-    "https://returnyoutubedislikeapi.com/*"
   ],
   "action": {
     "default_popup": "popup.html",

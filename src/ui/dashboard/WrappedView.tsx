@@ -97,9 +97,9 @@ export const WrappedView: React.FC<WrappedViewProps> = ({ data }) => {
     // 4 Stat Tiles
     const tiles = [
       { label: t(lang, 'totalWatchTime'), value: formatCompactDuration(summary.realWatchSec) },
-      { label: t(lang, 'timeSaved'), value: `+${formatCompactDuration(summary.timeSavedSec)}` },
       { label: t(lang, 'videosCompleted'), value: `${summary.videosWatched + summary.shortsWatched}` },
-      { label: t(lang, 'avgSpeed'), value: `${summary.avgSpeed.toFixed(2)}x` }
+      { label: t(lang, 'streak'), value: `${streak.current} ${t(lang, 'days')}` },
+      { label: t(lang, 'peakHour'), value: `${String(summary.peakHour).padStart(2, '0')}:00` }
     ];
 
     tiles.forEach((tile, idx) => {
@@ -182,8 +182,8 @@ export const WrappedView: React.FC<WrappedViewProps> = ({ data }) => {
       `TubePulse Wrapped (${periodLabel})`,
       `Persona: ${persona.badge} — ${persona.title}`,
       `${t(lang, 'totalWatchTime')}: ${formatCompactDuration(summary.realWatchSec)}`,
-      `${t(lang, 'timeSaved')}: +${formatCompactDuration(summary.timeSavedSec)} (${summary.avgSpeed.toFixed(2)}x)`,
       `${t(lang, 'videosCompleted')}: ${summary.videosWatched + summary.shortsWatched}`,
+      `${t(lang, 'streak')}: ${streak.current} ${t(lang, 'days')}`,
       `${t(lang, 'topChannels')}: ${summary.topChannels.map((c, i) => `#${i + 1} ${c.name} (${formatCompactDuration(c.sec)})`).join(', ')}`,
       'Generated locally with TubePulse — https://dzienko.dev/tubepulse.html'
     ];
@@ -272,21 +272,21 @@ export const WrappedView: React.FC<WrappedViewProps> = ({ data }) => {
               </div>
             </div>
             <div style={{ background: '#121521', padding: 14, borderRadius: 14, border: '1px solid rgba(255,255,255,0.07)' }}>
-              <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{t(lang, 'timeSaved')}</div>
-              <div className="tabular" style={{ fontSize: 22, fontWeight: 800, marginTop: 4, color: palette.c2 }}>
-                +{formatCompactDuration(summary.timeSavedSec)}
-              </div>
-            </div>
-            <div style={{ background: '#121521', padding: 14, borderRadius: 14, border: '1px solid rgba(255,255,255,0.07)' }}>
               <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{t(lang, 'videosCompleted')}</div>
-              <div className="tabular" style={{ fontSize: 22, fontWeight: 800, marginTop: 4 }}>
+              <div className="tabular" style={{ fontSize: 22, fontWeight: 800, marginTop: 4, color: palette.c2 }}>
                 {summary.videosWatched + summary.shortsWatched}
               </div>
             </div>
             <div style={{ background: '#121521', padding: 14, borderRadius: 14, border: '1px solid rgba(255,255,255,0.07)' }}>
-              <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{t(lang, 'avgSpeed')}</div>
+              <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{t(lang, 'streak')}</div>
               <div className="tabular" style={{ fontSize: 22, fontWeight: 800, marginTop: 4 }}>
-                {summary.avgSpeed.toFixed(2)}x
+                {streak.current} {t(lang, 'days')}
+              </div>
+            </div>
+            <div style={{ background: '#121521', padding: 14, borderRadius: 14, border: '1px solid rgba(255,255,255,0.07)' }}>
+              <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{t(lang, 'peakHour')}</div>
+              <div className="tabular" style={{ fontSize: 22, fontWeight: 800, marginTop: 4 }}>
+                {String(summary.peakHour).padStart(2, '0')}:00
               </div>
             </div>
           </div>

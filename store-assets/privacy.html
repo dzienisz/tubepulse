@@ -48,33 +48,23 @@
       <p><strong>Last updated:</strong> December 15, 2026</p>
       <p>
         TubePulse ("the Extension") is a privacy-first browser extension designed to provide
-        YouTube video telemetry and personal watch-time analytics.
+        calm, personal YouTube and YouTube Music watch-time analytics.
       </p>
 
-      <h2>1. Local-First Data Storage</h2>
+      <h2>1. 100% Local Data Storage (Zero External Requests)</h2>
       <p>
-        All personal viewing analytics—including watched video titles, video IDs, channel names,
-        watch duration, playback speeds, daily goals, and preferences—are stored
-        <strong>strictly locally</strong> on your device using Chrome's
+        All personal viewing analytics—including daily watch time, channel totals, optional
+        individual video history, optional daily limits, and preferences—are stored
+        <strong>strictly locally</strong> on your device using your browser's
         <code>chrome.storage.local</code> API.
       </p>
       <p>
         TubePulse does not operate any backend analytics server, does not require account
-        registration, and does not sell or transmit your personal watch history to the developer or
-        any third party.
+        registration, makes zero external API requests, and does not sell or transmit your personal
+        watch history to the developer or any third party.
       </p>
 
-      <h2>2. Optional Third-Party Request (Return YouTube Dislike API)</h2>
-      <p>
-        When <strong>Fetch dislike estimates (Return YouTube Dislike)</strong> is enabled in
-        TubePulse Settings, the extension's background service worker sends an HTTPS GET request
-        containing only the active YouTube <code>videoId</code> to
-        <code>https://returnyoutubedislikeapi.com/votes?videoId=&lt;id&gt;</code>.
-        No cookies, personal identifiers, or watch history are included. You can disable this
-        integration at any time in Settings.
-      </p>
-
-      <h2>3. Uninstall Survey</h2>
+      <h2>2. Uninstall Survey</h2>
       <p>
         When TubePulse is uninstalled, your browser opens an optional Google Form. Answers are
         anonymous and covered by Google's
@@ -82,19 +72,19 @@
         or identifiers, such as video IDs or watch history.
       </p>
 
-      <h2>4. Permissions Used</h2>
+      <h2>3. Permissions Used</h2>
       <ul>
         <li><code>storage</code>: Stores your personal statistics and preferences locally on your device.</li>
-        <li><code>sidePanel</code>: Displays the live telemetry companion panel in Chrome's Side Panel.</li>
-        <li><code>https://www.youtube.com/*</code> &amp; <code>https://music.youtube.com/*</code>: Reads active playback state and public video/track metadata on YouTube and YouTube Music pages to calculate watch stats and render the collapsible on-page overlay.</li>
-        <li><code>https://returnyoutubedislikeapi.com/*</code>: Fetches public crowd-sourced dislike counts for the currently viewed video when enabled.</li>
+        <li><code>sidePanel</code>: Displays the optional companion panel in Chrome/Edge's Side Panel.</li>
+        <li><code>https://www.youtube.com/*</code> &amp; <code>https://music.youtube.com/*</code>: Silently reads active playback state and public video/track metadata on YouTube and YouTube Music pages to calculate local watch-time stats without injecting any on-page overlay.</li>
       </ul>
 
-      <h2>5. Data Control &amp; Deletion</h2>
+      <h2>4. Data Control &amp; Deletion</h2>
       <p>
-        Inside TubePulse Dashboard &rarr; <strong>Settings</strong>, you can export your data as JSON,
-        import a backup, or permanently clear all local statistics with one click. Uninstalling
-        TubePulse removes all locally stored extension data.
+        Inside TubePulse Dashboard &rarr; <strong>Settings</strong>, you can pause tracking, turn
+        off individual video title saving, clear today's stats, export/import JSON backups, or
+        permanently clear all local statistics with one click. Uninstalling TubePulse removes all
+        locally stored extension data.
       </p>
     </main>
   </body>

@@ -9,6 +9,7 @@ import {
   computeViewerPersona,
   formatCompactDuration,
   formatCompactNumber,
+  formatDetailedDuration,
   formatDuration,
   formatFinishTime,
   getLocalDateKey,
@@ -30,6 +31,9 @@ describe('TubePulse analytics engine', () => {
     expect(formatDuration(3661)).toBe('1:01:01');
     expect(formatCompactDuration(45)).toBe('45s');
     expect(formatCompactDuration(3900)).toBe('1h 5m');
+    expect(formatDetailedDuration(45)).toBe('45s');
+    expect(formatDetailedDuration(125)).toBe('2m 5s');
+    expect(formatDetailedDuration(3665)).toBe('1h 1m 5s');
     expect(formatCompactNumber(15400, 'en')).toBe('15.4K');
     expect(formatCompactNumber(2_350_000, 'pl')).toBe('2.4M');
 
@@ -225,7 +229,6 @@ describe('TubePulse analytics engine', () => {
     expect(empty.settings.uiMode).toBe('simple');
     expect(empty.settings.accentTheme).toBe('slate');
     expect(empty.settings.enableDailyLimit).toBe(false);
-    expect(empty.settings.overlayDefaultCollapsed).toBe(true);
     expect(empty.settings.trackingPaused).toBe(false);
     expect(empty.settings.saveVideoHistory).toBe(true);
     expect(empty.settings.reviewPromptDismissed).toBe(false);
